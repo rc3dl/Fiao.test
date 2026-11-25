@@ -1,3 +1,4 @@
+
 // Integración nativa de Android (Capacitor 8). Solo se carga dentro de la app.
 import { SystemBars, SystemBarsStyle, SystemBarType } from "@capacitor/core";
 import { App } from "@capacitor/app";
@@ -7,14 +8,21 @@ import { NATIVE_REDIRECT } from "@/lib/env";
 import { withBase } from "@/lib/withBase";
 import { parseNativeAuthReturn } from "@/lib/oauthReturn";
 
-const authError = (message) => window.dispatchEvent(new CustomEvent("fiao:auth-error", { detail: message }));
+const authError = (message) =>
+  window.dispatchEvent(
+    new CustomEvent("fiao:auth-error", { detail: message })
+  );
+
 let lastOAuthUrl = null;
 
 // El proveedor devuelve a la app con tokens o con un código PKCE.
 async function finishNativeOAuth(url) {
   if (!url || url === lastOAuthUrl) return;
+
   const result = parseNativeAuthReturn(url, NATIVE_REDIRECT);
+
   if (result.kind === "ignore") return;
+
   lastOAuthUrl = url;
 
   if (result.kind === "error") {
@@ -24,6 +32,7 @@ async function finishNativeOAuth(url) {
 
   try {
     let error = null;
+
     if (result.kind === "code") {
       ({ error } = await supabase.auth.exchangeCodeForSession(result.code));
     } else {
@@ -32,11 +41,13 @@ async function finishNativeOAuth(url) {
         refresh_token: result.refresh_token,
       }));
     }
+
     if (error) {
       lastOAuthUrl = null;
       authError(error.message);
       return;
     }
+
     await Browser.close().catch(() => {});
     window.location.assign(withBase("/dashboard"));
   } catch (error) {
@@ -59,23 +70,42 @@ export async function initNative() {
     /* No hay enlace de inicio: se continúa normalmente. */
   }
 
+  // Ocultar las barras del sistema.
+  const hideSystemBars = async () => {
+    try {
+      await SystemBars.hide({ bar: SystemBarType.StatusBar });
+    } catch {
+      /* se ignora */
+    }
+
+    try {
+      await SystemBars.hide({ bar: SystemBarType.NavigationBar });
+    } catch {
+      /* se ignora */
+    }
+  };
+
   try {
     await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
   } catch {
     /* se ignora */
   }
 
-  // Mantener ocultas ambas barras del sistema; la configuración nativa también
-  // las oculta antes del primer pintado para evitar la franja superior al arrancar.
-  try {
-    await SystemBars.hide({ bar: SystemBarType.StatusBar });
-    await SystemBars.hide({ bar: SystemBarType.NavigationBar });
-  } catch {
-    /* se ignora */
-  }
+  await hideSystemBars();
 
+  // Volver a ocultarlas cuando Android reactive la aplicación.
+  App.addListener("appStateChange", ({ isActive }) => {
+    if (isActive) {
+      hideSystemBars();
+    }
+  });
+
+  // Control del botón atrás de Android.
   App.addListener("backButton", () => {
-    const handled = !window.dispatchEvent(new CustomEvent("fiao:back", { cancelable: true }));
+    const handled = !window.dispatchEvent(
+      new CustomEvent("fiao:back", { cancelable: true })
+    );
+
     if (!handled) App.exitApp();
   });
 }
