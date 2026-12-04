@@ -16,20 +16,26 @@ const CDN = {
 
 // Ubicaciones ilustrativas en distintas provincias; no identifican sucursales reales.
 const STORES = [
-  { id: "pa-1", name: "Abarrotería de barrio", type: "abarroteria", area: "San Francisco, Panamá", coordinates: [-79.5055, 8.9893], code: "A", icon: "🏪" },
-  { id: "pa-2", name: "Mini súper familiar", type: "minisuper", area: "El Cangrejo, Panamá", coordinates: [-79.5265, 8.9888], code: "M", icon: "🛒" },
-  { id: "pa-3", name: "Farmacia de comunidad", type: "farmacia", area: "El Dorado, Panamá", coordinates: [-79.5373, 9.0082], code: "F", icon: "💊" },
-  { id: "pa-4", name: "Panadería local", type: "panaderia", area: "Vía España, Panamá", coordinates: [-79.523, 8.992], code: "P", icon: "🥖" },
-  { id: "pa-5", name: "Ferretería de barrio", type: "ferreteria", area: "Río Abajo, Panamá", coordinates: [-79.4931, 9.0125], code: "H", icon: "🧰" },
-  { id: "pa-6", name: "Bazar y variedades", type: "bazar", area: "Tocumen, Panamá", coordinates: [-79.383, 9.088], code: "B", icon: "🧺" },
-  { id: "pa-7", name: "Supermercado local", type: "supermercado", area: "Costa del Este, Panamá", coordinates: [-79.469, 9.0079], code: "S", icon: "🏬" },
-  { id: "pa-8", name: "Tienda de ropa", type: "ropa", area: "Casco Antiguo, Panamá", coordinates: [-79.5353, 8.9526], code: "R", icon: "👕" },
-  { id: "pa-9", name: "Mini súper de comunidad", type: "minisuper", area: "Arraiján, Panamá Oeste", coordinates: [-79.66, 8.951], code: "M", icon: "🛒" },
-  { id: "pa-10", name: "Abarrotería local", type: "abarroteria", area: "La Chorrera, Panamá Oeste", coordinates: [-79.7826, 8.8806], code: "A", icon: "🏪" },
-  { id: "pa-11", name: "Farmacia local", type: "farmacia", area: "Santiago, Veraguas", coordinates: [-80.984, 8.102], code: "F", icon: "💊" },
-  { id: "pa-12", name: "Panadería de barrio", type: "panaderia", area: "Chitré, Herrera", coordinates: [-80.43, 7.966], code: "P", icon: "🥖" },
-  { id: "pa-13", name: "Ferretería local", type: "ferreteria", area: "Penonomé, Coclé", coordinates: [-80.357, 8.515], code: "H", icon: "🧰" },
-  { id: "pa-14", name: "Súper de comunidad", type: "supermercado", area: "David, Chiriquí", coordinates: [-82.43, 8.427], code: "S", icon: "🏬" },
+  { id: "pa-1", name: "Minisúper Ayacucho", type: "minisuper", area: "Panamá", coordinates: [-79.544739, 9.124134], code: "M", icon: "🛒" },
+  { id: "pa-2", name: "Mini Super Qing", type: "minisuper", area: "Panamá", coordinates: [-79.545288, 9.127001], code: "M", icon: "🛒" },
+  { id: "pa-3", name: "Mini Super", type: "minisuper", area: "Panamá Oeste", coordinates: [-79.84314, 8.84248], code: "M", icon: "🛒" },
+  { id: "pa-4", name: "Mini Super Xie", type: "minisuper", area: "Colón", coordinates: [-79.90059, 9.35482], code: "M", icon: "🛒" },
+  { id: "pa-5", name: "Mini Super Famoso", type: "minisuper", area: "Colón", coordinates: [-79.90217, 9.35842], code: "M", icon: "🛒" },
+  { id: "pa-6", name: "Mini Super Pacífico", type: "minisuper", area: "Colón", coordinates: [-79.89916, 9.35647], code: "M", icon: "🛒" },
+  { id: "pa-7", name: "Mini Super El Superior", type: "minisuper", area: "Coclé", coordinates: [-80.35274, 8.51381], code: "M", icon: "🛒" },
+  { id: "pa-8", name: "Mini Super Chigoré", type: "minisuper", area: "Coclé", coordinates: [-80.34568, 8.52907], code: "M", icon: "🛒" },
+  { id: "pa-9", name: "Mini Super Buena Ventura", type: "minisuper", area: "Coclé", coordinates: [-80.36171, 8.51034], code: "M", icon: "🛒" },
+  { id: "pa-10", name: "Mini Super La Estrella", type: "minisuper", area: "Bocas del Toro", coordinates: [-82.24067, 9.33932], code: "M", icon: "🛒" },
+  { id: "pa-11", name: "Mini Super Manzanilla", type: "minisuper", area: "Bocas del Toro", coordinates: [-82.2401, 9.33944], code: "M", icon: "🛒" },
+  { id: "pa-12", name: "Mini Super Santiago", type: "minisuper", area: "Veraguas", coordinates: [-80.97678, 8.10446], code: "M", icon: "🛒" },
+  { id: "pa-13", name: "Mini Super Catival", type: "minisuper", area: "Veraguas", coordinates: [-80.98895, 7.64754], code: "M", icon: "🛒" },
+  { id: "pa-14", name: "Mini Super Santa Rosa", type: "minisuper", area: "Herrera", coordinates: [-80.46446, 7.9702], code: "M", icon: "🛒" },
+  { id: "pa-15", name: "Mini Super Venao", type: "minisuper", area: "Los Santos", coordinates: [-80.1896, 7.4329], code: "M", icon: "🛒" },
+  { id: "pa-16", name: "Mini Super Yaneth", type: "minisuper", area: "Chiriquí", coordinates: [-82.3207, 8.39843], code: "M", icon: "🛒" },
+  { id: "pa-17", name: "Mini Super San Lorenzo", type: "minisuper", area: "Chiriquí", coordinates: [-82.10454, 8.3096], code: "M", icon: "🛒" },
+  { id: "pa-18", name: "Ventas Metetí", type: "abarroteria", area: "Darién", coordinates: [-77.97245, 8.50037], code: "A", icon: "🏪" },
+  { id: "pa-19", name: "Ventas Gaby", type: "abarroteria", area: "Darién", coordinates: [-77.97341, 8.50009], code: "A", icon: "🏪" },
+  { id: "pa-20", name: "Súper Mercado Jaime", type: "supermercado", area: "Darién", coordinates: [-77.981, 8.4977], code: "S", icon: "🏬" }
 ];
 
 const TYPES = [
