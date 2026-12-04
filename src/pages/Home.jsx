@@ -20,6 +20,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PhoneMockup from "@/components/PhoneMockup";
+import PanamaStoresMap from "@/components/PanamaStoresMap";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/api/supabaseClient";
 import { SUPABASE_CONFIGURED, SUPABASE_URL } from "@/lib/env";
@@ -169,6 +170,10 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="w-full" style={{ backgroundColor: "#B91C1C" }} aria-label={es ? "Mapa de comercios de Panamá" : "Map of Panamanian businesses"}>
+          <PanamaStoresMap />
         </section>
 
         <section className="w-full" style={{ backgroundColor: "var(--white)" }}>

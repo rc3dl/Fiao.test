@@ -1,0 +1,372 @@
+.fiao-panama-map {
+  width: min(calc(100% - 2rem), 1152px);
+  margin: 0 auto;
+  padding: 0 0 58px;
+  color: var(--text);
+}
+.fiao-panama-map-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+  color: #fff;
+}
+.fiao-panama-map-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: #F9D103;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.fiao-panama-map-heading h2 {
+  max-width: 760px;
+  font-family: Poppins, sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.fiao-panama-map-heading p {
+  margin-top: 8px;
+  color: rgba(255,255,255,.82);
+  font-size: 14px;
+}
+.fiao-panama-map-demo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fiao-panama-map-demo i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F9D103;
+  box-shadow: 0 0 0 4px rgba(249,209,3,.16);
+}
+.fiao-panama-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(275px, .78fr);
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(35,12,12,.22);
+}
+.fiao-panama-map-frame {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-cream);
+  border-radius: 20px;
+  background: var(--surface-alt);
+}
+.fiao-panama-map-toolbar {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-cream);
+  background: var(--white);
+}
+.fiao-panama-map-toolbar > strong,
+.fiao-panama-map-toolbar > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fiao-panama-map-toolbar > strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.fiao-panama-map-toolbar > strong svg { color: var(--accent-text); }
+.fiao-panama-map-toolbar button {
+  display: inline-flex;
+  min-width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid var(--border-cream);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.fiao-panama-map-toolbar button:hover,
+.fiao-panama-map-toolbar button.is-active {
+  border-color: #B91C1C;
+  background: #B91C1C;
+  color: #fff;
+}
+.fiao-panama-map-toolbar button:active { transform: scale(.96); }
+.fiao-panama-map-canvas {
+  position: relative;
+  height: 470px;
+  min-height: 360px;
+  overflow: hidden;
+  background: #e8e5de;
+}
+.fiao-panama-map-loading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.fiao-panama-map-credit {
+  padding: 8px 11px;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-align: right;
+}
+.fiao-panama-map-credit .maplibregl-ctrl-attrib { font-size: 9px; }
+.fiao-panama-map-list {
+  display: flex;
+  min-width: 0;
+  max-height: 532px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 7px 5px;
+}
+.fiao-panama-map-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 3px;
+}
+.fiao-panama-map-list-heading > div > span {
+  color: var(--accent-text);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+.fiao-panama-map-list-heading h3 {
+  margin-top: 3px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+}
+.fiao-panama-map-list-heading > b {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #F9D103;
+  color: #2D2926;
+  font-size: 12px;
+}
+.fiao-panama-map-search {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border-cream);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text-muted);
+}
+.fiao-panama-map-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+.fiao-panama-map-search input::placeholder { color: var(--text-faint); }
+.fiao-panama-map-search button {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+.fiao-panama-map-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 1px 0 4px;
+  scrollbar-width: thin;
+}
+.fiao-panama-map-filters button {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--border-cream);
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fiao-panama-map-filters button.is-active {
+  border-color: #B91C1C;
+  background: #B91C1C;
+  color: #fff;
+}
+.fiao-panama-map-results {
+  min-height: 90px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fiao-panama-map-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--border-cream);
+  border-radius: 10px;
+  color: var(--text);
+  text-align: left;
+  transition: background .15s ease;
+}
+.fiao-panama-map-row:hover,
+.fiao-panama-map-row.is-selected { background: var(--surface-alt); }
+.fiao-panama-map-row-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  font-size: 17px;
+}
+.fiao-panama-map-row > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.fiao-panama-map-row strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fiao-panama-map-row small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fiao-panama-map-row em {
+  color: var(--accent-text);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+.fiao-panama-map-row > svg { flex: 0 0 auto; color: var(--accent-text); }
+.fiao-panama-map-empty {
+  padding: 18px 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+.fiao-panama-map-selected {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-cream);
+  border-radius: 13px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 10px;
+}
+.fiao-panama-map-selected > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.fiao-panama-map-selected strong {
+  color: var(--text);
+  font-size: 11px;
+}
+.fiao-panama-map-selected small,
+.fiao-panama-map-selected em {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-style: normal;
+}
+.fiao-panama-map-selected-icon { font-size: 20px; }
+.fiao-panama-map-selected > button { color: var(--text-muted); }
+.fiao-panama-map-note {
+  margin: 12px 5px 0;
+  color: rgba(255,255,255,.72);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.fiao-panama-map .maplibregl-ctrl-attrib {
+  border-radius: 7px 0 0 0;
+  background: rgba(255,255,255,.88);
+  font-size: 9px;
+}
+@media (max-width: 900px) {
+  .fiao-panama-map-heading { align-items: flex-start; }
+  .fiao-panama-map-layout { grid-template-columns: minmax(0, 1fr); }
+  .fiao-panama-map-list { max-height: 460px; }
+  .fiao-panama-map-results { max-height: 245px; }
+  .fiao-panama-map-canvas { height: 420px; }
+}
+@media (max-width: 560px) {
+  .fiao-panama-map { width: min(calc(100% - 1.25rem), 1152px); padding-bottom: 36px; }
+  .fiao-panama-map-heading { flex-direction: column; gap: 12px; }
+  .fiao-panama-map-heading h2 { font-size: 1.55rem; }
+  .fiao-panama-map-heading p { font-size: 12px; }
+  .fiao-panama-map-layout { gap: 9px; padding: 8px; border-radius: 22px; }
+  .fiao-panama-map-frame { border-radius: 15px; }
+  .fiao-panama-map-toolbar { min-height: 48px; padding: 7px 8px; }
+  .fiao-panama-map-toolbar > div { gap: 4px; }
+  .fiao-panama-map-toolbar button { min-width: 30px; height: 31px; padding: 0 7px; }
+  .fiao-panama-map-toolbar button:nth-child(3) { font-size: 10px; }
+  .fiao-panama-map-canvas { height: 330px; min-height: 280px; }
+  .fiao-panama-map-list { padding: 7px 3px 2px; }
+}
+
+
+.fiao-panama-map-boundary-fallback {
+  width: min(calc(100% - 2rem), 1152px);
+  margin: 0 auto;
+  padding: 28px 0 44px;
+  color: rgba(255,255,255,.9);
+  font-size: 13px;
+  text-align: center;
+}
