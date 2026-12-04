@@ -358,14 +358,9 @@ function PanamaStoresMapContent() {
                   [point.x - 24, point.y - 24],
                   [point.x + 24, point.y + 24],
                 ], { layers: ["fiao-buildings-3d"] });
-                const building = features
-                  .filter((feature) => feature.id !== undefined && feature.id !== null)
-                  .sort((a, b) => {
-                    const center = map.project(item.coordinates);
-                    const ax = a.geometry?.coordinates;
-                    const bx = b.geometry?.coordinates;
-                    return 0;
-                  })[0];
+                const building = features.find(
+                  (feature) => feature.id !== undefined && feature.id !== null
+                );
                 if (!building) return;
                 selectedBuildingRef.current = building.id;
                 const filter = ["==", ["id"], building.id];
