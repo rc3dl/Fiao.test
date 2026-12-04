@@ -268,7 +268,7 @@ function PanamaStoresMapContent() {
             filter: ["!", ["has", "point_count"]],
             paint: {
               "circle-radius": 15,
-              "circle-color": "#B91C1C",
+              "circle-color": ["case", ["==", ["get", "id"], selectedRef.current?.id || "__none__"], "#F9D103", "#B91C1C"],
               "circle-stroke-color": "#FFFFFF",
               "circle-stroke-width": 2.5,
             },
@@ -287,21 +287,6 @@ function PanamaStoresMapContent() {
             },
             paint: { "text-color": "#FFFFFF" },
           });
-        }
-        if (!map.getLayer("fiao-store-selected")) {
-          map.addLayer({
-            id: "fiao-store-selected",
-            type: "circle",
-            source: "fiao-stores",
-            filter: ["==", ["get", "id"], selectedRef.current?.id || "__none__"],
-            paint: {
-              "circle-radius": 22,
-              "circle-color": "#F9D103",
-              "circle-opacity": 0.25,
-              "circle-stroke-color": "#B91C1C",
-              "circle-stroke-width": 2,
-            },
-          }, "fiao-store-points");
         }
         if (map.getLayer("fiao-buildings-3d")) {
           map.setLayoutProperty("fiao-buildings-3d", "visibility", mode3dRef.current ? "visible" : "none");
@@ -396,8 +381,13 @@ function PanamaStoresMapContent() {
   useEffect(() => {
     const source = mapRef.current?.getSource("fiao-stores");
     source?.setData(geoJson(filtered));
-    if (mapRef.current?.getLayer("fiao-store-selected")) {
-      mapRef.current.setFilter("fiao-store-selected", ["==", ["get", "id"], selected?.id || "__none__"]);
+    if (mapRef.current?.getLayer("fiao-store-points")) {
+      mapRef.current.setPaintProperty("fiao-store-points", "circle-color", [
+        "case",
+        ["==", ["get", "id"], selected?.id || "__none__"],
+        "#F9D103",
+        "#B91C1C",
+      ]);
     }
     if (selected && !filtered.some((item) => item.id === selected.id)) setSelected(null);
   }, [filtered, selected]);
