@@ -8,6 +8,7 @@ const STYLE_URLS = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 const MAPLIBRE_KEY = "__fiao_maplibre_promise";
+const mapWindow = /** @type {any} */ (window);
 const CDN = {
   css: "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css",
   js: "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js",
@@ -43,11 +44,11 @@ const TYPES = [
 ];
 
 function loadMapLibre() {
-  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  if (mapWindow.maplibregl) return Promise.resolve(mapWindow.maplibregl);
   if (window[MAPLIBRE_KEY]) return window[MAPLIBRE_KEY];
 
   const loadStylesheet = () => new Promise((resolve, reject) => {
-    let link = document.querySelector('link[data-fiao-maplibre]');
+    let link = /** @type {HTMLLinkElement | null} */ (document.querySelector('link[data-fiao-maplibre]'));
     if (link?.sheet) return resolve();
     const isNew = !link;
     if (!link) {
@@ -66,8 +67,8 @@ function loadMapLibre() {
   });
 
   const loadScript = () => new Promise((resolve, reject) => {
-    if (window.maplibregl) return resolve();
-    let script = document.querySelector('script[data-fiao-maplibre]');
+    if (mapWindow.maplibregl) return resolve();
+    let script = /** @type {HTMLScriptElement | null} */ (document.querySelector('script[data-fiao-maplibre]'));
     if (script?.dataset.fiaoMaplibreLoaded === "true") {
       return reject(new Error("MapLibre no se inicializó correctamente"));
     }
@@ -81,7 +82,7 @@ function loadMapLibre() {
     }
     script.addEventListener("load", () => {
       script.dataset.fiaoMaplibreLoaded = "true";
-      if (window.maplibregl) resolve();
+      if (mapWindow.maplibregl) resolve();
       else reject(new Error("El archivo de MapLibre cargó sin exponer su API"));
     }, { once: true });
     script.addEventListener("error", () => {
@@ -92,8 +93,8 @@ function loadMapLibre() {
   });
 
   const pending = Promise.all([loadStylesheet(), loadScript()]).then(() => {
-    if (!window.maplibregl) throw new Error("MapLibre no está disponible");
-    return window.maplibregl;
+    if (!mapWindow.maplibregl) throw new Error("MapLibre no está disponible");
+    return mapWindow.maplibregl;
   });
   window[MAPLIBRE_KEY] = pending;
   pending.catch(() => {
@@ -145,8 +146,8 @@ function PanamaStoresMapContent() {
 
   const showAll = (animate = true) => {
     const map = mapRef.current;
-    if (!map || !map.loaded() || !filteredRef.current.length || !window.maplibregl) return;
-    const bounds = new window.maplibregl.LngLatBounds();
+    if (!map || !map.loaded() || !filteredRef.current.length || !mapWindow.maplibregl) return;
+    const bounds = new mapWindow.maplibregl.LngLatBounds();
     filteredRef.current.forEach((item) => bounds.extend(item.coordinates));
     map.fitBounds(bounds, {
       padding: window.innerWidth < 720 ? 42 : 72,
