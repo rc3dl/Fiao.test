@@ -71,7 +71,7 @@ test("el CSS del sistema define los mismos tokens que la tabla de contraste y cu
     return css.slice(start, css.indexOf("}", start));
   };
   const val = (b, name) => {
-    const raw = (b.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{3}|#[0-9A-Fa-f]{6})`)) || [])[1];
+    const raw = (b.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3})`)) || [])[1];
     return raw ? (raw.length === 4 ? "#" + [...raw.slice(1)].map((c) => c + c).join("") : raw).toUpperCase() : undefined;
   };
   const map = { pageBg: "fiao-page-bg", surface: "fiao-surface", textPrimary: "fiao-text-primary", textSecondary: "fiao-text-secondary", textFaint: "fiao-text-faint",
