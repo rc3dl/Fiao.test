@@ -2,7 +2,7 @@ import React from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import PageNotFound from './pages/PageNotFound';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -29,7 +29,6 @@ import Privacy from '@/pages/Privacy';
 import Terms from '@/pages/Terms';
 import { IS_NATIVE } from '@/native/useIsNative';
 import MobileShell from '@/native/MobileShell';
-import WebShell from '@/components/shell/WebShell';
 
 // Marketing landing for guests, dashboard for logged-in users.
 function IndexRoute() {
@@ -83,16 +82,13 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/setup" element={<Setup />} />
         <Route element={<ProfileGate />}>
-          {/* Web: shell con barra lateral. Android: MobileShell se monta aparte, aquí solo se deja pasar. */}
-          <Route element={IS_NATIVE ? <Outlet /> : <WebShell />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/credit" element={<Credit />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/clients" element={<Clients />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/contact" element={<Contact />} />
-          </Route>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/credit" element={<Credit />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/clients" element={<Clients />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
       </Route>
 
