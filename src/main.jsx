@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import '@/index.css'
+import '@/styles/fiao-system.css'
+import '@/lib/preview-translations'
 import { IS_NATIVE } from '@/native/useIsNative'
 
 // Solo en la app Android: activa los estilos móviles antes del primer pintado.

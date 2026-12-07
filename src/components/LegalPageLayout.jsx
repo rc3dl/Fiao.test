@@ -10,27 +10,27 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
   const es = language === "es";
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
+    <div className="fx-site">
       <Navbar />
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-white/85 transition hover:text-white">
+          <Link to="/" className="fx-link inline-flex items-center gap-2 text-sm">
             <ArrowLeft className="h-4 w-4" />
             {es ? "Volver al inicio" : "Back to home"}
           </Link>
 
-          <article className="mt-7 overflow-hidden rounded-3xl shadow-xl" style={{ backgroundColor: "var(--white)" }}>
-            <header className="px-6 py-8 sm:px-10 sm:py-10" style={{ backgroundColor: "#2D2926" }}>
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F9D103]">
+          <article className="mt-7 overflow-hidden rounded-2xl" style={{ backgroundColor: "var(--surface)", border: "1px solid var(--fiao-border-panel)" }}>
+            <header className="px-6 py-8 sm:px-10 sm:py-10" style={{ backgroundColor: "var(--surface-alt)", borderBottom: "1px solid var(--fiao-border-panel)" }}>
+              <span className="fx-label fx-text-brand">
                 {es ? "Información legal" : "Legal information"}
               </span>
-              <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl" style={{ fontFamily: "Poppins" }}>{title}</h1>
-              <p className="mt-3 text-sm text-white/65">{updated}</p>
-              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/85 sm:text-base">{intro}</p>
+              <h1 className="fx-h1 mt-2" style={{ color: "var(--text)" }}>{title}</h1>
+              <p className="fx-small mt-3 fx-text-faint">{updated}</p>
+              <p className="fx-body mt-5 max-w-3xl fx-text-secondary">{intro}</p>
             </header>
 
             <div className="space-y-7 px-6 py-8 sm:px-10 sm:py-10">
-              <div className="rounded-2xl border px-5 py-4 text-sm leading-relaxed" style={{ backgroundColor: "#FFF8D8", borderColor: "#F0E2A8", color: "#6D5410" }}>
+              <div className="rounded-2xl border px-5 py-4 text-sm leading-relaxed" style={{ backgroundColor: "var(--warn-bg)", borderColor: "var(--warn-text)", color: "var(--warn-text)" }}>
                 <strong className="block mb-1">{es ? "Nota sobre el estado del proyecto" : "About the project's status"}</strong>
                 {notice}
               </div>

@@ -20,8 +20,17 @@ src/
   tour/       tutorial guiado (pasos, overlay, provider, traducciones)
   native/     SOLO Android: barra inferior, splash animado, botón atrás, pantallas móviles
   components/ piezas compartidas (components/ui es el kit de shadcn)
+    shell/      shell web autenticado (WebShell, navModel, ShellContext). No se monta en Android
+    brand/      BrandLogo (reglas de uso del logotipo) y BrandPhoto (fotos de marca con alternativa)
+    marketing/  maquetas de la landing con datos de demostración
   pages/      una pantalla por archivo
+  styles/     fiao-system.css: tokens semánticos, shell, capa "workspace" y sitio público (aditivo; Android no depende de él)
+scripts/      contrast-check.mjs (contraste WCAG de los tokens)
+docs/         identidad, mapa de referencias, QA y propuesta de integración de la remodelación
 ```
+
+Remodelación (preview): los tokens `--fiao-*` son los semánticos; en la web los tokens heredados (`--page-bg`, `--surface`...) apuntan a ellos
+(`html:not(.is-native)`), y Android conserva los suyos. Lo nuevo va con prefijo `fx-` para no chocar con las clases `fiao-*` de Android.
 
 ## Web y Android
 
@@ -53,6 +62,7 @@ Se leen solo en `src/lib/env.js`. Local y Android: `.env.local` (copia `.env.exa
 7. Los textos visibles van en español e inglés (`src/lib/translations.js`).
 8. Si añades un paso o una pantalla al tutorial, actualiza `src/tour/tourSteps.js` y verifica que existan sus elementos `data-tour`.
 9. Actualiza la documentación si cambia la arquitectura, la configuración o el comportamiento.
+10. Fotografías de marca: solo archivos con licencia revisada, en `src/assets/brand/` y registrados en `src/lib/brandPhotos.js` y `docs/brand-assets.md`. Nada de imágenes generadas con IA ni enlaces a CDN de terceros.
 
 ## Informe de cambios
 

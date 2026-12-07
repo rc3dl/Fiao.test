@@ -1,9 +1,10 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Moon, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { withBase } from "@/lib/withBase";
+import BrandLogo from "@/components/brand/BrandLogo";
 import { IS_NATIVE } from "@/native/useIsNative";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer = null, children }) {
@@ -49,24 +50,16 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
 
   return (
     <div className="auth-page relative flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-28 -top-28 h-80 w-80 rounded-full bg-[#F9D103]/20 blur-3xl" />
-      <div aria-hidden="true" className="auth-glow-red pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full blur-3xl" />
-
-      <div className="auth-card relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border shadow-[0_24px_80px_rgba(45,41,38,0.12)] lg:grid-cols-[0.88fr_1.12fr]">
+      <div className="auth-card relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-2xl border lg:grid-cols-[0.88fr_1.12fr]">
         <aside className="auth-sidebar relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 h-80 w-80 rounded-full border border-white/10" />
           <div className="relative">
             <Link to="/" aria-label="FIA'O, inicio">
-              <img src={withBase("/Logo-fiao-200x67.svg")} alt="FIA'O" className="h-12 w-auto" />
+              <BrandLogo variant="wide" height={48} />
             </Link>
           </div>
 
           <div className="auth-sidebar-content relative max-w-sm">
-            <span className="auth-sidebar-kicker text-xs font-bold uppercase tracking-[0.2em] text-[#F9D103]">
-              {es ? "Tu negocio, más organizado" : "A more organized business"}
-            </span>
-            <h2 className="auth-sidebar-heading mt-4 text-4xl font-bold leading-tight" style={{ fontFamily: "Poppins" }}>
+            <h2 className="auth-sidebar-heading text-4xl font-bold leading-tight" style={{ fontFamily: "Poppins" }}>
               {es ? "Tus cuentas claras. Tu negocio en orden." : "Clear accounts. A business in order."}
             </h2>
             <p className="auth-sidebar-copy mt-5 text-sm leading-relaxed text-white/80">
@@ -74,17 +67,16 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
                 ? "Accede a FIA'O para llevar el control de tus clientes, fiados, pagos e inventario desde un solo lugar."
                 : "Sign in to FIA'O and manage customers, credit, payments, and inventory in one place."}
             </p>
-            <ul className="auth-sidebar-highlights mt-8 space-y-4">
+            <ul className="auth-sidebar-highlights mt-8">
               {highlights.map((item) => (
-                <li key={item} className="flex items-center gap-3 text-sm font-medium text-white/90">
-                  <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-[#F9D103]" />
+                <li key={item} className="border-t border-white/25 py-3 text-sm font-medium text-white">
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          <p className="relative text-xs text-white/55">© {year} FIA'O</p>
+          <p className="relative text-xs text-white/80">© {year} FIA'O</p>
         </aside>
 
         <main className="auth-main flex min-h-0 items-center px-5 py-7 sm:px-10 sm:py-10 lg:px-12">
@@ -118,13 +110,10 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
             </div>
 
             <Link to="/" aria-label="FIA'O, inicio" className="auth-mobile-logo mb-7 flex justify-center lg:hidden">
-              <img src={withBase("/Logo-fiao-200x67.svg")} alt="FIA'O" className="h-11 w-auto" />
+              <BrandLogo variant="wide" height={44} />
             </Link>
 
-            <div className="auth-title-block mb-7 text-center">
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: "var(--surface-alt)", color: "var(--accent-text)" }}>
-                <Icon className="h-6 w-6" aria-hidden="true" />
-              </div>
+            <div className="auth-title-block mb-7">
               <h1 className="text-3xl font-bold tracking-tight" style={{ fontFamily: "Poppins" }}>{title}</h1>
               {subtitle && <p className="mt-2 text-sm">{subtitle}</p>}
             </div>
