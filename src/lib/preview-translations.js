@@ -1,6 +1,5 @@
 // Extensiones del diccionario para el shell y la presentación previa.
-// Se mantienen separadas para no duplicar el diccionario funcional extenso de la app.
-import { translations } from "@/lib/translations";
+import { translations } from "./translations.js";
 
 Object.assign(translations.es.nav, {
   creditPayments: "Fiados y pagos",
@@ -25,14 +24,14 @@ Object.assign(translations.en.nav, {
   expandMenu: "Expand menu",
 });
 Object.assign(translations.es.copy, {
-  "PRICE": "PRECIO",
-  "STOCK": "EXISTENCIAS",
-  "purchase": "compra",
+  PRICE: "PRECIO",
+  STOCK: "EXISTENCIAS",
+  purchase: "compra",
   "product is": "producto está",
   "products are": "productos están",
 });
 Object.assign(translations.en.copy, {
-  "PRICE": "PRICE",
-  "STOCK": "STOCK",
-  "purchase": "purchase",
+  PRICE: "PRICE",
+  STOCK: "STOCK",
+  purchase: "purchase",
 });
