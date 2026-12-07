@@ -81,7 +81,7 @@ function NavItem({ item, rail, onNavigate }) {
 }
 
 // Contenido común de la barra lateral y del cajón.
-function SidePanel({ rail, drawer = false, onNavigate, canCollapse = false, collapsed = false, onToggleCollapse, onToggleTheme, isDark }) {
+function SidePanel({ rail, drawer = false, onNavigate = () => {}, canCollapse = false, collapsed = false, onToggleCollapse = () => {}, onToggleTheme = () => {}, isDark = false }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const business = user?.store_name || user?.full_name || "";
