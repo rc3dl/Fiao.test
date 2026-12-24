@@ -53,6 +53,13 @@ export function createIdbStorage(userId) {
     list: async () => (await run(OPS, "readonly", (s) => s.getAll())).filter((o) => o.user_id === userId),
     put: (op) => run(OPS, "readwrite", (s) => s.put(op)),
     remove: (id) => run(OPS, "readwrite", (s) => s.delete(id)),
+    // Una sola transacción: se cumplen las dos cosas o ninguna. Primero se guarda: si eso falla, no se llega a borrar.
+    replace: (oldId, op) =>
+      run(OPS, "readwrite", (s) => {
+        const request = s.put(op);
+        s.delete(oldId);
+        return request;
+      }),
     getMeta: async (key) => (await run(KV, "readonly", (s) => s.get(kvKey(userId, `meta:${key}`)))) ?? null,
     setMeta: (key, value) => run(KV, "readwrite", (s) => s.put(value, kvKey(userId, `meta:${key}`))),
   };
