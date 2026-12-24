@@ -28,18 +28,18 @@ export function ReminderCard({ client }) {
   };
 
   return (
-    <div data-tour="clients-reminder" className="mt-6 p-5 rounded-2xl" style={{ backgroundColor: "var(--warn-bg)" }}>
-      <h2 className="font-bold text-sm mb-1" style={{ color: "var(--text)" }}>{t("Payment reminder ready")}</h2>
-      <p className="text-sm mb-3 break-words" style={{ color: "var(--text)" }}>{t("WhatsApp to")} {client.name}: &quot;{message}&quot;</p>
+    <section data-tour="clients-reminder" className="sheet p-5">
+      <h2 className="mb-2 font-heading text-lg font-semibold">{t("Payment reminder ready")}</h2>
+      <p className="mb-4 text-sm leading-relaxed" style={{ overflowWrap: "anywhere" }}>{t("WhatsApp to")} {client.name}: &quot;{message}&quot;</p>
       {link ? (
-        <button type="button" onClick={send} className="min-h-11 inline-flex items-center gap-2 px-5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "var(--btn-solid)" }}>
-          <Send className="w-3.5 h-3.5" aria-hidden="true" /> {t("Open in WhatsApp")}
+        <button type="button" onClick={send} className="btn btn-yellow w-full">
+          <Send className="h-4 w-4" aria-hidden="true" /> {t("Open in WhatsApp")}
         </button>
       ) : (
-        <p className="text-xs font-semibold" style={{ color: "var(--warn-text)" }}>{t("Add a phone number to")} {client.name} {t("to send reminders.")}</p>
+        <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>{t("Add a phone number to")} {client.name} {t("to send reminders.")}</p>
       )}
       <Note note={note} />
-    </div>
+    </section>
   );
 }
 
@@ -47,31 +47,30 @@ export function ReminderCard({ client }) {
 export function CollectionsCard({ debtors, selectedId, onSelect }) {
   const { t } = useLanguage();
   return (
-    <div data-tour="clients-collections" className="min-w-0 rounded-3xl p-6 h-fit" style={{ backgroundColor: "var(--white)", boxShadow: "0 10px 30px rgba(0,0,0,0.08)" }}>
-      <h2 className="font-bold text-lg mb-2" style={{ color: "var(--text)" }}>{t("Friendly Collections")}</h2>
-      <p className="text-sm mb-4" style={muted}>{t("Keep track of pending payments and send friendly reminders — no awkward conversations.")}</p>
+    <section data-tour="clients-collections" className="min-w-0">
+      <h2 className="border-b pb-2 font-heading text-lg font-semibold" style={{ borderColor: "var(--text)" }}>{t("Friendly Collections")}</h2>
       {debtors.length === 0 ? (
-        <p className="text-sm" style={muted}>{t("Nobody owes you right now. 🎉")}</p>
+        <p className="py-4 text-sm" style={muted}>{t("Nobody owes you right now.")}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="ruled">
           {debtors.slice(0, 5).map((c) => (
             <button
               key={c.id}
               type="button"
               aria-pressed={selectedId === c.id}
               onClick={() => onSelect(c.id)}
-              className="w-full text-left p-3 rounded-xl"
-              style={{ backgroundColor: "var(--surface)", border: `2px solid ${selectedId === c.id ? "#F9D103" : "var(--border-cream)"}` }}
+              className={`block min-h-11 w-full px-2 py-2.5 text-left ${selectedId === c.id ? "" : "row-link"}`}
+              style={selectedId === c.id ? { backgroundColor: "var(--warn-bg)" } : undefined}
             >
-              <span className="flex justify-between items-center gap-3">
-                <span className="min-w-0 text-sm font-semibold break-words" style={{ color: "var(--text)" }}>{c.name}</span>
-                <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>{money(c.balance)}</span>
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-[0.9375rem] font-semibold">{c.name}</span>
+                <span className="fig text-[0.9375rem] font-semibold">{money(c.balance)}</span>
               </span>
-              <span className="block text-xs mt-0.5" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>
+              <span className="block text-[0.8125rem]" style={{ color: c.overdue > 0 ? "var(--bad-text)" : selectedId === c.id ? "var(--warn-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>
             </button>
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

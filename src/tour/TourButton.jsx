@@ -11,7 +11,7 @@ const HelpIcon = () => (
   </svg>
 );
 
-// El botón "?" de la barra superior (escritorio): abre un pequeño menú con las dos opciones de tutorial.
+// El botón "?" al pie del menú lateral (escritorio): abre un pequeño menú con las dos opciones de tutorial.
 export function TourButton() {
   const { canStart, pageTourAvailable, start } = useTour();
   const { language } = useLanguage();
@@ -37,7 +37,7 @@ export function TourButton() {
     setOpen(false);
     start(scope);
   };
-  const item = "w-full text-left px-4 py-3 hover:bg-black/5 block";
+  const item = "row-link w-full text-left px-4 py-3 block";
 
   return (
     <div ref={ref} className="relative" data-tour="tour-button">
@@ -48,7 +48,7 @@ export function TourButton() {
         aria-label={ui.guidedTour}
         aria-haspopup={pageTourAvailable ? "menu" : undefined}
         aria-expanded={pageTourAvailable ? open : undefined}
-        className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition"
+        className="cover-btn"
       >
         <HelpIcon />
       </button>
@@ -57,8 +57,8 @@ export function TourButton() {
         <div
           role="menu"
           aria-label={ui.guidedTour}
-          className="absolute right-0 top-full mt-3 z-50 w-64 rounded-2xl overflow-hidden"
-          style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", boxShadow: "0 16px 40px rgba(0,0,0,0.3)" }}
+          className="absolute bottom-full left-0 z-50 mb-2 w-64 overflow-hidden rounded-[10px]"
+          style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", boxShadow: "var(--shadow-pop)" }}
         >
           <button type="button" role="menuitem" onClick={() => choose("page")} className={item} style={{ borderBottom: "1px solid var(--border-cream)" }}>
             <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{ui.pageTour}</span>
@@ -84,7 +84,7 @@ export function TourMobileItems({ onDone }) {
     onDone?.();
     start(scope);
   };
-  const cls = "px-4 py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 text-white hover:bg-white/10 transition";
+  const cls = "spine-tab";
   return (
     <>
       {pageTourAvailable && (

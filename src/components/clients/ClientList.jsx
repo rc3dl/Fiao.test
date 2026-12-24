@@ -1,84 +1,83 @@
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { muted } from "@/components/shared/styles";
-import { initials, money } from "@/lib/credit";
+import { money } from "@/lib/credit";
 import { IS_NATIVE } from "@/native/useIsNative";
 import SyncBadge from "@/native/SyncBadge";
 
-function Avatar({ name, className }) {
+const purchases = (c, t) => `${c.purchases} ${t(c.purchases === 1 ? "purchase" : "purchases")}`;
+const debtText = (c) => (c.balance > 0 ? money(c.balance) : "—");
+const debtColor = (c) => (c.balance > 0 ? "var(--text)" : "var(--text-muted)");
+
+// Atajo para anotar en la cuenta de ese cliente.
+function WriteLink({ client }) {
+  const { t } = useLanguage();
   return (
-    <span aria-hidden="true" className={`rounded-full flex items-center justify-center font-bold text-white flex-shrink-0 ${className}`} style={{ backgroundColor: "#B91C1C" }}>
-      {initials(name)}
-    </span>
+    <Link to={`/credit?client=${client.id}`} aria-label={t("Write down a credit or payment: {name}", { name: client.name })} className="btn btn-text flex-shrink-0">
+      {t("Write down")}
+    </Link>
   );
 }
 
-const purchases = (c, t) => `${c.purchases} ${t(c.purchases === 1 ? "purchase" : "purchases")}`;
-const debt = (c) => ({
-  text: c.balance > 0 ? money(c.balance) : "—",
-  color: c.balance > 0 ? "var(--accent-text)" : "var(--text-muted)",
-});
-
-// Teléfono: cada cliente como una tarjeta que se toca entera.
-function ClientCard({ client: c, onOpen }) {
+// Teléfono: dos líneas por cliente; si no cabe, se corta el nombre y nunca el importe.
+function ClientRows({ clients, onOpen }) {
   const { t } = useLanguage();
   return (
-    <button type="button" onClick={onOpen} className="fiao-client w-full text-left">
-      <span className="flex items-center gap-3">
-        <Avatar name={c.name} className="w-11 h-11 text-sm" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold line-clamp-2 break-words" style={{ color: "var(--text)" }}>{c.name}</span>
-          <span className="block text-xs truncate" style={muted}>{c.phone || t("No phone")}</span>
-        </span>
-        <span className="flex flex-col items-end gap-1">
-          <StatusBadge status={c.status} />
-          <SyncBadge status={c._sync} />
-        </span>
-      </span>
-      <span className="flex items-end justify-between gap-3 mt-3 pt-3" style={{ borderTop: "1px dashed var(--border-cream)" }}>
-        <span className="min-w-0">
-          <span className="block text-[11px] font-bold tracking-wider" style={muted}>{t("PENDING DEBT")}</span>
-          <span className="block text-xl font-extrabold leading-tight break-words" style={{ color: debt(c).color, fontFamily: "Poppins" }}>{debt(c).text}</span>
-        </span>
-        <span className="text-xs whitespace-nowrap" style={muted}>
-          {purchases(c, t)} <span aria-hidden="true" style={{ color: "var(--accent-text)" }}>→</span>
-        </span>
-      </span>
-    </button>
+    <ul className="ruled border-y" style={{ borderColor: "var(--rule)" }}>
+      {clients.map((c) => (
+        <li key={c.id} className="flex items-center gap-1">
+          <button type="button" onClick={() => onOpen(c)} className="row-link min-w-0 flex-1 py-2.5 text-left">
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-[0.9375rem] font-semibold">{c.name}</span>
+              <span className="fig text-base font-semibold" style={{ color: debtColor(c) }}>{debtText(c)}</span>
+            </span>
+            <span className="mt-1 flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-[0.8125rem]" style={muted}>{c.phone || t("No phone")} · {purchases(c, t)}</span>
+              <span className="flex flex-shrink-0 items-center gap-1.5">
+                <SyncBadge status={c._sync} />
+                <StatusBadge status={c.status} />
+              </span>
+            </span>
+          </button>
+          <WriteLink client={c} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function ClientTable({ clients, onOpen }) {
   const { t } = useLanguage();
-  const cell = "py-3 pr-3";
+  const head = "py-2 pr-4 font-semibold";
   return (
-    <table className="w-full">
+    <table className="w-full border-collapse text-left">
       <thead>
-        <tr className="text-left text-xs font-semibold tracking-wide" style={{ ...muted, borderBottom: "1px solid var(--border-cream)" }}>
-          {["CLIENT", "PURCHASES", "PENDING DEBT", "STATUS", "ACTIONS"].map((title) => (
-            <th key={title} scope="col" className="pb-3 pr-3">{t(title)}</th>
-          ))}
+        <tr className="border-b text-xs" style={{ ...muted, borderColor: "var(--text)" }}>
+          <th scope="col" className={head}>{t("Customer")}</th>
+          <th scope="col" className={head}>{t("Purchases")}</th>
+          <th scope="col" className={head}>{t("Status")}</th>
+          <th scope="col" className={`${head} text-right`}>{t("Debt")}</th>
+          <th scope="col" className="py-2"><span className="sr-only">{t("Actions")}</span></th>
         </tr>
       </thead>
       <tbody>
         {clients.map((c) => (
-          <tr key={c.id} style={{ borderBottom: "1px solid var(--border-cream)" }}>
-            <td className={cell}>
-              <div className="flex items-center gap-2.5">
-                <Avatar name={c.name} className="w-9 h-9 text-xs" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: "var(--text)", overflowWrap: "anywhere" }}>{c.name}</p>
-                  <p className="text-xs" style={muted}>{c.phone || t("No phone")}</p>
-                </div>
-              </div>
+          <tr key={c.id} className="row-link border-b" style={{ borderColor: "var(--rule)" }}>
+            <td className="w-full py-2.5 pr-4">
+              <p className="text-[0.9375rem] font-semibold" style={{ overflowWrap: "anywhere" }}>{c.name}</p>
+              <p className="text-[0.8125rem]" style={muted}>{c.phone || t("No phone")}</p>
             </td>
-            <td className={`${cell} text-sm`} style={muted}>{purchases(c, t)}</td>
-            <td className={`${cell} text-sm font-semibold whitespace-nowrap`} style={{ color: debt(c).color }}>{debt(c).text}</td>
-            <td className={cell}><StatusBadge status={c.status} /></td>
-            <td className="py-1">
-              <button type="button" onClick={() => onOpen(c)} aria-label={`${t("View detail")}: ${c.name}`} className="min-h-11 text-sm font-semibold flex items-center gap-1 whitespace-nowrap" style={{ color: "var(--accent-text)" }}>
-                {t("View detail")} <span aria-hidden="true">→</span>
+            <td className="whitespace-nowrap pr-4 text-sm" style={muted}>{purchases(c, t)}</td>
+            <td className="whitespace-nowrap pr-4">
+              <span className="flex items-center gap-1.5"><StatusBadge status={c.status} /><SyncBadge status={c._sync} /></span>
+            </td>
+            <td className="fig pr-4 text-right text-[0.9375rem] font-semibold" style={{ color: debtColor(c) }}>{debtText(c)}</td>
+            <td className="whitespace-nowrap text-right">
+              <button type="button" onClick={() => onOpen(c)} aria-label={`${t("View detail")}: ${c.name}`} className="btn btn-text">
+                {t("View detail")}
               </button>
+              <WriteLink client={c} />
             </td>
           </tr>
         ))}
@@ -87,12 +86,13 @@ function ClientTable({ clients, onOpen }) {
   );
 }
 
-// Tarjetas en el teléfono (app y web estrecha) y tabla cuando hay sitio. CSS muestra una sola de las dos.
+// Renglones en el teléfono (app y web estrecha) y tabla cuando hay sitio. CSS muestra una sola de las dos.
 export default function ClientList({ clients, onOpen }) {
-  const cards = clients.map((c) => <ClientCard key={c.id} client={c} onOpen={() => onOpen(c)} />);
   return (
     <div data-tour="clients-table">
-      <div className={IS_NATIVE ? "space-y-3" : "space-y-3 md:hidden"}>{cards}</div>
+      <div className={IS_NATIVE ? "" : "md:hidden"}>
+        <ClientRows clients={clients} onOpen={onOpen} />
+      </div>
       {!IS_NATIVE && (
         <div className="hidden md:block">
           <ClientTable clients={clients} onOpen={onOpen} />

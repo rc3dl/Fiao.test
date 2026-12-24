@@ -232,6 +232,7 @@ export default function TourOverlay({ step, index, total, pathname, language = "
         return;
       }
       // Acción previa: por ejemplo, abrir la pestaña correcta
+      if (!clicked && step.before.optional && findTourElement(step.target)) clicked = true;
       if (!clicked) {
         const button = findTourElement(step.before.click);
         if (button) {

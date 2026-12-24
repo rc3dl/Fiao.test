@@ -1,5 +1,5 @@
 // Estilos que se repiten en las pantallas internas (los colores salen del tema, en index.css).
-export const fieldStyle = { backgroundColor: "var(--white)", borderColor: "var(--border-cream)", color: "var(--text)" };
+export const fieldStyle = { backgroundColor: "var(--white)", borderColor: "var(--field-border)", color: "var(--text)" };
 export const fieldClass = "w-full rounded-xl px-4 py-3 text-base sm:text-sm border";
 export const labelClass = "text-xs font-semibold block mb-1.5";
 export const muted = { color: "var(--text-muted)" };

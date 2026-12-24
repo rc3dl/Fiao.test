@@ -1,31 +1,20 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import QueryNotice from "@/components/shared/QueryNotice";
-import { Wallet, Package, Users, BarChart3, Mail, TrendingUp, Banknote, AlertTriangle, ArrowRight } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { ArrowRight, PackageOpen } from "lucide-react";
 import { fetchDashboard } from "@/api/dashboardApi";
-import { money, pendingFor, summarize, rankDebtors, relativeDay, todayPanama, firstName } from "@/lib/credit";
+import PageHeader from "@/components/shared/PageHeader";
+import QueryNotice from "@/components/shared/QueryNotice";
+import { RowsSkeleton } from "@/components/shared/Skeleton";
+import { muted } from "@/components/shared/styles";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { IS_NATIVE } from "@/native/useIsNative";
-import MobileDashboard from "@/native/MobileDashboard";
-
-const QUICK_LINKS = [
-  { label: "Credit", path: "/credit", icon: Wallet, desc: "Manage customer debts and register payments." },
-  { label: "Products", path: "/products", icon: Package, desc: "Keep your inventory exact and get restock alerts." },
-  { label: "Clients", path: "/clients", icon: Users, desc: "Register customers and see who owes at a glance." },
-  { label: "Reports", path: "/reports", icon: BarChart3, desc: "Track cash flow and business activity." },
-  { label: "Contact", path: "/contact", icon: Mail, desc: "Get help and check the FAQs." },
-];
+import { firstName, money, overdueShare, pendingFor, rankDebtors, relativeDay, summarize, todayPanama } from "@/lib/credit";
 
 // Mientras no hay datos se muestra "—", nunca un cero que parecería real.
 const EMPTY = { clients: [], entries: [], names: {}, lowStock: [] };
 
-const card = { backgroundColor: "var(--surface)" };
-const inner = { backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" };
-
+// Portada de la libreta. La web y Android usan la misma: cambia el menú de alrededor, no los datos.
 export default function Dashboard() {
   const { t, locale } = useLanguage();
   const { user } = useAuth();
@@ -33,174 +22,131 @@ export default function Dashboard() {
   const { clients, entries, names, lowStock } = query.data ?? EMPTY;
   const ready = Boolean(query.data);
   const today = todayPanama();
-
   const overview = useMemo(() => summarize(clients, entries, today), [clients, entries, today]);
   const debtors = useMemo(() => rankDebtors(clients), [clients]);
-
-  const name = user?.store_name || firstName(user?.full_name);
+  const overdue = useMemo(() => overdueShare(clients), [clients]);
   const dash = (value) => (ready ? value : "—");
+  const date = new Date(`${today}T12:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
-  const stats = [
-    { label: "Outstanding Debt", value: dash(money(overview.outstanding)), icon: TrendingUp, color: "var(--accent-text)" },
-    { label: "Payments Today", value: dash(money(overview.paymentsToday)), icon: Banknote, color: "var(--ok-text)" },
-    { label: "Customers with Debt", value: dash(overview.customersWithDebt), icon: Users, color: "var(--text)" },
-    { label: "Overdue", value: dash(overview.overdueCustomers), icon: AlertTriangle, color: "var(--accent-text)" },
+  const facts = [
+    { label: "Payments Today", value: money(overview.paymentsToday) },
+    { label: "Customers with Debt", value: overview.customersWithDebt },
+    { label: "Customers with overdue debt", value: overview.overdueCustomers },
   ];
 
-  // Pequeño dato en vivo bajo algunos accesos rápidos.
-  const hints = !ready ? {} : {
-    "/credit": overview.overdueCustomers > 0 ? t("{count} overdue", { count: overview.overdueCustomers }) : "",
-    "/clients": t(clients.length === 1 ? "1 customer" : "{count} customers", { count: clients.length }),
-    "/products": lowStock.length > 0 ? t("{count} running low", { count: lowStock.length }) : "",
-  };
-
-  // Android: presentación propia para el teléfono (mismos datos, otro diseño).
-  if (IS_NATIVE) {
-    return (
-      <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
-        <Navbar />
-        <main className="flex-1">
-          <MobileDashboard
-            name={name} query={query}
-            overview={overview} debtors={debtors} entries={entries} names={names}
-            lowStock={lowStock} clients={clients} today={today}
-          />
-        </main>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
-      <Navbar />
-
-      <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
-          {/* Welcome */}
-          <div className="mb-8">
-            <h1 className="text-white font-bold text-3xl sm:text-4xl" style={{ fontFamily: "Poppins" }}>
-              {name ? t("Welcome back, {name} 👋", { name }) : t("Welcome back 👋")}
-            </h1>
-            <p className="text-white mt-2">
-              {t("Manage your fiado, manage your business. Here's your overview for today.")}
-            </p>
+    <>
+      <PageHeader
+        title={user?.store_name || firstName(user?.full_name) || t("Your notebook")}
+        action={
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Link to="/credit" className="btn btn-primary flex-1 sm:flex-none">{t("Write down a credit")}</Link>
+            <Link to="/credit?action=payment" className="btn btn-yellow flex-1 sm:flex-none">{t("Register Payment")}</Link>
           </div>
+        }
+      >
+        <span className="inline-block first-letter:uppercase">{date}</span>
+      </PageHeader>
 
-          <QueryNotice query={query} failed="Could not load your numbers:" />
+      <QueryNotice query={query} failed="Could not load your numbers:" />
 
-          {/* Low stock alert */}
-          {lowStock.length > 0 && (
-            <Link to="/products" className="mb-6 rounded-2xl px-5 py-4 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
-              <p className="min-w-0 break-words text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
-                {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
-                {lowStock.slice(0, 3).map((p) => p.name).join(", ")}
-                {lowStock.length > 3 ? ` ${t("and {count} more", { count: lowStock.length - 3 })}` : ""}
+      <section data-tour="dash-stats" aria-label={t("Your numbers today")} className="grid gap-x-12 gap-y-6 border-y py-7 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-center" style={{ borderColor: "var(--rule)" }}>
+        <div className="min-w-0">
+          <p className="text-base font-semibold" style={{ color: "var(--text)" }}>{t("Owed to you")}</p>
+          <p className="fig mt-1 text-[clamp(2.5rem,9vw,4rem)] font-bold leading-none tracking-tight" style={{ color: "var(--text)" }}>
+            <span className="marker">{dash(money(overview.outstanding))}</span>
+          </p>
+          {ready && overdue.amount > 0 && (
+            <div className="mt-5 max-w-md">
+              <div aria-hidden="true" className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: "var(--border-cream)" }}>
+                <div className="h-full" style={{ width: `${overdue.percent}%`, backgroundColor: "var(--accent-text)" }} />
+              </div>
+              <p className="mt-2 text-sm" style={muted}>
+                <strong className="fig font-semibold" style={{ color: "var(--bad-text)" }}>{money(overdue.amount)}</strong> {t("is past its due date.")}
               </p>
-              <ArrowRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--warn-text)" }} />
-            </Link>
-          )}
-
-          {/* Stats */}
-          <div data-tour="dash-stats" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-            {stats.map((s) => (
-              <div key={s.label} className="min-w-0 p-4 rounded-2xl" style={card}>
-                <s.icon className="w-5 h-5 mb-2" style={{ color: s.color }} aria-hidden="true" />
-                <p className="font-bold text-xl break-words" style={{ color: "var(--text)" }}>{s.value}</p>
-                <p className="text-xs" style={{ color: "var(--text-muted)" }}>{t(s.label)}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* To collect + Recent activity */}
-          {ready && (
-            <div className="grid lg:grid-cols-2 gap-5 mb-8">
-              <div data-tour="dash-collect" className="min-w-0 rounded-2xl p-5" style={card}>
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Who to collect")}</h2>
-                  <Link to="/clients" className="text-sm font-semibold flex min-h-11 items-center gap-1" style={{ color: "var(--accent-text)" }}>
-                    {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-                {debtors.length === 0 ? (
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                    {clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {debtors.slice(0, 5).map((d) => (
-                      <Link key={d.id} to="/clients" className="flex items-center justify-between gap-3 p-3 rounded-xl" style={inner}>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>{d.name}</p>
-                          <p className="text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>
-                            {pendingFor(d, t)}
-                          </p>
-                        </div>
-                        <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>{money(d.balance)}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div data-tour="dash-activity" className="min-w-0 rounded-2xl p-5" style={card}>
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Recent activity")}</h2>
-                  <Link to="/credit" className="text-sm font-semibold flex min-h-11 items-center gap-1" style={{ color: "var(--accent-text)" }}>
-                    {t("Debts & payments")} <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-                {entries.length === 0 ? (
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>{t("No activity yet.")}</p>
-                ) : (
-                  <div className="space-y-2">
-                    {entries.slice(0, 5).map((a) => (
-                      <div key={a.id} className="p-3 rounded-xl" style={inner}>
-                        <p className="text-sm font-medium" style={{ color: "var(--text)" }}>
-                          {names[a.client_id] || t("Client")}, {a.kind === "pago" ? t("Paid") : t("New debt")} {money(a.amount)}
-                        </p>
-                        <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{t(relativeDay(a.created_at, today, locale))}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           )}
-
-          {/* Quick access */}
-          <h2 className="text-white font-bold text-xl mb-4" style={{ fontFamily: "Poppins" }}>
-            {t("Quick access")}
-          </h2>
-          <div data-tour="dash-quick" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {QUICK_LINKS.map((q) => (
-              <Link
-                key={q.path}
-                to={q.path}
-                className="group p-5 rounded-2xl transition-transform hover:scale-[1.02]"
-                style={card}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#B91C1C" }}>
-                    <q.icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-base" style={{ color: "var(--text)" }}>{t(q.label)}</h3>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" style={{ color: "var(--accent-text)" }} />
-                    </div>
-                    <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>{t(q.desc)}</p>
-                    {hints[q.path] && (
-                      <p className="text-xs font-semibold mt-1.5" style={{ color: "var(--accent-text)" }}>{hints[q.path]}</p>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
         </div>
-      </main>
+        <dl className="ruled">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex items-baseline justify-between gap-4 py-2.5">
+              <dt className="text-sm" style={muted}>{t(fact.label)}</dt>
+              <dd className="fig text-lg font-semibold" style={{ color: "var(--text)" }}>{dash(fact.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <Footer />
+      {lowStock.length > 0 && (
+        <Link to="/products" className="mt-5 flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
+          <PackageOpen className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1 break-words">
+            {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
+            {lowStock.slice(0, 3).map((p) => p.name).join(", ")}
+            {lowStock.length > 3 ? ` ${t("and {count} more", { count: lowStock.length - 3 })}` : ""}
+          </span>
+          <ArrowRight className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+        </Link>
+      )}
+
+      <div className="mt-9 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section data-tour="dash-collect" className="min-w-0">
+          <SectionTitle to="/clients" link={t("All clients")}>{t("Who to collect")}</SectionTitle>
+          {query.isPending ? <RowsSkeleton /> : !ready ? null : clients.length === 0 ? (
+            <div className="py-5">
+              <p className="mb-4 text-sm leading-relaxed" style={muted}>{t("Add your first customer. Then you can write down what they take on credit and what they pay back.")}</p>
+              <Link to="/clients" className="btn btn-plain">{t("Add a customer")}</Link>
+            </div>
+          ) : debtors.length === 0 ? (
+            <p className="py-5 text-sm" style={muted}>{t("Nobody owes you right now.")}</p>
+          ) : (
+            <ul className="ruled">
+              {debtors.slice(0, 6).map((d) => (
+                <li key={d.id}>
+                  <Link to={`/credit?client=${d.id}`} className="row-link -mx-2 flex min-h-[3.75rem] items-center justify-between gap-4 rounded-lg px-2 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[0.9375rem] font-semibold" style={{ color: "var(--text)" }}>{d.name}</span>
+                      <span className="block text-[0.8125rem]" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t)}</span>
+                    </span>
+                    <span className="fig text-base font-semibold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section data-tour="dash-activity" className="min-w-0">
+          <SectionTitle to="/reports" link={t("nav.reports")}>{t("Recent activity")}</SectionTitle>
+          {query.isPending ? <RowsSkeleton /> : !ready ? null : entries.length === 0 ? (
+            <p className="py-5 text-sm" style={muted}>{t("No activity yet.")}</p>
+          ) : (
+            <ul className="ruled">
+              {entries.slice(0, 6).map((entry) => {
+                const paid = entry.kind === "pago";
+                return (
+                  <li key={entry.id} className="flex min-h-[3.75rem] items-center justify-between gap-4 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[0.9375rem]" style={{ color: "var(--text)" }}>{names[entry.client_id] || t("Client")}</span>
+                      <span className="block text-[0.8125rem]" style={muted}>{t(paid ? "Payment" : "New debt")}, {t(relativeDay(entry.created_at, today, locale))}</span>
+                    </span>
+                    <span className="fig text-[0.9375rem] font-semibold" style={{ color: paid ? "var(--ok-text)" : "var(--text)" }}>{paid ? "− " : ""}{money(entry.amount)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function SectionTitle({ children, to, link }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b" style={{ borderColor: "var(--text)" }}>
+      <h2 className="font-heading text-lg font-semibold" style={{ color: "var(--text)" }}>{children}</h2>
+      <Link to={to} className="btn btn-text -mr-2">{link}</Link>
     </div>
   );
 }

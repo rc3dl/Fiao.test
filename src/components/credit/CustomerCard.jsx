@@ -1,36 +1,28 @@
-import { money, percentUsed } from "@/lib/credit";
+import { money, percentUsed, roomLeft } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cardStyle, innerCardStyle, muted } from "@/components/shared/styles";
+import { muted } from "@/components/shared/styles";
 
-// Resumen del cliente elegido: cuánto debe, su límite y cuánto lleva usado.
+// Cuenta del cliente elegido: cuánto debe, su límite y cuánto se le puede fiar todavía.
 export default function CustomerCard({ client, limit }) {
   const { t } = useLanguage();
   const used = percentUsed(client.balance, limit);
+  const alert = client.overdue > 0 || used >= 100;
   return (
-    <div data-tour="credit-card" className="rounded-2xl p-5" style={cardStyle}>
-      <h2 className="font-bold text-xl mb-4 break-words" style={{ color: "var(--text)" }}>{client.name}</h2>
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="min-w-0 rounded-xl p-3" style={innerCardStyle}>
-          <p className="text-xs" style={muted}>{t("Current Debt")}</p>
-          <p className="font-bold text-lg break-words" style={{ color: client.balance > 0 ? "var(--accent-text)" : "var(--text)" }}>{money(client.balance)}</p>
-        </div>
-        <div className="min-w-0 rounded-xl p-3" style={innerCardStyle}>
-          <p className="text-xs" style={muted}>{t("Credit Limit")}</p>
-          <p className="font-bold text-lg break-words" style={{ color: "var(--text)" }}>{money(limit)}</p>
-        </div>
-      </div>
-      <div className="mb-1.5 flex justify-between text-xs" style={muted}>
-        <span>{used}{t("% used")}</span>
-        <span>{t("Limit:")} {money(limit)}</span>
-      </div>
-      <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--border-cream)" }} aria-hidden="true">
-        <div className="h-full rounded-full" style={{ width: `${used}%`, backgroundColor: "#B91C1C" }} />
-      </div>
+    <div data-tour="credit-card" className="min-w-0 md:border-l md:pl-10" style={{ borderColor: "var(--rule)" }}>
+      <h2 className="break-words text-base font-semibold">{client.name} <span className="font-normal" style={muted}>{t("owes")}</span></h2>
+      <p className="fig mt-0.5 text-[2.5rem] font-bold leading-tight tracking-tight">
+        <span className="marker">{money(client.balance)}</span>
+      </p>
       {client.overdue > 0 && (
-        <p className="text-xs font-semibold mt-3" style={{ color: "var(--bad-text)" }}>
-          {money(client.overdue)} {t("is overdue.")}
-        </p>
+        <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--bad-text)" }}>{money(client.overdue)} {t("is overdue.")}</p>
       )}
+      <div aria-hidden="true" className="mt-4 h-2 max-w-md overflow-hidden rounded-full" style={{ backgroundColor: "var(--border-cream)" }}>
+        <div className="h-full" style={{ width: `${used}%`, backgroundColor: alert ? "var(--accent-text)" : "var(--text)" }} />
+      </div>
+      <dl className="mt-2 flex max-w-md flex-wrap justify-between gap-x-6 gap-y-1 text-sm" style={muted}>
+        <div className="flex gap-1.5"><dt>{t("Limit:")}</dt><dd className="fig">{money(limit)}</dd></div>
+        <div className="flex gap-1.5"><dt>{t("Room left:")}</dt><dd className="fig">{money(roomLeft(client.balance, limit))}</dd></div>
+      </dl>
     </div>
   );
 }

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import Note from "@/components/shared/Note";
+import PageHeader from "@/components/shared/PageHeader";
+import { muted } from "@/components/shared/styles";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { sendContactMessage } from "@/api/contactApi";
@@ -37,28 +37,15 @@ function FaqItem({ item }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="w-full flex items-center justify-between px-5 py-4 text-left"
-      >
-        <span className="font-semibold text-sm sm:text-base" style={{ color: "var(--text)" }}>{t(item.q)}</span>
-        <span className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ml-3" style={{ backgroundColor: "var(--surface)" }}>
-          <Plus className={`w-4 h-4 transition-transform ${open ? "rotate-45" : ""}`} style={{ color: "var(--accent-text)" }} />
-        </span>
+    <li>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="row-link -mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-3 text-left">
+        <span className="min-w-0 text-[0.9375rem] font-semibold">{t(item.q)}</span>
+        <Plus className={`h-4 w-4 flex-shrink-0 transition-transform ${open ? "rotate-45" : ""}`} style={{ color: "var(--accent-text)" }} aria-hidden="true" />
       </button>
-      {open && (
-        <div className="px-5 pb-4">
-          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{t(item.a)}</p>
-        </div>
-      )}
-    </div>
+      {open && <p className="pb-4 pr-7 text-sm leading-relaxed" style={muted}>{t(item.a)}</p>}
+    </li>
   );
 }
-
-const fieldStyle = { backgroundColor: "var(--surface)", borderColor: "var(--border-cream)", color: "var(--text)" };
 
 export default function Contact() {
   const { t } = useLanguage();
@@ -91,92 +78,71 @@ export default function Contact() {
   const left = CONTACT_LIMITS.messageMax - message.length;
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
-      <Navbar />
+    <>
+      <PageHeader title={t("Have questions? We are here to help")}>
+        {t("Check out the FAQs below or send us a message and we'll get back to you by email.")}
+      </PageHeader>
 
-      <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-          {/* Header */}
-          <div className="text-center mb-10">
-            <h1 className="font-bold text-3xl sm:text-4xl mb-3" style={{ color: "#FFFFFF", fontFamily: "Poppins" }}>
-              {t("Have questions? We are here to help")}
-            </h1>
-            <p className="text-white max-w-xl mx-auto">
-              {t("Check out the FAQs below or send us a message and we'll get back to you by email.")}
-            </p>
-          </div>
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-2">
+        <section data-tour="contact-faq" className="min-w-0">
+          <h2 className="border-b pb-2 font-heading text-lg font-semibold" style={{ borderColor: "var(--text)" }}>{t("Frequently asked questions")}</h2>
+          <ul className="ruled">
+            {FAQS.map((f) => (
+              <FaqItem key={f.q} item={f} />
+            ))}
+          </ul>
+        </section>
 
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* FAQ */}
-            <div data-tour="contact-faq" className="space-y-3">
-              {FAQS.map((f) => (
-                <FaqItem key={f.q} item={f} />
-              ))}
+        <div data-tour="contact-form" className="sheet min-w-0 p-5 sm:p-6">
+          <h2 className="mb-4 font-heading text-lg font-semibold">{t("Send us a message")}</h2>
+          <form onSubmit={submit} className="space-y-4" noValidate>
+            <div>
+              <label htmlFor="contact-name" className="field-label">{t("Name")}</label>
+              <input
+                id="contact-name"
+                value={name}
+                onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setNote(null); }}
+                placeholder={t("Your name")}
+                maxLength={CONTACT_LIMITS.name}
+                className="field"
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-email" className="field-label">{t("Email (where we'll reply)")}</label>
+              <input
+                id="contact-email"
+                type="email"
+                value={email}
+                onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
+                placeholder="you@example.com"
+                maxLength={CONTACT_LIMITS.email}
+                className="field"
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-message" className="field-label">{t("Message")}</label>
+              <textarea
+                id="contact-message"
+                value={message}
+                onChange={(e) => { setMessage(e.target.value); setNote(null); }}
+                placeholder={t("Tell us how we can help you")}
+                rows={5}
+                maxLength={CONTACT_LIMITS.messageMax}
+                className="field resize-none"
+              />
+              <p className="field-hint text-right" style={left < 100 ? { color: "var(--bad-text)" } : undefined}>
+                {left} {t("characters left")}
+              </p>
             </div>
 
-            {/* Contact form */}
-            <div data-tour="contact-form" className="rounded-3xl p-6 sm:p-8 h-fit" style={{ backgroundColor: "var(--white)", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }}>
-              <h2 className="font-bold text-xl mb-5" style={{ color: "var(--text)" }}>{t("Send us a message")}</h2>
-              <form onSubmit={submit} className="space-y-4" noValidate>
-                <div>
-                  <label htmlFor="contact-name" className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("NAME")}</label>
-                  <input
-                    id="contact-name"
-                    value={name}
-                    onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setNote(null); }}
-                    placeholder={t("Your name")}
-                    maxLength={CONTACT_LIMITS.name}
-                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border"
-                    style={fieldStyle}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contact-email" className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("EMAIL (where we'll reply)")}</label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
-                    placeholder="you@example.com"
-                    maxLength={CONTACT_LIMITS.email}
-                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border"
-                    style={fieldStyle}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contact-message" className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("MESSAGE")}</label>
-                  <textarea
-                    id="contact-message"
-                    value={message}
-                    onChange={(e) => { setMessage(e.target.value); setNote(null); }}
-                    placeholder={t("Tell us how we can help you")}
-                    rows={5}
-                    maxLength={CONTACT_LIMITS.messageMax}
-                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border resize-none"
-                    style={fieldStyle}
-                  />
-                  <p className="text-[11px] mt-1 text-right" style={{ color: left < 100 ? "var(--bad-text)" : "var(--text-muted)" }}>
-                    {left} {t("characters left")}
-                  </p>
-                </div>
+            <Note note={note} />
 
-                <Note note={note} className="" />
-
-                <button
-                  type="submit"
-                  disabled={send.isPending}
-                  className="w-full py-3.5 rounded-full font-bold text-sm text-white transition-transform hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100"
-                  style={{ backgroundColor: "#B91C1C" }}
-                >
-                  {send.isPending ? t("Sending...") : t("Send message")}
-                </button>
-              </form>
-            </div>
-          </div>
+            <button type="submit" disabled={send.isPending} className="btn btn-primary w-full">
+              {send.isPending ? t("Sending...") : t("Send message")}
+            </button>
+          </form>
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </>
   );
 }

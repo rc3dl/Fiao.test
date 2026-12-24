@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Package } from "lucide-react";
 
-// Foto del producto (llena su caja, que debe ser "relative" y tener tamaño propio); si no hay o no carga, un icono. La imagen es decorativa: el nombre siempre está escrito al lado.
-export default function ProductImage({ product, small = false }) {
+// Miniatura de 44 px; sin foto (o si no carga) queda la inicial. Es decorativa: el nombre siempre está escrito al lado.
+export default function ProductImage({ product }) {
   const [failed, setFailed] = useState(false);
-  if (!product.image_url || failed) {
-    return <Package className={small ? "w-5 h-5" : "w-10 h-10"} style={{ color: "var(--text-faint)" }} aria-hidden="true" />;
-  }
+  const photo = product.image_url && !failed;
   return (
-    <img src={product.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
+    <span aria-hidden="true" className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg text-base font-semibold"
+      style={{ backgroundColor: "var(--surface-alt)", color: "var(--text-muted)" }}>
+      {photo ? (
+        <img src={product.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        [...product.name.trim()][0]?.toUpperCase()
+      )}
+    </span>
   );
 }

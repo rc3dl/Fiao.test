@@ -1,0 +1,20 @@
+{
+  "name": "components-skill",
+  "agents": {
+    "claude": {
+      "version": "1.3.0",
+      "installedAt": "2026-12-24T08:05:12.515Z",
+      "files": {
+        ".claude/skills/components/SKILL.md": "7a85929f6eaa7eb295fe40d85728c6c654eb8b611d1336c6a361118c74e837c8",
+        ".claude/skills/components/TASTE.md": "14326b8c677bf89fd4302214d428a5d49486b3a158688de372ea8b3bc467398b",
+        ".claude/skills/components/components.json": "3fd950e402e63bff88889b6b52ae764086064b6fdff1f265520f107ef755dee0",
+        ".claude/skills/components/references/adaptation.md": "009583a97873c308305bc0114815e1385d11bff0c7b4fead6c0857f49973a11a",
+        ".claude/skills/components/references/conventions.md": "b71ae83be0ef234747017b069890f4372d8e2e27d2cc1adbaad6692d2332ccc4",
+        ".claude/skills/components/references/dependencies.md": "9a30d6271e918667bad1c07552272720db14974011f4d3d65202f3f72794f59b",
+        ".claude/skills/components/references/handoff.md": "e20607297347be3b58209a7650862d6c69ed7da0f247a209c778f953fba68229",
+        ".claude/skills/components/references/health-report-schema.md": "7ef79957d2f9ced5469d371eb5b0991018f1745363f8f11e72a99244fcbbb004",
+        ".claude/skills/components/references/live-fetch.md": "901d95efc7a94f1bfa8a829784877be0b38ff4dce51c02e6ac6314774b56e33a"
+      }
+    }
+  }
+}

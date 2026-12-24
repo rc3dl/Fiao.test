@@ -7,7 +7,7 @@ export default function LoadingScreen() {
   if (IS_NATIVE) return null;
   return (
     <div role="status" className="fixed inset-0 flex items-center justify-center" style={{ backgroundColor: "var(--page-bg)" }}>
-      <div aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+      <div aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-4 motion-reduce:animate-none" style={{ borderColor: "var(--border-cream)", borderTopColor: "var(--cover)" }} />
       <span className="sr-only">{t("Loading...")}</span>
     </div>
   );

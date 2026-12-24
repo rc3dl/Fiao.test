@@ -1,17 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchSettings, LEDGER_KEYS } from "@/api/creditApi";
 import { completeSetup } from "@/api/setupApi";
 import { userToForm, settingsToForm, validateSetup, isProfileComplete, setupReturnPath } from "@/lib/settings";
-import { User, Store, Phone, IdCard, Wallet, ArrowRight } from "lucide-react";
+import { User, Store, Phone, IdCard } from "lucide-react";
 import { LocationFields, RulesFields } from "@/components/profile/StoreFields";
 import IconField from "@/components/shared/IconField";
+import Logo from "@/components/shared/Logo";
 import Note from "@/components/shared/Note";
 import QueryState from "@/components/shared/QueryState";
+import { muted } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { withBase } from "@/lib/withBase";
 
 // Pantalla que aparece después de iniciar sesión cuando todavía falta información del negocio.
 export default function Setup() {
@@ -61,69 +62,73 @@ export default function Setup() {
     save.mutate(result.values);
   };
 
-  const section = "font-bold text-base mb-4 flex items-center gap-2";
+  const section = "mb-4 font-heading text-lg font-semibold";
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-10" style={{ backgroundColor: "var(--page-bg)" }}>
-      <div className="w-full max-w-2xl">
-        <img src={withBase("/Logo-fiao-200x67.svg")} alt="FIA'O" className="h-14 w-auto mx-auto mb-6" />
+    <div className="min-h-screen" style={{ backgroundColor: "var(--page-bg)" }}>
+      <header className="px-4" style={{ backgroundColor: "var(--cover)", paddingTop: "var(--sat, 0px)" }}>
+        <div className="mx-auto flex h-16 max-w-2xl items-center">
+          <Logo />
+        </div>
+      </header>
+      <main>
+        <div>
+          <div className="mx-auto mt-7 max-w-2xl px-4 pb-10">
+            <h1 className="font-heading text-[1.75rem] font-bold leading-tight tracking-tight">{t("Welcome to FIA'O")}</h1>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed" style={muted}>
+              {t("Let's set up your store. It takes about a minute, and you can change everything later in Profile.")}
+            </p>
+            <p className="mb-5 mt-2 text-[0.8125rem] font-semibold">{t("* Required.")}</p>
 
-        <form onSubmit={submit} className="rounded-3xl p-6 sm:p-8" style={{ backgroundColor: "var(--surface)", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
-          <h1 className="font-bold text-2xl sm:text-3xl mb-2" style={{ color: "var(--text)", fontFamily: "Poppins" }}>
-            {t("Welcome to FIA'O 👋")}
-          </h1>
-          <p className="text-sm mb-8" style={{ color: "var(--text-muted)" }}>
-            {t("Let's set up your store. It takes about a minute, and you can change everything later in Profile.")}
-          </p>
+            <form onSubmit={submit} className="sheet p-5 sm:p-7">
+              <section className="pb-7">
+                <h2 className={section}>{t("About you")}</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <IconField icon={User} label={t("Your name *")} name="full_name" value={info.full_name} onChange={onInfo} placeholder="Graciela Moreno" aria-required="true" autoFocus />
+                  <IconField icon={Phone} label={t("Phone")} name="phone" value={info.phone} onChange={onInfo} placeholder="6123-4567" inputMode="tel" />
+                </div>
+              </section>
 
-          <h2 className={section} style={{ color: "var(--text)" }}>
-            <User className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("About you")}
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            <IconField icon={User} label={t("Your name *")} name="full_name" value={info.full_name} onChange={onInfo} placeholder="Graciela Moreno" autoFocus />
-            <IconField icon={Phone} label={t("Phone")} name="phone" value={info.phone} onChange={onInfo} placeholder="6123-4567" inputMode="tel" />
+              <section className="border-t py-7" style={{ borderColor: "var(--rule)" }}>
+                <h2 className={section}>{t("Your store")}</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder="Minisúper Doña Chela" hint={t("Your customers will see it in the reminders you send them.")} aria-required="true" />
+                  <IconField icon={IdCard} label={t("RUC / ID")} name="ruc" value={info.ruc} onChange={onInfo} placeholder={t("Optional")} />
+                  <LocationFields form={info} onChange={onInfo} placeholder={t("Optional")} />
+                </div>
+              </section>
+
+              <section className="border-t pt-7" style={{ borderColor: "var(--rule)" }}>
+                <h2 className={section}>{t("Credit rules")}</h2>
+                <QueryState query={settingsQuery} loading="Loading your rules..." failed="Could not load your rules:">
+                  {rules && (
+                    <RulesFields
+                      form={rules}
+                      onChange={onRules}
+                      onAutoBlock={(value) => { setRulesDraft({ ...rules, auto_block: value }); setError(""); }}
+                      limitHint="Customers can owe up to {amount} unless you set a different limit for them."
+                      daysHint="How long customers have to pay each credit."
+                    />
+                  )}
+                </QueryState>
+              </section>
+
+              <Note note={error ? { type: "error", text: error } : null} className="mt-6" />
+
+              <button type="submit" disabled={save.isPending || !rules} className="btn btn-primary mt-6 w-full">
+                {save.isPending ? t("Saving...") : t("Save and continue")}
+              </button>
+            </form>
+
+            <p className="mt-3 text-center text-[0.8125rem] [overflow-wrap:anywhere]" style={muted}>
+              {user?.email ? `${t("Signed in as {email}.", { email: user.email })} ` : ""}
+              <button type="button" onClick={logout} className="btn btn-text">
+                {t("Not you? Log out")}
+              </button>
+            </p>
           </div>
-
-          <h2 className={section} style={{ color: "var(--text)" }}>
-            <Store className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("Your store")}
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder="Minisúper Doña Chela" hint={t("Your customers will see it in the reminders you send them.")} />
-            <IconField icon={IdCard} label={t("RUC / ID")} name="ruc" value={info.ruc} onChange={onInfo} placeholder={t("Optional")} />
-            <LocationFields form={info} onChange={onInfo} placeholder={t("Optional")} />
-          </div>
-
-          <h2 className={section} style={{ color: "var(--text)" }}>
-            <Wallet className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("Credit rules")}
-          </h2>
-          <QueryState query={settingsQuery} loading="Loading your rules..." failed="Could not load your rules:">
-            {rules && (
-              <RulesFields
-                form={rules}
-                onChange={onRules}
-                onAutoBlock={(value) => { setRulesDraft({ ...rules, auto_block: value }); setError(""); }}
-                limitHint="Customers can owe up to {amount} unless you set a different limit for them."
-                daysHint="How long customers have to pay each credit."
-              />
-            )}
-          </QueryState>
-
-          <Note note={error ? { type: "error", text: error } : null} className="mt-6" />
-
-          <button type="submit" disabled={save.isPending || !rules}
-            className="w-full mt-6 inline-flex items-center justify-center gap-2 py-3.5 rounded-full font-bold text-sm text-white disabled:opacity-60"
-            style={{ backgroundColor: "#B91C1C" }}>
-            {save.isPending ? t("Saving...") : t("Save and continue")} {!save.isPending && <ArrowRight className="w-4 h-4" />}
-          </button>
-
-          <p className="text-xs text-center mt-4" style={{ color: "var(--text-muted)" }}>
-            {t("* Required.")} {user?.email ? `${t("Signed in as {email}.", { email: user.email })} ` : ""}
-            <button type="button" onClick={logout} className="min-h-11 font-semibold underline" style={{ color: "var(--accent-text)" }}>
-              {t("Not you? Log out")}
-            </button>
-          </p>
-        </form>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

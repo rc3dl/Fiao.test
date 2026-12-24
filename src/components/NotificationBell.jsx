@@ -9,7 +9,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 const MAX_SHOWN = 8;
 
 // La campana del Navbar: avisa de cuentas vencidas y productos que se acaban.
-export default function NotificationBell({ defaultOpen = false }) {
+/** @param {{ defaultOpen?: boolean, align?: "left" | "right" }} props align: hacia qué lado se abre la lista */
+export default function NotificationBell({ defaultOpen = false, align = "right" }) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(defaultOpen);
   const ref = useRef(null);
@@ -40,13 +41,13 @@ export default function NotificationBell({ defaultOpen = false }) {
         onClick={() => setOpen(!open)}
         aria-label={alerts.length ? t("Notifications: {count}", { count: alerts.length }) : t("Notifications")}
         aria-expanded={open}
-        className="relative w-11 h-11 rounded-full flex items-center justify-center hover:bg-white/10 transition"
+        className="cover-btn relative"
       >
-        <Bell className="w-4 h-4 text-white" />
+        <Bell className="w-5 h-5" aria-hidden="true" />
         {alerts.length > 0 && (
           <span
             aria-hidden="true"
-            className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center"
+            className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center"
             style={{ backgroundColor: "#F9D103", color: "#2D2926" }}
           >
             {badgeText(alerts.length)}
@@ -58,8 +59,8 @@ export default function NotificationBell({ defaultOpen = false }) {
         <div
           role="dialog"
           aria-label={t("Notifications")}
-          className="absolute right-0 top-full mt-3 z-50 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden"
-          style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", boxShadow: "0 16px 40px rgba(0,0,0,0.3)" }}
+          className={`absolute ${align === "left" ? "left-0" : "right-0"} top-full mt-2 z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[10px]`}
+          style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", boxShadow: "var(--shadow-pop)" }}
         >
           <div className="px-4 py-3" style={{ borderBottom: "1px solid var(--border-cream)" }}>
             <p className="font-bold text-sm" style={{ color: "var(--text)" }}>{t("Notifications")}</p>
@@ -78,11 +79,11 @@ export default function NotificationBell({ defaultOpen = false }) {
                 </Link>
               </div>
             ) : alerts.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--text-muted)" }}>{t("You're all caught up. 🎉")}</p>
+              <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--text-muted)" }}>{t("You're all caught up.")}</p>
             ) : (
               <>
                 {alerts.slice(0, MAX_SHOWN).map((a) => (
-                  <Link key={a.id} to={a.to} onClick={() => setOpen(false)} className="flex items-start gap-3 px-4 py-3 hover:bg-black/5" style={{ borderBottom: "1px solid var(--border-cream)" }}>
+                  <Link key={a.id} to={a.to} onClick={() => setOpen(false)} className="row-link flex items-start gap-3 px-4 py-3" style={{ borderBottom: "1px solid var(--border-cream)" }}>
                     <span className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: dot[a.type] }} />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{a.title}</span>

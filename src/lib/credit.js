@@ -268,3 +268,24 @@ export function pendingFor(client, t) {
   if (!(client.daysPending > 0)) return t("Pending since today");
   return t(client.daysPending === 1 ? "Pending for 1 day" : "Pending for {days} days", { days: client.daysPending });
 }
+
+// De todo lo que deben los clientes, cuánto ya pasó su fecha límite: importe y porcentaje del total.
+export function overdueShare(clients) {
+  const owed = clients.reduce((sum, c) => sum + toCents(c.balance), 0);
+  const late = clients.reduce((sum, c) => sum + toCents(c.overdue), 0);
+  return { amount: late / 100, percent: owed > 0 ? Math.min(100, Math.round((late * 100) / owed)) : 0 };
+}
+
+// Cuánto más se le puede fiar a un cliente antes de llegar a su límite.
+export function roomLeft(balance, limit) {
+  return Math.max(0, toCents(limit) - toCents(balance)) / 100;
+}
+
+// Historial de annotateEntries (del más nuevo al más viejo) con el saldo que quedó después de cada movimiento.
+export function withRunningBalance(history) {
+  let cents = 0;
+  return [...history].reverse().map((entry) => {
+    cents += entry.kind === "pago" ? -toCents(entry.amount) : toCents(entry.amount);
+    return { ...entry, running: cents / 100 };
+  }).reverse();
+}

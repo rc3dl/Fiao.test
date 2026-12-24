@@ -6,7 +6,7 @@ import { createRequestKey } from "@/lib/requestKey";
 import { confirmAction } from "@/native/confirm";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Note from "@/components/shared/Note";
-import { cardStyle, fieldClass, fieldStyle, labelClass, muted, plainButton, yellowButton } from "@/components/shared/styles";
+import { muted } from "@/components/shared/styles";
 
 const TYPES = [
   { key: "partial", label: "Partial Payment" },
@@ -61,9 +61,9 @@ export default function PaymentForm({ client, onSettled }) {
   };
 
   return (
-    <form data-tour="credit-payment" onSubmit={submit} className="rounded-2xl p-5" style={cardStyle}>
-      <h2 className="font-bold text-lg mb-4" style={{ color: "var(--text)" }}>{t("Register Payment")}</h2>
-      <label htmlFor="pay-amount" className={labelClass} style={muted}>{t("Payment Amount (B/.)")}</label>
+    <form data-tour="credit-payment" onSubmit={submit} className="p-5 sm:p-6">
+      <h2 className="mb-4 font-heading text-lg font-semibold">{t("Register Payment")}</h2>
+      <label htmlFor="pay-amount" className="field-label">{t("Payment Amount (B/.)")}</label>
       <input
         id="pay-amount"
         value={type === "full" ? client.balance.toFixed(2) : amountText}
@@ -72,21 +72,20 @@ export default function PaymentForm({ client, onSettled }) {
         inputMode="decimal"
         autoComplete="off"
         placeholder="0.00"
-        className={`${fieldClass} font-semibold mb-4`}
-        style={fieldStyle}
+        className="field field-amount mb-4"
       />
-      <fieldset className="mb-4">
-        <legend className="text-xs font-semibold mb-2" style={muted}>{t("Payment Type")}</legend>
+      <fieldset className="mb-5">
+        <legend className="field-label">{t("Payment Type")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {TYPES.map((option) => {
             const active = type === option.key;
             return (
               <label
                 key={option.key}
-                className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium border transition focus-within:ring-2 focus-within:ring-offset-1 focus-within:ring-[color:var(--focus)]"
+                className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium border focus-within:ring-2 focus-within:ring-offset-1 focus-within:ring-[color:var(--focus)]"
                 style={{
                   backgroundColor: active ? "var(--warn-bg)" : "var(--white)",
-                  borderColor: active ? "#F9D103" : "var(--border-cream)",
+                  borderColor: active ? "var(--text)" : "var(--field-border)",
                   color: "var(--text)",
                 }}
               >
@@ -101,15 +100,14 @@ export default function PaymentForm({ client, onSettled }) {
         </div>
       </fieldset>
       <div className="flex gap-2">
-        <button type="submit" disabled={save.isPending || !owes} className="flex-1 min-h-11 px-2 py-3 rounded-full font-bold text-sm disabled:opacity-50" style={yellowButton}>
+        <button type="submit" disabled={save.isPending || !owes} className="btn btn-yellow flex-1">
           {save.isPending ? t("Saving...") : t("Register Payment")}
         </button>
-        <button type="button" onClick={() => payInFull("Marked as paid")} disabled={save.isPending || !owes}
-          className="flex-1 min-h-11 px-2 py-3 rounded-full font-bold text-sm border disabled:opacity-50" style={plainButton}>
+        <button type="button" onClick={() => payInFull("Marked as paid")} disabled={save.isPending || !owes} className="btn btn-plain flex-1">
           {t("Mark as Paid")}
         </button>
       </div>
-      {!owes && <p className="text-xs mt-3" style={muted}>{client.name} {t("has no debt right now.")}</p>}
+      {!owes && <p className="mt-3 text-sm" style={muted}>{client.name} {t("has no debt right now.")}</p>}
       <Note note={note} />
     </form>
   );
