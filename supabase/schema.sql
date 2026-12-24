@@ -189,6 +189,13 @@ create index if not exists clients_owner_idx on public.clients (owner_id);
 create index if not exists products_owner_idx on public.products (owner_id);
 create index if not exists credit_entries_owner_created_idx on public.credit_entries (owner_id, created_at desc);
 create index if not exists credit_entries_client_created_idx on public.credit_entries (client_id, created_at desc);
+-- Foreign keys: without an index, deleting or joining has to read the whole table
+create index if not exists credit_entry_items_entry_idx on public.credit_entry_items (entry_id);
+create index if not exists credit_entry_items_product_idx on public.credit_entry_items (product_id);
+create index if not exists credit_entry_items_owner_idx on public.credit_entry_items (owner_id);
+create index if not exists reminders_client_idx on public.reminders (client_id);
+create index if not exists reminders_owner_idx on public.reminders (owner_id);
+create index if not exists contact_messages_user_created_idx on public.contact_messages (user_id, created_at desc);
 
 
 -- -----------------------------------------------------------------------------
@@ -238,24 +245,33 @@ create policy "contact_messages_select_own" on public.contact_messages for selec
 
 -- -----------------------------------------------------------------------------
 -- 9. VIEW - balance and overdue amount per customer (handy for SQL reports;
---    the app calculates the same numbers in src/lib/credit.js)
+--    the app calculates the same numbers in src/lib/credit.js).
+--    Payments cover the oldest credit first (FIFO by created_at, id), like the app does.
 -- -----------------------------------------------------------------------------
 create or replace view public.client_balances with (security_invoker = true) as
+with ledger as (
+  select
+    e.client_id,
+    e.kind,
+    e.amount,
+    e.due_date,
+    -- credit accumulated up to this row, and everything the customer has paid
+    sum(e.amount) filter (where e.kind = 'fiado')
+      over (partition by e.client_id order by e.created_at, e.id rows unbounded preceding) as credit_so_far,
+    coalesce(sum(e.amount) filter (where e.kind = 'pago') over (partition by e.client_id), 0) as paid
+  from public.credit_entries e
+)
 select
   c.id as client_id,
   c.owner_id,
-  coalesce(sum(case when e.kind = 'fiado' then e.amount end), 0) as total_fiado,
-  coalesce(sum(case when e.kind = 'pago' then e.amount end), 0) as total_pagado,
-  coalesce(sum(case when e.kind = 'fiado' then e.amount else -e.amount end), 0) as balance,
-  greatest(
-    coalesce(sum(case when e.kind = 'fiado'
-               and e.due_date < (now() at time zone 'America/Panama')::date
-               then e.amount end), 0)
-    - coalesce(sum(case when e.kind = 'pago' then e.amount end), 0),
-    0
-  ) as overdue_balance
+  coalesce(sum(l.amount) filter (where l.kind = 'fiado'), 0) as total_fiado,
+  coalesce(sum(l.amount) filter (where l.kind = 'pago'), 0) as total_pagado,
+  coalesce(sum(case when l.kind = 'fiado' then l.amount else -l.amount end), 0) as balance,
+  -- what is left unpaid of each credit whose due date has passed
+  coalesce(sum(least(l.amount, greatest(l.credit_so_far - l.paid, 0)))
+    filter (where l.kind = 'fiado' and l.due_date < (now() at time zone 'America/Panama')::date), 0) as overdue_balance
 from public.clients c
-left join public.credit_entries e on e.client_id = c.id
+left join ledger l on l.client_id = c.id
 group by c.id, c.owner_id;
 
 
@@ -365,6 +381,23 @@ drop trigger if exists credit_entry_rules on public.credit_entries;
 create trigger credit_entry_rules
   before insert on public.credit_entries
   for each row execute function public.check_credit_entry();
+
+-- A movement cannot be dated in the future (a phone with the wrong clock): same rule as register_fiado_sale
+create or replace function public.limit_entry_date()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.created_at := least(new.created_at, now());
+  return new;
+end;
+$$;
+
+drop trigger if exists credit_entry_date_guard on public.credit_entries;
+create trigger credit_entry_date_guard
+  before insert on public.credit_entries
+  for each row execute function public.limit_entry_date();
 
 -- Prevent archiving a customer who still owes money. It uses the same per-customer
 -- advisory lock as credit_entry_rules, so a concurrent fiado cannot slip between
@@ -543,6 +576,7 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  new.created_at := now(); -- the server decides the time: otherwise the limit could be skipped with an old date
   if exists (
     select 1 from public.contact_messages m
      where m.user_id = new.user_id
@@ -684,7 +718,13 @@ begin
     when 'reminder' then 'reminders'
     when 'profile'  then 'profiles'
   end;
-  if v_table is null then
+  -- An unknown type is an error, never "applied": the phone keeps the change until this function knows it.
+  -- It is raised here, before the audit row, so the same operation can be sent again after updating the SQL.
+  if v_table is null or v_type not in (
+    'client.create', 'client.update', 'client.archive',
+    'product.create', 'product.update', 'product.archive',
+    'credit.fiado', 'credit.pago', 'sale.fiado', 'reminder.log', 'profile.update'
+  ) then
     raise exception 'Unknown operation type.';
   end if;
   v_oper := case when v_type like '%.archive' then 'delete'
@@ -699,7 +739,7 @@ begin
       returning to_jsonb(clients) into v_new;
 
     elsif v_type in ('client.update', 'client.archive') then
-      select to_jsonb(c) into v_old from public.clients c where c.id = v_rid;
+      select to_jsonb(c) into v_old from public.clients c where c.id = v_rid for update; -- two devices: one waits
       if v_old is null then
         raise exception 'Customer not found.';
       end if;
@@ -734,7 +774,7 @@ begin
       returning to_jsonb(products) into v_new;
 
     elsif v_type in ('product.update', 'product.archive') then
-      select to_jsonb(p) into v_old from public.products p where p.id = v_rid;
+      select to_jsonb(p) into v_old from public.products p where p.id = v_rid for update;
       if v_old is null then
         raise exception 'Product not found.';
       end if;
@@ -815,10 +855,13 @@ begin
     if v_type in ('client.create', 'product.create', 'credit.fiado', 'credit.pago', 'sale.fiado', 'reminder.log') then
       v_rid := coalesce(v_rid, (v_new ->> 'id')::uuid);
     end if;
-  exception when others then
-    v_status := 'rejected';
-    v_msg := sqlerrm;
-    v_new := null;
+  exception
+    -- Only a rule or invalid data is a final "rejected". Anything technical (deadlock, timeout, missing
+    -- permission or column...) goes up as an error and leaves no audit row, so the phone can try again.
+    when raise_exception or integrity_constraint_violation or data_exception then
+      v_status := 'rejected';
+      v_msg := sqlerrm;
+      v_new := null;
   end;
 
   insert into public.audit_log
@@ -837,7 +880,7 @@ begin
 end;
 $$;
 
-revoke all on function public.apply_sync_op(jsonb) from public;
+revoke all on function public.apply_sync_op(jsonb) from public, anon;
 grant execute on function public.apply_sync_op(jsonb) to authenticated;
 
 
@@ -871,3 +914,17 @@ create policy app_releases_read on public.app_releases
 insert into storage.buckets (id, name, public)
 values ('app-releases', 'app-releases', true)
 on conflict (id) do nothing;
+
+
+-- -----------------------------------------------------------------------------
+-- 16. TABLE PERMISSIONS - what each role may do. Row Level Security still decides WHICH rows.
+--     New Supabase projects no longer give these permissions by default, and without them every
+--     request answers "permission denied" (42501). On older projects these lines change nothing.
+--     The ledger has no update or delete: a movement is never edited or erased.
+-- -----------------------------------------------------------------------------
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.clients, public.products, public.reminders to authenticated;
+grant select, insert on public.credit_entries, public.credit_entry_items, public.contact_messages, public.audit_log to authenticated;
+grant select on public.client_balances to authenticated;
+grant select on public.app_releases to anon, authenticated;
+grant all on all tables in schema public to service_role;
