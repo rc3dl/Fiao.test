@@ -14,7 +14,7 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
       <Navbar />
       <main className="flex-1">
         {/* El ancho en ch deja líneas de unos 70 caracteres */}
-        <article className="mx-auto box-content max-w-[62ch] px-4 py-8 text-[0.9375rem] sm:px-6 sm:py-12">
+        <article className="mx-auto box-content max-w-[48ch] px-4 py-8 text-[0.9375rem] sm:px-6 sm:py-12">
           <Link to="/" className="btn btn-text -ml-2 mb-4">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {es ? "Volver al inicio" : "Back to home"}

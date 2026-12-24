@@ -143,16 +143,16 @@ export default function Reports() {
             <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)}>{t(p.label)}</Chip>
           ))}
         </div>
-        <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 md:grid-cols-[minmax(0,11rem)_minmax(0,11rem)_minmax(0,18rem)_auto] md:justify-start">
-          <label className="block min-w-0">
+        <div className="grid grid-cols-6 items-end gap-3 md:grid-cols-[minmax(0,11rem)_minmax(0,11rem)_minmax(0,18rem)_auto] md:justify-start">
+          <label className="col-span-3 block min-w-0 md:col-span-1">
             <span className="field-label">{t("From")}</span>
             <input type="date" max={today} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="field min-w-0" />
           </label>
-          <label className="block min-w-0">
+          <label className="col-span-3 block min-w-0 md:col-span-1">
             <span className="field-label">{t("To")}</span>
             <input type="date" max={today} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="field min-w-0" />
           </label>
-          <label className="block min-w-0">
+          <label className="col-span-4 block min-w-0 md:col-span-1">
             <span className="field-label">{t("nav.clients")}</span>
             <select value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} className="field">
               <option value="all">{t("All customers")}</option>
@@ -168,7 +168,7 @@ export default function Reports() {
               </optgroup>
             </select>
           </label>
-          <button type="button" onClick={apply} className="btn btn-primary">{t("Apply Filters")}</button>
+          <button type="button" onClick={apply} className="btn btn-primary col-span-2 md:col-span-1">{t("Apply Filters")}</button>
         </div>
         {formError && <p role="alert" className="mt-3 text-sm font-medium" style={{ color: "var(--bad-text)" }}>{t(formError)}</p>}
       </div>
@@ -190,7 +190,7 @@ export default function Reports() {
               ))}
             </dl>
 
-            <div className="mb-10 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <div className="mb-10 grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_16rem]">
               <section data-tour="reports-chart" className="min-w-0">
                 <SectionTitle>{t("Credit activity & payments")}</SectionTitle>
                 <p className="mb-4 mt-2 text-[0.8125rem]" style={muted}>{t("Credit issued, payments received and overdue balances in the period.")}</p>
