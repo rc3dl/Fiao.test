@@ -7,7 +7,8 @@ import Chip from "@/components/shared/Chip";
 import PageHeading from "@/components/shared/PageHeading";
 import QueryState from "@/components/shared/QueryState";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { TrendingUp, Banknote, Users, AlertTriangle, FileText, FileSpreadsheet, ChevronLeft, ChevronRight } from "lucide-react";
+import DebtBar from "@/components/shared/DebtBar";
+import { FileText, FileSpreadsheet, ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchLedger } from "@/api/creditApi";
 import { describeEntry, money, todayPanama, shortYmd } from "@/lib/credit";
 import { PRESETS, presetRange, buildReport, filterLabel, paginate, pageWindow, reportTables } from "@/lib/reports";
@@ -16,7 +17,7 @@ import { cardStyle as card, fieldStyle } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
 
-const BREAKDOWN_COLORS = { Paid: "#059669", Pending: "#F9D103", Overdue: "#B91C1C" };
+const BREAKDOWN_COLORS = { Paid: "#059669", Pending: "#F9D103", Overdue: "var(--accent-text)" };
 
 // Texto del cambio porcentual con color: "good" cuando subir es bueno (cobros) y "bad" cuando subir es malo (deuda).
 function Change({ change, suffix, upIsGood }) {
@@ -38,8 +39,8 @@ export default function Reports() {
   const { t, language, locale } = useLanguage();
   const today = todayPanama();
   const initial = presetRange("month", today);
-  const [draft, setDraft] = useState({ ...initial, filter: "all" });
   const [applied, setApplied] = useState({ ...initial, filter: "all" });
+  const [custom, setCustom] = useState(null); // fechas a mano que se están escribiendo: { from, to } o null
   const [page, setPage] = useState(1);
   const [formError, setFormError] = useState("");
   const [exporting, setExporting] = useState("");
@@ -55,21 +56,25 @@ export default function Reports() {
   );
   const table = useMemo(() => paginate(report?.rows ?? [], page), [report, page]);
 
-  const apply = () => {
-    setFormError("");
-    if (!draft.from || !draft.to) return setFormError("Choose both dates.");
-    if (draft.from > draft.to) return setFormError("The start date must be before the end date.");
-    setApplied({ ...draft });
+  // Los filtros se aplican al elegirlos. Con las fechas a mano, en cuanto las dos forman un período válido.
+  const apply = (changes) => {
+    setApplied({ ...applied, ...changes });
     setPage(1);
   };
   const choosePreset = (key) => {
-    const range = presetRange(key, today);
     setFormError("");
-    setDraft({ ...draft, ...range });
-    setApplied({ ...applied, ...range, filter: draft.filter });
-    setPage(1);
+    setCustom(null);
+    apply(presetRange(key, today));
   };
-  const activePreset = PRESETS.find((p) => {
+  const changeDate = (changes) => {
+    const range = { ...custom, ...changes };
+    setCustom(range);
+    if (!range.from || !range.to) return setFormError("Choose both dates.");
+    if (range.from > range.to) return setFormError("The start date must be before the end date.");
+    setFormError("");
+    apply(range);
+  };
+  const activePreset = custom ? "" : PRESETS.find((p) => {
     const r = presetRange(p.key, today);
     return r.from === applied.from && r.to === applied.to;
   })?.key;
@@ -99,16 +104,16 @@ export default function Reports() {
       <Navbar />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
           {/* Header */}
-          <PageHeading title={t("FIA'O Reports")} lead={t("Track credit activity, payments and overdue balances for any period.")}>
+          <PageHeading title={t("Reports")} lead={`${shortYmd(applied.from, locale)} – ${shortYmd(applied.to, locale)} · ${t(filterLabel(clients, applied.filter))}`}>
             <div data-tour="reports-export" className="flex flex-shrink-0 flex-wrap gap-2">
               <button onClick={() => run("pdf")} disabled={!canExport}
-                className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: "var(--white)", color: "var(--text)" }}>
+                className="flex min-h-11 items-center gap-2 px-5 rounded-full text-sm font-bold disabled:opacity-60" style={{ backgroundColor: "var(--white)", color: "var(--text)" }}>
                 <FileText className="w-4 h-4" /> {exporting === "pdf" ? t("Creating...") : t("Export PDF")}
               </button>
               <button onClick={() => run("excel")} disabled={!canExport}
-                className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>
+                className="flex min-h-11 items-center gap-2 px-5 rounded-full text-sm font-bold disabled:opacity-60" style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>
                 <FileSpreadsheet className="w-4 h-4" /> {exporting === "excel" ? t("Creating...") : t("Export Excel")}
               </button>
             </div>
@@ -119,88 +124,80 @@ export default function Reports() {
           )}
 
           {/* Filters */}
-          <div data-tour="reports-filters" className="rounded-2xl p-5 mb-6" style={card}>
-            <div className="flex flex-wrap gap-2 mb-4">
-              {PRESETS.map((p) => (
-                <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)} idle="var(--white)">{t(p.label)}</Chip>
-              ))}
+          <div data-tour="reports-filters" className="mb-5 rounded-[28px] p-4 sm:p-5" style={card}>
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap gap-2">
+                {PRESETS.map((p) => (
+                  <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)}>{t(p.label)}</Chip>
+                ))}
+                <Chip active={Boolean(custom)} onClick={() => setCustom({ from: applied.from, to: applied.to })}>{t("Other dates")}</Chip>
+              </div>
+              <select aria-label={t("Customers")} value={applied.filter} onChange={(e) => apply({ filter: e.target.value })} className="min-h-11 w-full rounded-full border px-4 text-base font-semibold sm:text-sm lg:w-56" style={fieldStyle}>
+                <option value="all">{t("All customers")}</option>
+                <optgroup label={t("By status")}>
+                  <option value="status:On Time">{t("On Time")}</option>
+                  <option value="status:Pending">{t("Pending")}</option>
+                  <option value="status:Overdue">{t("Overdue")}</option>
+                </optgroup>
+                <optgroup label={t("One customer")}>
+                  {clients.map((cl) => (
+                    <option key={cl.id} value={`client:${cl.id}`}>{cl.name}</option>
+                  ))}
+                </optgroup>
+              </select>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-              <label className="block">
-                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("From")}</span>
-                <input type="date" max={today} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle} />
-              </label>
-              <label className="block">
-                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("To")}</span>
-                <input type="date" max={today} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle} />
-              </label>
-              <label className="block">
-                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("Customers")}</span>
-                <select value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle}>
-                  <option value="all">{t("All customers")}</option>
-                  <optgroup label={t("By status")}>
-                    <option value="status:On Time">{t("On Time")}</option>
-                    <option value="status:Pending">{t("Pending")}</option>
-                    <option value="status:Overdue">{t("Overdue")}</option>
-                  </optgroup>
-                  <optgroup label={t("One customer")}>
-                    {clients.map((cl) => (
-                      <option key={cl.id} value={`client:${cl.id}`}>{cl.name}</option>
-                    ))}
-                  </optgroup>
-                </select>
-              </label>
-              <button type="button" onClick={apply} className="min-h-11 py-2.5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#B91C1C" }}>{t("Apply Filters")}</button>
-            </div>
-            {formError && <p role="alert" className="text-sm mt-3" style={{ color: "var(--bad-text)" }}>{t(formError)}</p>}
+            {custom && (
+              <div className="mt-4 grid max-w-lg grid-cols-2 gap-3">
+                {[["from", "From"], ["to", "To"]].map(([key, label]) => (
+                  <label key={key} className="block min-w-0">
+                    <span className="mb-1.5 block text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{t(label)}</span>
+                    <input type="date" max={today} value={custom[key]} onChange={(e) => changeDate({ [key]: e.target.value })} className="min-h-11 w-full min-w-0 rounded-xl border px-3 text-base sm:text-sm" style={fieldStyle} />
+                  </label>
+                ))}
+              </div>
+            )}
+            {formError && <p role="alert" className="mt-3 text-sm" style={{ color: "var(--bad-text)" }}>{t(formError)}</p>}
           </div>
 
           <QueryState query={query} loading="Loading your reports..." failed="Could not load the data:" onRed>
             {report && (
             <>
-              <p className="text-white text-sm mb-4">
-                {shortYmd(report.range.from, locale)} – {shortYmd(report.range.to, locale)} · {t(filterLabel(clients, applied.filter))}
-              </p>
-
-              {/* Stat cards */}
-              <div data-tour="reports-cards" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-                <div className="min-w-0 p-4 rounded-2xl" style={card}>
-                  <TrendingUp className="w-5 h-5 mb-2" style={{ color: "var(--accent-text)" }} />
-                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Active credit today")}</p>
-                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.activeCredit)}</p>
+              {/* Lo que te deben es de hoy; lo cobrado y lo fiado, del período elegido */}
+              <div data-tour="reports-cards" className="mb-5 grid gap-5 lg:grid-cols-3">
+                <section className="fiao-stitch min-w-0 rounded-[28px] px-6 py-6 sm:px-9 sm:py-8 lg:col-span-2" style={card}>
+                  <h2 className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{t("They owe you today")}</h2>
+                  <p className="fiao-num mt-2 break-words text-[2.4rem] font-extrabold leading-tight tracking-tight sm:text-5xl" style={{ color: "var(--text)" }}>
+                    <span className="fiao-marker">{money(c.activeCredit)}</span>
+                  </p>
                   <Change change={c.activeCreditChange} suffix={t("since the start of the period")} upIsGood={false} />
-                </div>
-                <div className="min-w-0 p-4 rounded-2xl" style={card}>
-                  <Banknote className="w-5 h-5 mb-2" style={{ color: "var(--ok-text)" }} />
-                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Collected in period")}</p>
-                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.collected)}</p>
-                  <Change change={c.collectedChange} suffix={t("vs previous period")} upIsGood />
-                </div>
-                <div className="min-w-0 p-4 rounded-2xl" style={card}>
-                  <AlertTriangle className="w-5 h-5 mb-2" style={{ color: "var(--accent-text)" }} />
-                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Pending balances today")}</p>
-                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.pending)}</p>
-                  <p className="text-xs font-semibold mt-1" style={{ color: c.overdueCustomers > 0 ? "var(--bad-text)" : "var(--ok-text)" }}>
-                    {c.overdueCustomers > 0
-                      ? t(c.overdueCustomers === 1 ? "1 account overdue ({amount})" : "{count} accounts overdue ({amount})", { count: c.overdueCustomers, amount: money(c.overdueAmount) })
-                      : t("Nothing overdue")}
-                  </p>
-                </div>
-                <div className="min-w-0 p-4 rounded-2xl" style={card}>
-                  <Users className="w-5 h-5 mb-2" style={{ color: "var(--text)" }} />
-                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Total customers")}</p>
-                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{c.customers}</p>
-                  <p className="text-xs font-semibold mt-1" style={{ color: "var(--text-muted)" }}>
-                    {c.newCustomers > 0 ? t("+{count} new in this period", { count: c.newCustomers }) : t("No new customers")}
-                  </p>
-                </div>
+                  {c.activeCredit > 0 && <div className="mt-6"><DebtBar total={c.activeCredit} overdue={c.overdueAmount} overdueCustomers={c.overdueCustomers} /></div>}
+                </section>
+                <section className="min-w-0 rounded-[28px] p-6" style={card}>
+                  <h2 className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{t("In this period")}</h2>
+                  <dl className="fiao-ruled">
+                    <div className="py-3">
+                      <dt className="text-sm" style={{ color: "var(--text)" }}>{t("Collected")}</dt>
+                      <dd>
+                        <span className="fiao-num text-2xl font-extrabold tracking-tight" style={{ color: "var(--ok-text)" }}>{money(c.collected)}</span>
+                        <Change change={c.collectedChange} suffix={t("vs previous period")} upIsGood />
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 py-3">
+                      <dt className="text-sm" style={{ color: "var(--text)" }}>{t("Credit issued")}</dt>
+                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{money(report.issued)}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 pt-3">
+                      <dt className="text-sm" style={{ color: "var(--text)" }}>{t("New customers")}</dt>
+                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{c.newCustomers} <span className="font-medium" style={{ color: "var(--text-muted)" }}>{t("of")} {c.customers}</span></dd>
+                    </div>
+                  </dl>
+                </section>
               </div>
 
-              <div className="grid lg:grid-cols-3 gap-5 mb-6">
+              <div className="grid lg:grid-cols-3 gap-5 mb-5">
                 {/* Chart */}
-                <div data-tour="reports-chart" className="lg:col-span-2 rounded-2xl p-5" style={card}>
-                  <h2 className="font-bold text-lg mb-1" style={{ color: "var(--text)" }}>{t("Credit activity & payments")}</h2>
-                  <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>{t("Credit issued, payments received and overdue balances in the period.")}</p>
+                <div data-tour="reports-chart" className="min-w-0 rounded-[28px] p-5 sm:p-6 lg:col-span-2" style={card}>
+                  <h2 className="font-bold text-lg mb-4" style={{ color: "var(--text)" }}>{t("Credit activity & payments")}</h2>
                   {hasChartData ? (
                     <>
                     <div aria-hidden="true" style={{ width: "100%", height: 280 }}>
@@ -238,23 +235,25 @@ export default function Reports() {
                 </div>
 
                 {/* Breakdown */}
-                <div data-tour="reports-status" className="rounded-2xl p-5" style={card}>
-                  <h2 className="font-bold text-lg mb-1" style={{ color: "var(--text)" }}>{t("Credit status")}</h2>
-                  <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>{t("What happened to the credit issued in the period (")}{money(report.issued)}).</p>
+                <div data-tour="reports-status" className="min-w-0 rounded-[28px] p-5 sm:p-6" style={card}>
+                  <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Credit status")}</h2>
+                  <p className="mb-5 text-sm" style={{ color: "var(--text-muted)" }}>{t("What happened to the {amount} issued in this period.", { amount: money(report.issued) })}</p>
                   {report.issued > 0 ? (
-                    <div className="space-y-4">
-                      {report.breakdown.map((b) => (
-                        <div key={b.key}>
-                          <div className="flex justify-between text-sm mb-1.5">
-                            <span className="font-semibold" style={{ color: "var(--text)" }}>{t(b.key)}</span>
-                            <span style={{ color: "var(--text-muted)" }}>{b.pct}% · {money(b.amount)}</span>
+                    <>
+                      <div aria-hidden="true" className="flex h-3.5 gap-[3px] overflow-hidden rounded-full">
+                        {report.breakdown.filter((b) => b.amount > 0).map((b) => <span key={b.key} style={{ flex: `${b.amount} 0 6px`, backgroundColor: BREAKDOWN_COLORS[b.key] }} />)}
+                      </div>
+                      <dl className="fiao-ruled mt-3">
+                        {report.breakdown.map((b) => (
+                          <div key={b.key} className="flex items-baseline justify-between gap-3 py-3 text-sm">
+                            <dt className="flex items-center gap-2 font-semibold" style={{ color: "var(--text)" }}>
+                              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: BREAKDOWN_COLORS[b.key] }} />{t(b.key)}
+                            </dt>
+                            <dd className="fiao-num" style={{ color: "var(--text-muted)" }}><b style={{ color: "var(--text)" }}>{money(b.amount)}</b> · {b.pct}%</dd>
                           </div>
-                          <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--border-cream)" }}>
-                            <div className="h-full rounded-full" style={{ width: `${b.pct}%`, backgroundColor: BREAKDOWN_COLORS[b.key] }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </dl>
+                    </>
                   ) : (
                     <p className="py-10 text-center text-sm" style={{ color: "var(--text-muted)" }}>{t("No credit issued in this period.")}</p>
                   )}
@@ -262,25 +261,25 @@ export default function Reports() {
               </div>
 
               {/* Transactions */}
-              <div data-tour="reports-table" className="rounded-2xl p-5" style={card}>
+              <div data-tour="reports-table" className="rounded-[28px] p-5 sm:p-6" style={card}>
                 <h2 className="font-bold text-lg mb-4" style={{ color: "var(--text)" }}>{t("Transactions")}</h2>
                 {table.total === 0 ? (
                   <p className="py-8 text-center text-sm" style={{ color: "var(--text-muted)" }}>{t("No transactions in this period.")}</p>
                 ) : (
                   <>
-                    <ul className={IS_NATIVE ? "space-y-2" : "space-y-2 md:hidden"}>
+                    <ul className={IS_NATIVE ? "fiao-ruled" : "fiao-ruled md:hidden"}>
                         {table.items.map((item) => (
-                          <li key={item.id} className="p-3 rounded-2xl flex items-center gap-3" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
+                          <li key={item.id} className="flex items-center gap-3 py-3">
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-bold break-words" style={{ color: "var(--text)" }}>{item.name}</p>
                               <p className="text-xs break-words" style={{ color: "var(--text-muted)" }}>{describeEntry(item, t)}</p>
                               <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{shortYmd(item.date, locale)}</p>
                             </div>
                             <div className="text-right flex flex-col items-end gap-1.5">
-                              <span className="text-sm font-extrabold whitespace-nowrap" style={{ color: item.kind === "pago" ? "var(--ok-text)" : "var(--text)" }}>
+                              <span className="text-sm fiao-num font-extrabold whitespace-nowrap" style={{ color: item.kind === "pago" ? "var(--ok-text)" : "var(--text)" }}>
                                 {item.kind === "pago" ? "− " : ""}{money(item.amount)}
                               </span>
-                              <StatusBadge status={item.status} />
+                              {item.kind !== "pago" && <StatusBadge status={item.status} />}
                             </div>
                           </li>
                         ))}

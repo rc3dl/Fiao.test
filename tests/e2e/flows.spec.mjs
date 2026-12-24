@@ -8,7 +8,7 @@ const cardDebt = (page) => page.locator("[data-tour=credit-card]");
 
 async function openCustomer(page, name) {
   await page.goto("/credit");
-  await page.locator("#customer").selectOption({ label: name });
+  await page.locator("[data-tour=credit-pick]").filter({ hasText: name }).click();
   await expect(cardDebt(page)).toContainText(name);
 }
 
@@ -38,8 +38,10 @@ test("fiado y abono: el saldo cambia y un doble clic no lo duplica", async ({ pa
   await expect(cardDebt(page)).toContainText("12.50");
   expect((await calls(`POST ${CREDIT}`)) - before).toBe(1);
 
+  await page.locator("[data-tour=credit-tab-pago]").click();
   await page.locator("#pay-amount").fill("2.50");
-  await page.getByRole("button", { name: "Registrar pago" }).click();
+  await expect(page.locator("#pay-amount-after")).toContainText("10.00"); // cómo quedará, antes de guardar
+  await page.locator("form[data-tour=credit-payment] button[type=submit]").click();
   await expect(cardDebt(page)).toContainText("10.00");
   await expect(history(page).locator("li")).toHaveCount(2);
 });
@@ -48,6 +50,7 @@ test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) =>
   await signIn(page);
   await page.goto("/products");
   await page.locator("[data-tour=products-tab-fiado]").click();
+  await expect(page.locator("#sale-customer")).toHaveValue(""); // nadie elegido por adelantado
   await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).dblclick();
   await page.locator("#sale-customer").selectOption({ label: "Cliente Demo Seis" });
   await page.locator("form button[type=submit]").click();
@@ -79,8 +82,7 @@ test.describe("con fallos de red", () => {
     await form(page).locator("button[type=submit]").click();
     await expect(page.locator("#fiado-amount")).toHaveValue("");
 
-    await page.reload();
-    await page.locator("#customer").selectOption({ label: "Cliente Demo Seis" });
+    await page.reload(); // la cuenta abierta va en la dirección: recargar no la pierde
     await expect(history(page).locator("li")).toHaveCount(2);
     await expect(cardDebt(page)).toContainText("12.00");
   });
@@ -168,14 +170,27 @@ test("desde el panel, anotar un fiado o un pago pregunta primero de quién es", 
   await signIn(page);
   await page.getByRole("link", { name: "Anotar fiado" }).click();
   await expect(page.getByRole("heading", { name: "¿Quién se lo lleva?" })).toBeVisible();
-  await expect(page.locator("#customer")).toHaveValue("");
   await expect(page.locator("#fiado-amount")).toHaveCount(0); // sin cliente no hay dónde escribir un monto
 
   await page.goto("/credit?new=pago");
-  await page.locator("section").filter({ hasText: "¿Quién paga?" }).getByRole("button").first().click();
-  await expect(page.locator("#customer")).not.toHaveValue("");
-  const [pay, fiado] = await Promise.all([page.locator("#pay-amount").boundingBox(), page.locator("#fiado-amount").boundingBox()]);
-  expect(pay.y).toBeLessThan(fiado.y); // el formulario que se pidió va primero
+  await page.locator("section").filter({ hasText: "¿Quién paga?" }).locator("[data-tour=credit-pick]").first().click();
+  await expect(page.locator("#pay-amount")).toBeVisible(); // se abre el formulario que se pidió
+  await expect(page.locator("#fiado-amount")).toBeHidden();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "¿Quién paga?" })).toBeVisible();
+});
+
+test("de la lista de clientes se abre su cuenta, y desde ella se le recuerda y se le edita", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/clients");
+  await page.getByRole("link", { name: "Cliente Demo Dos" }).click();
+  await expect(cardDebt(page)).toContainText("Cliente Demo Dos");
+  await expect(history(page).locator("li").first()).toBeVisible();
+  await page.getByRole("button", { name: "Recordar por WhatsApp" }).click();
+  await expect(page.getByRole("dialog")).toContainText("te recordamos que tienes");
+  await page.keyboard.press("Escape");
+  await page.locator("[data-tour=credit-card]").getByRole("button", { name: "Editar" }).click();
+  await expect(page.getByRole("dialog").locator("input").first()).toHaveValue("Cliente Demo Dos");
 });
 
 test("la libreta de la portada y su teléfono muestran las mismas cuentas", async ({ page }) => {

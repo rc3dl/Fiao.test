@@ -175,12 +175,12 @@ export const TOUR_STEPS = [
       target: "clients-main",
       title: "Your customers will appear here",
       body:
-        "Once you add customers, you'll see a table with each one's **purchases**, **pending debt** and **status**. Click **View detail** on any row to edit or archive them.",
+        "Once you add customers, you'll see how much each one **owes** and whether any of it is **overdue**. Tap a card to open their **account**, or the **pencil** to edit their details.",
     },
     placement: "top",
     title: "Every customer at a glance",
     body:
-      "See each customer's **purchases**, **pending debt** and **status**. Click **View detail** to edit their data or archive them.",
+      "Each card shows how much the customer **owes** and whether any of it is **overdue**. Tap it to open their **account**; the **pencil** edits their details or archives them.",
     tip: "A customer who still owes money can't be archived. Register their payment first.",
   },
   {
@@ -211,6 +211,7 @@ export const TOUR_STEPS = [
     chapter: "Credit",
     path: "/credit",
     target: "credit-customer",
+    before: { click: "credit-change" },
     fallback: {
       target: "credit-empty",
       graceMs: 0, // credit-empty y credit-customer salen juntos al terminar de cargar: no hace falta esperar
@@ -218,33 +219,60 @@ export const TOUR_STEPS = [
       body:
         "This page works customer by customer. Add your first customer in **Clients** and come back: you'll see their debt, their history and the forms to register credits and payments.",
     },
-    placement: "right",
-    title: "Choose a customer",
+    placement: "bottom",
+    title: "Whose account is it?",
     body:
-      "Everything on this page works for the customer you pick here: their **debt**, their **history** and the forms to register **credits** and **payments**.",
+      "Start by picking the customer: whoever owes the most comes first, and you can **search** by name or phone. Their account opens with their **debt**, their **history** and the form to register **credits** and **payments**.",
   },
   {
     id: "credit-card",
     chapter: "Credit",
     path: "/credit",
     target: "credit-card",
+    before: { click: "credit-pick" },
     skipIfMissing: true,
     placement: "right",
     title: "Debt and credit limit",
     body:
-      "See what the customer **owes**, their **limit** and how much of it they've used. If part of the debt is overdue, a red note tells you how much.",
+      "What the customer **owes** and how much **room** they have left before their limit. If part of the debt is overdue, a red note tells you how much. From here you can also **remind** them by WhatsApp or **edit** their details.",
+  },
+  {
+    id: "credit-new",
+    chapter: "Credit",
+    path: "/credit",
+    target: "credit-new",
+    before: { click: "credit-tab-fiado" },
+    skipIfMissing: true,
+    placement: "auto",
+    title: "Register a credit (fiado)",
+    body:
+      "Enter the **amount** and, if you like, **what the customer took**. Before saving you see how much they **will owe**. Leave the due date empty to use your default days to pay.",
+    tip: "You can also sell on credit straight from your inventory in **Products**.",
   },
   {
     id: "credit-block",
     chapter: "Credit",
     path: "/credit",
     target: "credit-block",
+    before: { click: "credit-tab-fiado" },
     skipIfMissing: true,
     placement: "right",
     title: "Automatic blocking",
     body:
       "When it's on, FIA'O **rejects any new credit** that would take the customer over their limit. It's the same switch you'll find in Profile.",
     tip: "The rule is also enforced by the database, not just on screen.",
+  },
+  {
+    id: "credit-payment",
+    chapter: "Credit",
+    path: "/credit",
+    target: "credit-payment",
+    before: { click: "credit-tab-pago" },
+    skipIfMissing: true,
+    placement: "auto",
+    title: "Register a payment",
+    body:
+      "Choose **Partial** to enter any amount, or **Full** to pay everything. A payment can never be higher than what the customer owes.",
   },
   {
     id: "credit-history",
@@ -257,40 +285,6 @@ export const TOUR_STEPS = [
     body:
       "Every credit and payment, newest first. **Payments cover the oldest credit first.** Each credit shows **Paid**, **Pending** or **Overdue**, with its due date.",
     tip: "Entries can't be edited or deleted. If you make a mistake, register a new entry to fix it: that keeps your notebook trustworthy.",
-  },
-  {
-    id: "credit-new",
-    chapter: "Credit",
-    path: "/credit",
-    target: "credit-new",
-    skipIfMissing: true,
-    placement: "auto",
-    title: "Register a credit (fiado)",
-    body:
-      "Enter the **amount** and, if you like, **what the customer took**. Leave the due date empty to use your default days to pay.",
-    tip: "You can also sell on credit straight from your inventory in **Products**.",
-  },
-  {
-    id: "credit-payment",
-    chapter: "Credit",
-    path: "/credit",
-    target: "credit-payment",
-    skipIfMissing: true,
-    placement: "auto",
-    title: "Register a payment",
-    body:
-      "Choose **Partial** to enter any amount, or **Full** to pay everything. **Mark as Paid** settles the whole debt in one click. A payment can never be higher than what the customer owes.",
-  },
-  {
-    id: "credit-side",
-    chapter: "Credit",
-    path: "/credit",
-    target: "credit-side",
-    skipIfMissing: true,
-    placement: "left",
-    title: "Activity and overview",
-    body:
-      "The latest movements of **all** your customers and a summary of your outstanding debt, today's payments, customers with debt and overdue accounts.",
   },
 
   // ----------------------------------------------------------------- Products
@@ -324,7 +318,7 @@ export const TOUR_STEPS = [
     placement: "top",
     title: "Your inventory",
     body:
-      "Each card shows the **price** and the **stock**. When a product reaches its alert level it turns **red** and a yellow warning appears at the top. **Edit** changes the details; **Remove** takes it out of your inventory but keeps past sales.",
+      "Each card shows the **price** and what's **left**. When a product reaches its alert level its stock turns **red** and a warning appears at the top. The **pencil** changes the details; the **bin** takes it out of your inventory but keeps past sales.",
     tip: "Low stock also shows in the bell and on the dashboard.",
   },
   {
@@ -359,7 +353,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "Choose what to analyze",
     body:
-      "Pick a ready-made **period** or set your own dates, and optionally focus on **one customer** or a **status**. Press **Apply Filters** to update everything on the page.",
+      "Pick a ready-made **period** or set your own dates, and optionally focus on **one customer** or a **status**. The whole page updates as you choose.",
   },
   {
     id: "reports-cards",
@@ -369,7 +363,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "Key numbers",
     body:
-      "**Total active credit** is what customers owe today. **Collected** shows payments received compared with the previous period. **Pending balances** is debt that isn't late yet, plus how many accounts are overdue. **Total customers** shows how many you have and how many are new.",
+      "**They owe you today** is the same figure you see on the dashboard, split into what's **overdue** and what **isn't due yet**. Next to it, what happened in the period you chose: what you **collected**, the **credit** you issued and your **new customers**.",
   },
   {
     id: "reports-chart",

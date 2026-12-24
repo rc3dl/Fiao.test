@@ -11,7 +11,7 @@ import { confirmAction } from "@/native/confirm";
 
 const input = "w-full rounded-xl px-4 py-2.5 text-base sm:text-sm border";
 
-// Ventana para crear un cliente nuevo (client = null) o ver y editar uno existente.
+// Ventana para crear un cliente nuevo (client = null) o editar los datos de uno existente. Su deuda se ve en su cuenta.
 export default function ClientModal({ client, onClose }) {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
@@ -58,22 +58,7 @@ export default function ClientModal({ client, onClose }) {
   };
 
   return (
-    <Modal title={isNew ? t("New client") : client.name} onClose={onClose} busy={busy}>
-      {!isNew && (
-        <dl className="grid grid-cols-3 gap-2 mb-5">
-          {[
-            { label: "Debt", value: client.balance > 0 ? money(client.balance) : "—" },
-            { label: "Overdue", value: client.overdue > 0 ? money(client.overdue) : "—" },
-            { label: "Purchases", value: client.purchases },
-          ].map((s) => (
-            <div key={s.label} className="flex min-w-0 flex-col-reverse rounded-xl px-2 py-3 text-center" style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border-cream)" }}>
-              <dt className="text-[11px]" style={muted}>{t(s.label)}</dt>
-              <dd className="font-bold text-sm break-words" style={{ color: "var(--text)" }}>{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
+    <Modal title={isNew ? t("New client") : t("Edit customer")} onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
           <span className={labelClass} style={muted}>{t("Name *")}</span>

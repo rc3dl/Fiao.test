@@ -41,7 +41,7 @@ const CHAPTERS_ES = {
   Navigation: "Navegación",
   Dashboard: "Panel principal",
   Clients: "Clientes",
-  Credit: "Créditos",
+  Credit: "Fiados",
   Products: "Productos",
   Reports: "Informes",
   Profile: "Perfil",
@@ -58,9 +58,9 @@ const STEPS_ES = {
   },
   "nav-links": {
     title: "Barra de navegación",
-    body: "Desde aquí puedes entrar a las secciones principales: **Inicio** (tu panel), **Créditos**, **Productos**, **Clientes**, **Informes** y **Contacto**. La pestaña amarilla indica dónde estás.",
-    mobileBody: "Abre este menú para ir a **Inicio**, **Créditos**, **Productos**, **Clientes**, **Informes**, **Contacto** y tu **Perfil**. La opción amarilla indica la página actual.",
-    nativeBody: "Con esta barra te mueves entre **Inicio**, **Créditos**, **Clientes** y **Productos**. **Más** abre Informes, Contacto, tu Perfil y los ajustes. La opción amarilla indica la página actual.",
+    body: "Desde aquí puedes entrar a las secciones principales: **Inicio** (tu panel), **Fiados**, **Productos**, **Clientes**, **Informes** y **Contacto**. La pestaña amarilla indica dónde estás.",
+    mobileBody: "Abre este menú para ir a **Inicio**, **Fiados**, **Productos**, **Clientes**, **Informes**, **Contacto** y tu **Perfil**. La opción amarilla indica la página actual.",
+    nativeBody: "Con esta barra te mueves entre **Inicio**, **Fiados**, **Clientes** y **Productos**. **Más** abre Informes, Contacto, tu Perfil y los ajustes. La opción amarilla indica la página actual.",
   },
   bell: {
     title: "Notificaciones",
@@ -110,11 +110,11 @@ const STEPS_ES = {
   },
   "clients-table": {
     title: "Todos tus clientes de un vistazo",
-    body: "Consulta las **compras**, la **deuda pendiente** y el **estado** de cada cliente. Pulsa **Ver detalle** para editar sus datos o archivarlo.",
+    body: "Cada tarjeta dice cuánto **debe** el cliente y si algo está **vencido**. Tócala para abrir su **cuenta**; con el **lápiz** editas sus datos o lo archivas.",
     tip: "Un cliente que todavía debe dinero no puede archivarse. Primero registra su pago.",
     fallback: {
       title: "Tus clientes aparecerán aquí",
-      body: "Cuando agregues clientes, verás una tabla con sus **compras**, **deuda pendiente** y **estado**. Pulsa **Ver detalle** en cualquier fila para editar sus datos o archivarlos.",
+      body: "Cuando agregues clientes, verás cuánto **debe** cada uno y si algo está **vencido**. Toca una tarjeta para abrir su **cuenta**, o el **lápiz** para editar sus datos.",
     },
   },
   "clients-reminder": {
@@ -127,8 +127,8 @@ const STEPS_ES = {
     body: "Aquí aparecen los clientes que más necesitan un recordatorio: primero los **vencidos** y después los que tienen las deudas más altas. Pulsa uno para preparar su mensaje.",
   },
   "credit-customer": {
-    title: "Selecciona un cliente",
-    body: "Todo lo que aparece en esta página corresponde al cliente que selecciones: su **deuda**, su **historial** y los formularios para registrar **fiados** y **pagos**.",
+    title: "¿De quién es la cuenta?",
+    body: "Empieza por elegir al cliente: primero sale quien más debe, y puedes **buscar** por nombre o teléfono. Se abre su cuenta con su **deuda**, su **historial** y el formulario para registrar **fiados** y **pagos**.",
     fallback: {
       title: "Agrega tu primer cliente",
       body: "Esta página funciona cliente por cliente. Agrega tu primer cliente en **Clientes** y vuelve aquí: podrás consultar su deuda, su historial y los formularios para registrar fiados y pagos.",
@@ -136,7 +136,7 @@ const STEPS_ES = {
   },
   "credit-card": {
     title: "Deuda y límite de crédito",
-    body: "Consulta cuánto **debe** el cliente, cuál es su **límite** y qué parte ha utilizado. Si una parte de la deuda está vencida, aparecerá un aviso rojo con el monto correspondiente.",
+    body: "Cuánto **debe** el cliente y cuánto tiene **disponible** antes de llegar a su límite. Si una parte está vencida, un aviso rojo dice cuánto. Desde aquí también puedes **recordarle** por WhatsApp o **editar** sus datos.",
   },
   "credit-block": {
     title: "Bloqueo automático",
@@ -150,16 +150,12 @@ const STEPS_ES = {
   },
   "credit-new": {
     title: "Registrar un fiado",
-    body: "Introduce el **monto** y, si quieres, una descripción de **lo que se llevó el cliente**. Deja vacía la fecha de vencimiento para utilizar los días predeterminados para pagar.",
+    body: "Introduce el **monto** y, si quieres, una descripción de **lo que se llevó el cliente**. Antes de guardar ves cuánto **quedará debiendo**. Deja vacía la fecha de vencimiento para utilizar los días predeterminados para pagar.",
     tip: "También puedes vender al crédito directamente desde tu inventario en **Productos**.",
   },
   "credit-payment": {
     title: "Registrar un pago",
-    body: "Elige **Parcial** para introducir cualquier monto o **Completo** para saldar todo. **Marcar como pagado** liquida la deuda completa con un solo toque. El pago nunca puede superar lo que el cliente debe.",
-  },
-  "credit-side": {
-    title: "Actividad y resumen",
-    body: "Consulta los movimientos más recientes de **todos** tus clientes y un resumen de la deuda pendiente, los pagos de hoy, los clientes con deuda y las cuentas vencidas.",
+    body: "Elige **Parcial** para introducir cualquier monto o **Completo** para saldar todo. El pago nunca puede superar lo que el cliente debe.",
   },
   "products-tabs": {
     title: "Dos pestañas",
@@ -171,7 +167,7 @@ const STEPS_ES = {
   },
   "products-grid": {
     title: "Tu inventario",
-    body: "Cada tarjeta muestra el **precio** y las **existencias**. Cuando un producto alcanza el nivel de alerta, se marca en **rojo** y aparece un aviso amarillo en la parte superior. **Editar** cambia sus datos; **Eliminar** lo quita del inventario, pero conserva las ventas anteriores.",
+    body: "Cada ficha muestra el **precio** y lo que **queda**. Cuando un producto alcanza el nivel de alerta, sus existencias se marcan en **rojo** y aparece un aviso arriba. El **lápiz** cambia sus datos; la **papelera** lo quita del inventario, pero conserva las ventas anteriores.",
     tip: "Los productos con pocas existencias también aparecen en la campana y en el panel principal.",
   },
   "products-add": {
@@ -184,11 +180,11 @@ const STEPS_ES = {
   },
   "reports-filters": {
     title: "Elige qué analizar",
-    body: "Selecciona un **período** predeterminado o establece tus propias fechas. También puedes filtrar por **un cliente** o por **estado**. Pulsa **Aplicar filtros** para actualizar la información de la página.",
+    body: "Selecciona un **período** predeterminado o establece tus propias fechas. También puedes filtrar por **un cliente** o por **estado**. La página se actualiza al elegir.",
   },
   "reports-cards": {
     title: "Cifras principales",
-    body: "El **crédito activo total** es lo que los clientes deben actualmente. **Cobrado** muestra los pagos recibidos en comparación con el período anterior. **Saldos pendientes** muestra la deuda que aún no está vencida y cuántas cuentas están vencidas. **Total de clientes** indica cuántos tienes y cuántos son nuevos.",
+    body: "**Te deben hoy** es la misma cifra del panel, separada en lo que ya **venció** y lo que está **a tiempo**. Al lado, lo que pasó en el período que elegiste: lo **cobrado**, lo **fiado** y los **clientes nuevos**.",
   },
   "reports-chart": {
     title: "Fiados y pagos a lo largo del tiempo",

@@ -21,8 +21,8 @@ const PLURALS = { unit: "units", bottle: "bottles", pack: "packs", box: "boxes",
 export const unitName = (qty, unit) => (Number(qty) === 1 ? unit : PLURALS[unit] ?? unit);
 
 // "25 lb", "12 units"
-export function stockLabel(product) {
-  return `${formatQty(product.stock)} ${unitName(product.stock, product.unit)}`;
+export function stockLabel(product, t = (/** @type {string} */ text) => text) {
+  return `${formatQty(product.stock)} ${t(unitName(product.stock, product.unit))}`;
 }
 
 // Cantidad escrita por el usuario ("2", "2.5", "2,5"). Devuelve NaN si no es un número claro (0 se acepta).

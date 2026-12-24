@@ -258,10 +258,10 @@ export function reportTables(report, { filterLabel: customers = "All customers",
     ? { summary: "Resumen", transactions: "Transacciones", metric: "Indicador", value: "Valor", empty: "No hay movimientos en este período.", page: "Página" }
     : { summary: "Summary", transactions: "Transactions", metric: "Metric", value: "Value", empty: "No transactions in this period.", page: "Page" };
   const summary = [
-    { label: es ? "Crédito activo hoy" : "Active credit today", value: c.activeCredit },
+    { label: es ? "Te deben hoy" : "They owe you today", value: c.activeCredit },
+    { label: es ? "De eso, a tiempo" : "Of that, not due yet", value: c.pending },
+    { label: es ? "De eso, vencido" : "Of that, overdue", value: c.overdueAmount },
     { label: es ? "Cobrado en el período" : "Collected in period", value: c.collected },
-    { label: es ? "Saldos pendientes hoy" : "Pending balances today", value: c.pending },
-    { label: es ? "Monto vencido hoy" : "Overdue amount today", value: c.overdueAmount },
     { label: es ? "Fiados registrados en el período" : "Credit issued in period", value: report.issued },
   ].map((item) => ({ ...item, text: money(item.value) }));
   summary.push({ label: es ? "Clientes" : "Customers", value: c.customers, text: String(c.customers) });

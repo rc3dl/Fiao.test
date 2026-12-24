@@ -138,6 +138,20 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 /* Renglón recién anotado: entra desde arriba, marcado en amarillo un momento */
 .fiao-entry-in { animation: fiao-entry 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @keyframes fiao-entry { from { opacity: 0; transform: translateY(-10px); background-color: #F9D103; } 45% { opacity: 1; transform: none; } }
+/* Cuenta de un cliente. Teléfono: cuánto debe, formulario e historial. Escritorio: el formulario acompaña a la derecha. */
+.fiao-account { display: grid; gap: 16px; grid-template: "account" "forms" "history" / minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) {
+  .fiao-account { gap: 20px; grid-template: "account forms" auto "history forms" 1fr / minmax(0, 1.45fr) minmax(0, 1fr); }
+}
+/* Venta desde el inventario: a quién, qué se lleva y el total, en ese orden también en el teléfono */
+.fiao-sale { display: grid; gap: 20px; grid-template: "who" "items" "ticket" / minmax(0, 1fr); align-items: start; }
+.fiao-sale-bar {
+  position: sticky; bottom: calc(var(--sale-bottom, 0px) + 12px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 6px 6px 20px; border-radius: 999px; background-color: #2D2926; color: #FFFFFF; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
+}
+.dark .fiao-sale-bar { background-color: #453A34; }
+html.is-native.has-dock:not([data-kb]) .fiao-sale-bar { --sale-bottom: calc(var(--dock-h) + var(--sab) + 14px); }
+@media (min-width: 1024px) { .fiao-sale { grid-template: "items who" auto "items ticket" 1fr / minmax(0, 1.8fr) minmax(0, 1fr); } }
 /* Teléfono de la portada: la app se dibuja a 412 px de ancho, como en un teléfono, y se reduce */
 .fiao-phone {
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1); --dock-bg: #2D2926; --dock-fg: #F4EAD5; --sat: 0px; --sab: 0px;
@@ -152,7 +166,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 .fiao-phone-app .fiao-dock { position: absolute; }
 /* Filas y tarjetas que se pueden abrir */
 .fiao-link { transition: border-color 150ms, box-shadow 150ms; }
-@media (hover: hover) { .fiao-link:hover { border-color: #F9D103 !important; box-shadow: 0 0 0 1px #F9D103; } }
+@media (hover: hover) and (pointer: fine) { .fiao-link:hover { border-color: #F9D103 !important; box-shadow: 0 0 0 1px #F9D103; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
@@ -214,6 +228,9 @@ html.is-native main > div { padding-top: 0.25rem; padding-bottom: 0.75rem; }
 html.is-native main button[class*="px-"]:not([class*="w-"]) { min-height: 38px; }
 html.is-native button, html.is-native a { transition: transform 0.12s var(--ease-out), opacity 0.15s; }
 html.is-native button:active:not(:disabled), html.is-native a:active { transform: scale(0.97); }
+
+/* El enlace cubre toda la tarjeta: si se encogiera él, el dedo quedaría fuera y el toque se perdería */
+html.is-native .fiao-client a:active { transform: none; }
 
 /* Cada pantalla entra con un suave deslizamiento */
 html.is-native main { animation: fiao-rise 0.26s var(--ease-out) both; }
@@ -292,7 +309,7 @@ html.is-native [data-tour="bell"] [role="dialog"] {
 }
 .fiao-tab.is-active .fiao-tab-label { max-width: 86px; opacity: 1; }
 html[data-kb] .fiao-dock { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
-html[data-kb] [data-tour="clients-new"] { opacity: 0; pointer-events: none; }
+html[data-kb] :is([data-tour="clients-new"], [data-tour="products-add"]) { opacity: 0; pointer-events: none; }
 
 /* ---- Hojas inferiores (Más, confirmaciones y ventanas de Clientes/Productos) ---- */
 .fiao-sheet-backdrop {
@@ -353,7 +370,7 @@ html.is-native .fixed.inset-0 > [role="dialog"]::before {
 .fiao-snap::-webkit-scrollbar { display: none; }
 .fiao-debtor { flex: 0 0 76%; scroll-snap-align: start; border-radius: 26px; padding: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
 .fiao-quick { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 24px; min-height: 68px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1); }
-.fiao-client { padding: 14px 16px; border-radius: 18px; background-color: var(--white); border: 1px solid var(--border-cream); animation: fiao-rise 0.4s var(--ease-out) both; }
+.fiao-client { position: relative; padding: 12px 14px; border-radius: 18px; background-color: var(--white); border: 1px solid var(--border-cream); animation: fiao-rise 0.4s var(--ease-out) both; }
 .fiao-skeleton { animation: fiao-pulse 1.2s ease-in-out infinite; }
 .fiao-pop { animation: fiao-pop 0.6s var(--ease-out) both; }
 
@@ -363,8 +380,8 @@ html.is-native [data-tour="clients-filters"]::-webkit-scrollbar { display: none;
 html.is-native [data-tour="clients-filters"] > button { flex-shrink: 0; white-space: nowrap; }
 html.is-native [data-tour="clients-main"], html.is-native [data-tour="clients-collections"] { padding: 18px !important; border-radius: 28px !important; }
 html.is-native [data-tour="products-content"] { padding: 16px !important; border-radius: 28px !important; }
-/* "Nuevo cliente" pasa a botón flotante sobre la barra inferior */
-html.is-native [data-tour="clients-new"] {
+/* "Nuevo cliente" y "Nuevo producto" pasan a botón flotante sobre la barra inferior */
+html.is-native :is([data-tour="clients-new"], [data-tour="products-add"]) {
   position: fixed; right: 16px; bottom: calc(var(--dock-h) + var(--sab) + 28px); z-index: 35;
   height: 48px; padding: 0 20px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35); transition: opacity 0.2s, transform 0.12s;
 }

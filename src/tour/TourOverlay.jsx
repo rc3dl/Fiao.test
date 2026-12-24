@@ -243,6 +243,8 @@ export default function TourOverlay({ step, index, total, pathname, language = "
       }
       const options = mobile && step.mobileTarget ? [step.mobileTarget, step.target] : [step.target];
       const node = options.map(findTourElement).find(Boolean);
+      // El botón ya no está porque la página está donde hacía falta (por ejemplo, al volver un paso atrás)
+      if (!clicked && (node || (step.fallback && findTourElement(step.fallback.target)))) clicked = true;
       // La página está en su estado vacío (por ejemplo, sin clientes): los pasos opcionales se saltan sin esperar
       if (!node && step.skipIfMissing && settled.has(`empty:${step.path}`)) {
         handlers.current.onSkip();

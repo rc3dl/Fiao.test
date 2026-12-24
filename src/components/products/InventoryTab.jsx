@@ -1,93 +1,64 @@
 import { useMemo } from "react";
-import { Bell, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import ProductImage from "@/components/products/ProductImage";
 import { innerCardStyle, muted } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isLowStock, money } from "@/lib/credit";
-import { formatQty, unitName } from "@/lib/products";
+import { stockLabel } from "@/lib/products";
 import SyncBadge from "@/native/SyncBadge";
 
-// Pestaña "Inventory": aviso de poco stock, botón para agregar (primero, para no buscarlo al final) y tarjetas de producto.
-export default function InventoryTab({ products, visible, onEdit, onAdd, onRemove, removing }) {
+const iconButton = "flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-60";
+
+// Pestaña "Inventory": qué se está acabando y una ficha por producto (precio y existencias a la vista).
+export default function InventoryTab({ products, visible, onEdit, onRemove, removing }) {
   const { t } = useLanguage();
   const lowStock = useMemo(() => products.filter(isLowStock), [products]);
-  const noMatches = products.length > 0 && visible.length === 0;
 
   return (
     <>
       {lowStock.length > 0 && (
-        <div className="flex items-center gap-3 p-4 rounded-xl mb-6" style={{ backgroundColor: "var(--warn-bg)", border: "1px solid #F9D103" }}>
-          <Bell className="w-5 h-5 flex-shrink-0" style={{ color: "var(--warn-text)" }} aria-hidden="true" />
-          <p className="min-w-0 break-words text-sm" style={{ color: "var(--warn-text)" }}>
-            <span className="font-bold">{t("Inventory Alert:")}</span>{" "}
-            {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low or out of stock:")}{" "}
-            {lowStock.slice(0, 4).map((p) => p.name).join(", ")}
-            {lowStock.length > 4 ? ` ${t("and {count} more", { count: lowStock.length - 4 })}` : ""}
-          </p>
-        </div>
+        <p className="mb-5 break-words rounded-2xl px-4 py-3 text-sm font-medium" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
+          <b>{lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low or out of stock:")}</b>{" "}
+          {lowStock.slice(0, 4).map((p) => p.name).join(", ")}
+          {lowStock.length > 4 ? ` ${t("and {count} more", { count: lowStock.length - 4 })}` : ""}
+        </p>
       )}
 
-      {noMatches && <p className="pb-6 text-center text-sm" style={muted}>{t("No products match your search.")}</p>}
+      {visible.length === 0 && (
+        <p role="status" className="py-8 text-center text-sm" style={muted}>
+          {products.length === 0 ? t("Your inventory is empty. Add your first product.") : t("No products match your search.")}
+        </p>
+      )}
 
-      <div data-tour="products-grid" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11.5rem),1fr))] gap-4">
-        <button type="button" data-tour="products-add" onClick={onAdd} className="fiao-link rounded-2xl flex items-center justify-start gap-4 p-4 text-left sm:flex-col sm:justify-center sm:gap-0 sm:p-6 sm:text-center" style={{ border: "2px dashed var(--switch-off)" }}>
-          <span className="w-14 h-14 rounded-full flex flex-shrink-0 items-center justify-center sm:mb-3" style={{ backgroundColor: "#F9D103" }}>
-            <Plus className="w-6 h-6" style={{ color: "var(--on-yellow)" }} aria-hidden="true" />
-          </span>
-          <span className="min-w-0">
-          <span className="block font-bold text-[0.9375rem]" style={{ color: "var(--text)" }}>{t("Add New Product")}</span>
-          <span className="mt-1 block text-[0.8125rem]" style={muted}>
-            {products.length === 0 ? t("Your inventory is empty. Start here.") : t("Create a new item")}
-          </span>
-          </span>
-        </button>
-
+      <ul data-tour="products-grid" className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-3">
         {visible.map((p) => {
           const low = isLowStock(p);
           return (
-            <article key={p.id} className="flex min-w-0 sm:flex-col rounded-2xl overflow-hidden" style={innerCardStyle}>
-              <div className="relative flex w-24 shrink-0 items-center justify-center sm:h-28 sm:w-auto" style={{ backgroundColor: "var(--warn-bg)" }}>
+            <li key={p.id} className="flex min-w-0 gap-3 rounded-2xl p-3" style={innerCardStyle}>
+              <span className="relative flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl" style={{ backgroundColor: "var(--warn-bg)" }}>
                 <ProductImage key={p.image_url} product={p} />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col p-4">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {p.category && (
-                    <span className="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full text-xs font-semibold" style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>
-                      {t(p.category)}
-                    </span>
-                  )}
-                  <SyncBadge status={p._sync} />
-                </div>
-                <h2 className="font-bold text-[0.9375rem] leading-snug mb-1 break-words" style={{ color: "var(--text)" }}>{p.name}</h2>
-                <p className="font-bold text-lg leading-tight mb-1.5" style={{ color: "var(--accent-text)" }}>{money(p.price)}</p>
-                <p className="text-[0.8125rem] mb-4" style={{ color: low ? "var(--bad-text)" : "var(--text-muted)" }}>
-                  {t("Stock:")} {formatQty(p.stock)} {t(unitName(p.stock, p.unit))}
-                  {low ? (Number(p.stock) <= 0 ? t(" · Out of stock") : t(" · Running low")) : ""}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="line-clamp-2 break-words text-[0.9375rem] font-bold leading-snug" style={{ color: "var(--text)" }}>{p.name}</h2>
+                {p.category && <p className="truncate text-xs" style={muted}>{t(p.category)}</p>}
+                <p className="fiao-num mt-1 text-lg font-extrabold leading-tight" style={{ color: "var(--text)" }}>{money(p.price)}</p>
+                <p className={`mt-0.5 text-[0.8125rem] ${low ? "font-semibold" : ""}`} style={{ color: low ? "var(--bad-text)" : "var(--text-muted)" }}>
+                  {Number(p.stock) <= 0 ? t("Out of stock") : t("{stock} left", { stock: stockLabel(p, t) })}
                 </p>
-                <div className="mt-auto flex flex-wrap gap-2">
-                  <button type="button" onClick={() => onEdit(p)} aria-label={`${t("Edit")} ${p.name}`}
-                    className="flex min-h-11 flex-1 basis-14 items-center justify-center gap-1.5 px-1 rounded-full text-[0.8125rem] font-semibold"
-                    style={{ backgroundColor: "var(--surface)", color: "var(--text)", border: "1px solid var(--border-cream)" }}>
-                    <Pencil className="w-3 h-3 shrink-0" aria-hidden="true" /> {t("Edit")}
-                  </button>
-                  <button type="button" onClick={() => onRemove(p)} disabled={removing} aria-label={`${t("Remove")} ${p.name}`}
-                    className="flex min-h-11 flex-1 basis-14 items-center justify-center gap-1.5 px-1 rounded-full text-[0.8125rem] font-semibold disabled:opacity-60"
-                    style={{ color: "var(--bad-text)", backgroundColor: "var(--white)" }}>
-                    <Trash2 className="w-3 h-3 shrink-0" aria-hidden="true" /> {t("Remove")}
-                  </button>
-                </div>
+                <SyncBadge status={p._sync} />
               </div>
-            </article>
+              <div className="-mr-1 -mt-1 flex flex-shrink-0 flex-col">
+                <button type="button" onClick={() => onEdit(p)} aria-label={`${t("Edit")} ${p.name}`} className={iconButton} style={{ color: "var(--text)" }}>
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => onRemove(p)} disabled={removing} aria-label={`${t("Remove")} ${p.name}`} className={iconButton} style={{ color: "var(--bad-text)" }}>
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </li>
           );
         })}
-      </div>
-
-      <div className="mt-6 p-5 rounded-2xl" style={innerCardStyle}>
-        <h2 className="font-bold text-base mb-1" style={{ color: "var(--text)" }}>{t("Digital Catalog")}</h2>
-        <p className="text-sm" style={muted}>
-          {t("Coming soon: share your products in a digital catalog so customers can see what's available — no more printed lists or outdated price tags.")}
-        </p>
-      </div>
+      </ul>
     </>
   );
 }

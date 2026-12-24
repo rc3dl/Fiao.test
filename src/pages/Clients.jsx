@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { fetchClients } from "@/api/clientsApi";
 import ClientList from "@/components/clients/ClientList";
 import ClientModal from "@/components/clients/ClientModal";
-import { CollectionsCard, ReminderCard } from "@/components/clients/Collections";
+import Collections from "@/components/clients/Collections";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Chip from "@/components/shared/Chip";
@@ -13,7 +13,7 @@ import QueryState from "@/components/shared/QueryState";
 import SearchField from "@/components/shared/SearchField";
 import { cardStyle, muted, yellowButton } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { rankDebtors } from "@/lib/credit";
+import { matchesClient, money, rankDebtors, summarize } from "@/lib/credit";
 
 const FILTERS = ["All", "On Time", "Pending", "Overdue"];
 
@@ -27,32 +27,30 @@ export default function Clients() {
   const query = useQuery({ queryKey: ["clients"], queryFn: fetchClients });
   const clients = useMemo(() => query.data ?? [], [query.data]);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const digits = q.replace(/\D/g, "");
-    return clients.filter((c) => {
-      const matchFilter = filter === "All" || c.status === filter;
-      const matchSearch = !q || c.name.toLowerCase().includes(q) || (digits && (c.phone || "").replace(/\D/g, "").includes(digits));
-      return matchFilter && matchSearch;
-    });
-  }, [clients, filter, search]);
+  const filtered = useMemo(
+    () => clients.filter((c) => (filter === "All" || c.status === filter) && matchesClient(c, search)),
+    [clients, filter, search]
+  );
 
   const debtors = useMemo(() => rankDebtors(clients), [clients]);
   const target = debtors.find((c) => c.id === reminderId) || debtors[0];
+  const owed = useMemo(() => summarize(clients, []).outstanding, [clients]);
+  const lead = !query.data || clients.length === 0 ? "" : debtors.length === 0 ? t("Nobody owes you right now. 🎉")
+    : t(debtors.length === 1 ? "1 customer owes you {amount}" : "{count} customers owe you {amount}", { count: debtors.length, amount: money(owed) });
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
       <Navbar />
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
-          <PageHeading title={t("Client Management")} lead={t("Register your customers in seconds and see at a glance who is up to date, who owes, and who to remind.")}>
-            <button type="button" data-tour="clients-new" onClick={() => setModal({ client: null })} className="self-start sm:self-auto min-h-11 flex flex-shrink-0 items-center gap-2 px-5 rounded-full text-sm font-bold" style={yellowButton}>
-              <Plus className="w-4 h-4" aria-hidden="true" /> {t("New client")}
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
+          <PageHeading title={t("Clients")} lead={lead}>
+            <button type="button" data-tour="clients-new" onClick={() => setModal({ client: null })} className="self-start sm:self-auto min-h-12 flex flex-shrink-0 items-center gap-2 px-6 rounded-full text-sm font-bold" style={yellowButton}>
+              <Plus className="w-4 h-4" strokeWidth={3} aria-hidden="true" /> {t("New client")}
             </button>
           </PageHeading>
 
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-5">
-            <div data-tour="clients-main" className="min-w-0 rounded-2xl p-4 sm:p-6" style={cardStyle}>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
+            <div data-tour="clients-main" className="min-w-0 rounded-[28px] p-4 sm:p-6" style={cardStyle}>
               <SearchField data-tour="clients-search" className="mb-4" value={search} onChange={setSearch} label={t("Search client by name or phone...")} />
               <div data-tour="clients-filters" className="flex flex-wrap gap-2 mb-5">
                 {FILTERS.map((f) => (
@@ -71,17 +69,12 @@ export default function Clients() {
                 ) : filtered.length === 0 ? (
                   <p role="status" className="py-10 text-center text-sm" style={muted}>{t("No clients match your search or filter.")}</p>
                 ) : (
-                  <ClientList clients={filtered} onOpen={(client) => setModal({ client })} />
+                  <ClientList clients={filtered} onEdit={(client) => setModal({ client })} />
                 )}
               </QueryState>
             </div>
 
-            {query.data && (
-              <div className="min-w-0 space-y-4 lg:space-y-5">
-                <CollectionsCard debtors={debtors} selectedId={target?.id} onSelect={setReminderId} />
-                {target && <ReminderCard key={target.id} client={target} />}
-              </div>
-            )}
+            {query.data && clients.length > 0 && <Collections debtors={debtors} selected={target} onSelect={setReminderId} />}
           </div>
         </div>
       </main>

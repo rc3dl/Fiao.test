@@ -179,6 +179,13 @@ export function checkPayment({ amount, balance }) {
   return "";
 }
 
+// Cómo quedaría la deuda al guardar lo que se está escribiendo, o null si todavía no es un importe válido.
+export function balanceAfter(balance, amountText, kind) {
+  const amount = toCents(parseAmount(amountText));
+  const after = toCents(balance) + (kind === "pago" ? -amount : amount);
+  return amount > 0 && after >= 0 ? after / 100 : null;
+}
+
 // Suma días a una fecha "YYYY-MM-DD" y devuelve "YYYY-MM-DD".
 export function addDays(ymd, days) {
   const d = new Date(`${ymd}T00:00:00Z`);
@@ -249,6 +256,14 @@ export function rankDebtors(clients) {
   return clients
     .filter((c) => c.balance > 0)
     .sort((a, b) => Number(b.overdue > 0) - Number(a.overdue > 0) || b.balance - a.balance);
+}
+
+// ¿Es este el cliente que se busca? Por nombre o por teléfono, sin importar tildes ni guiones.
+const plain = (text) => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+export function matchesClient(client, search) {
+  const q = plain(search);
+  const digits = q.replace(/\D/g, "");
+  return !q || plain(client.name).includes(q) || (digits !== "" && (client.phone || "").replace(/\D/g, "").includes(digits));
 }
 
 // ¿Al producto le queda poco (o nada)? Stock igual o menor que su mínimo.

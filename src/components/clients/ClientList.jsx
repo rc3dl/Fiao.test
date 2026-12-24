@@ -1,97 +1,37 @@
+import { ChevronRight, Pencil } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Avatar from "@/components/shared/Avatar";
-import StatusBadge from "@/components/shared/StatusBadge";
 import { muted } from "@/components/shared/styles";
-import { money } from "@/lib/credit";
-import { IS_NATIVE } from "@/native/useIsNative";
+import { money, pendingFor } from "@/lib/credit";
 import SyncBadge from "@/native/SyncBadge";
 
-const purchases = (c, t) => `${c.purchases} ${t(c.purchases === 1 ? "purchase" : "purchases")}`;
-const debt = (c) => ({
-  text: c.balance > 0 ? money(c.balance) : "—",
-  color: c.balance > 0 ? "var(--accent-text)" : "var(--text-muted)",
-});
-
-// Teléfono: cada cliente como una tarjeta que se toca entera.
-function ClientCard({ client: c, onOpen }) {
+// Cada cliente es una tarjeta: tocarla abre su cuenta (deuda, historial y formularios). Editar va aparte.
+// El enlace cubre la tarjeta entera (after:inset-0) y el lápiz queda por encima.
+export default function ClientList({ clients, onEdit }) {
   const { t } = useLanguage();
   return (
-    <button type="button" onClick={onOpen} className="fiao-client fiao-link w-full text-left">
-      <span className="flex items-center gap-3">
-        <Avatar name={c.name} className="w-11 h-11 text-sm" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold line-clamp-2 break-words" style={{ color: "var(--text)" }}>{c.name}</span>
-          <span className="block text-xs truncate" style={muted}>{c.phone || t("No phone")}</span>
-        </span>
-        <span className="flex flex-col items-end gap-1">
-          <StatusBadge status={c.status} />
-          <SyncBadge status={c._sync} />
-        </span>
-      </span>
-      <span className="flex items-end justify-between gap-3 mt-3 pt-3" style={{ borderTop: "1px dashed var(--border-cream)" }}>
-        <span className="min-w-0">
-          <span className="block text-xs" style={muted}>{t("Pending debt")}</span>
-          <span className="block text-xl font-extrabold leading-tight break-words" style={{ color: debt(c).color, fontFamily: "Poppins" }}>{debt(c).text}</span>
-        </span>
-        <span className="text-xs whitespace-nowrap" style={muted}>
-          {purchases(c, t)} <span aria-hidden="true" style={{ color: "var(--accent-text)" }}>→</span>
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function ClientTable({ clients, onOpen }) {
-  const { t } = useLanguage();
-  const cell = "py-3 pr-4";
-  const numbers = ["Purchases", "Pending debt"]; // las cifras, a la derecha: se comparan de un vistazo
-  return (
-    <table className="w-full">
-      <thead>
-        <tr className="text-left text-[0.8125rem]" style={{ ...muted, borderBottom: "1px solid var(--border-cream)" }}>
-          {["Client", "Purchases", "Pending debt", "Status", "Actions"].map((title) => (
-            <th key={title} scope="col" className={`whitespace-nowrap pb-3 font-semibold ${title === "Actions" ? "" : "pr-4"} ${numbers.includes(title) ? "text-right" : ""}`}>{title === "Actions" ? <span className="sr-only">{t(title)}</span> : t(title)}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {clients.map((c) => (
-          <tr key={c.id} style={{ borderBottom: "1px solid var(--border-cream)" }}>
-            <td className={cell}>
-              <div className="flex items-center gap-2.5">
-                <Avatar name={c.name} className="w-9 h-9 text-xs" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: "var(--text)", overflowWrap: "anywhere" }}>{c.name}</p>
-                  <p className="text-xs" style={muted}>{c.phone || t("No phone")}</p>
-                </div>
-              </div>
-            </td>
-            <td className={`${cell} text-right text-sm`} style={muted}>{c.purchases}</td>
-            <td className={`${cell} text-right text-sm font-bold whitespace-nowrap`} style={{ color: debt(c).color }}>{debt(c).text}</td>
-            <td className={cell}><StatusBadge status={c.status} /></td>
-            <td className="py-1">
-              <button type="button" onClick={() => onOpen(c)} aria-label={`${t("View detail")}: ${c.name}`} className="min-h-11 text-sm font-semibold flex items-center gap-1 whitespace-nowrap" style={{ color: "var(--accent-text)" }}>
-                {t("View detail")} <span aria-hidden="true">→</span>
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-// Tarjetas en el teléfono (app y web estrecha) y tabla cuando hay sitio. CSS muestra una sola de las dos.
-export default function ClientList({ clients, onOpen }) {
-  const cards = clients.map((c) => <ClientCard key={c.id} client={c} onOpen={() => onOpen(c)} />);
-  return (
-    <div data-tour="clients-table">
-      <div className={IS_NATIVE ? "space-y-3" : "space-y-3 md:hidden"}>{cards}</div>
-      {!IS_NATIVE && (
-        <div className="hidden md:block">
-          <ClientTable clients={clients} onOpen={onOpen} />
-        </div>
-      )}
-    </div>
+    <ul data-tour="clients-table" className="space-y-2.5">
+      {clients.map((c) => (
+        <li key={c.id} className="fiao-client fiao-link flex items-center gap-3">
+          <Avatar name={c.name} className="h-11 w-11 text-sm" />
+          <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+            <div className="min-w-0 sm:flex-1">
+              <Link to={`/credit?client=${c.id}`} className="line-clamp-2 break-words text-[0.9375rem] font-bold leading-snug after:absolute after:inset-0 after:rounded-[18px]" style={{ color: "var(--text)" }}>{c.name}</Link>
+              <p className="truncate text-xs" style={muted}>{c.phone || t("No phone")}</p>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-0 sm:w-56 sm:flex-shrink-0 sm:flex-col sm:items-end">
+              {c.balance > 0 ? <span className="fiao-num text-lg font-extrabold leading-tight" style={{ color: "var(--text)" }}>{money(c.balance)}</span> : <span className="text-sm" style={muted}>{t("No debt")}</span>}
+              {c.balance > 0 && <span className="text-xs font-medium" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>}
+              <SyncBadge status={c._sync} />
+            </div>
+          </div>
+          <button type="button" onClick={() => onEdit(c)} aria-label={`${t("Edit")} ${c.name}`} className="relative z-10 -mr-1 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ color: "var(--text-muted)" }}>
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <ChevronRight className="hidden h-4 w-4 flex-shrink-0 sm:block" style={{ color: "var(--accent-text)" }} aria-hidden="true" />
+        </li>
+      ))}
+    </ul>
   );
 }

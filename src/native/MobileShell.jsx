@@ -88,6 +88,8 @@ export default function MobileShell() {
       }
 
       if (isAuthenticated && APP_PATHS.includes(pathname)) {
+        // Cuenta de un cliente: se vuelve de donde se abrió (la lista, Clientes o el panel).
+        if (pathname === "/credit" && new URLSearchParams(window.location.search).has("client") && window.history.state?.idx > 0) { navigate(-1); return stop(); }
         if (pathname !== "/dashboard") { navigate("/dashboard", { replace: true }); return stop(); }
         // Pantalla principal: hace falta pulsar dos veces para salir.
         if (Date.now() - lastBack.current < 2000) return; // sin stop = cierra la app
