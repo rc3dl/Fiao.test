@@ -28,35 +28,33 @@ class Boundary extends React.Component {
   }
 }
 
-// inside: el fallo es de una página dentro del armazón; el menú sigue a la vista y ya hay un <main>.
-function Fallback({ inside }) {
+function Fallback() {
   const { t } = useLanguage();
-  const Box = inside ? "div" : "main";
+  const button = "min-h-11 inline-flex items-center px-6 py-2.5 rounded-full text-sm font-bold";
   return (
-    <Box className={inside ? "py-8" : "min-h-screen flex items-center justify-center p-6"}>
-      <div role="alert" className="sheet w-full max-w-lg p-7 sm:p-8">
-        <h1 className="font-heading font-bold text-xl mb-2" style={{ color: "var(--text)" }}>{t("Something went wrong on this screen")}</h1>
+    <main className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: "var(--page-bg)" }}>
+      <div role="alert" className="w-full max-w-md rounded-3xl p-8 text-center" style={{ backgroundColor: "var(--white)" }}>
+        <h1 className="font-bold text-xl mb-2" style={{ color: "var(--text)" }}>{t("Something went wrong on this screen")}</h1>
         <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
           {t("Your data is safe. Reload the page, or go back to the start.")}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">
+        <div className="flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={() => window.location.reload()} className={button} style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>
             {t("Reload")}
           </button>
-          <a href={withBase("/")} className="btn btn-plain">
+          <a href={withBase("/")} className={`${button} border`} style={{ color: "var(--text)", borderColor: "var(--border-cream)" }}>
             {t("Go Home")}
           </a>
         </div>
       </div>
-    </Box>
+    </main>
   );
 }
 
-/** @param {{ children: React.ReactNode, inside?: boolean }} props */
-export default function ErrorBoundary({ children, inside = false }) {
+export default function ErrorBoundary({ children }) {
   const { pathname } = useLocation();
   return (
-    <Boundary resetKey={pathname} fallback={<Fallback inside={inside} />}>
+    <Boundary resetKey={pathname} fallback={<Fallback />}>
       {children}
     </Boundary>
   );

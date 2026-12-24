@@ -13,7 +13,7 @@ export default function MobileTopBar({ onOpenSync }) {
   return (
     <header className="fiao-topbar">
       <Link to="/dashboard" aria-label={t("nav.home")} className="flex items-center flex-shrink-0">
-        <img src={withBase("/Logo-fiao-120x40.svg")} alt="FIA'O" className="h-7 w-auto select-none" draggable={false} />
+        <img src={withBase("/fiao-logo.svg")} alt="FIA'O" className="h-5 w-auto select-none" draggable={false} />
       </Link>
       <div className="fiao-topbar-mid">
         <SyncPill onOpen={onOpenSync} />

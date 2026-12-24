@@ -1,28 +1,40 @@
-import { money, percentUsed, roomLeft } from "@/lib/credit";
+import { AlertTriangle } from "lucide-react";
+import Avatar from "@/components/shared/Avatar";
+import { money, percentUsed } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { muted } from "@/components/shared/styles";
+import { cardStyle, muted } from "@/components/shared/styles";
 
-// Cuenta del cliente elegido: cuánto debe, su límite y cuánto se le puede fiar todavía.
+// Resumen del cliente elegido: cuánto debe, cuánto le queda y cuánto lleva usado de su límite.
 export default function CustomerCard({ client, limit }) {
   const { t } = useLanguage();
   const used = percentUsed(client.balance, limit);
-  const alert = client.overdue > 0 || used >= 100;
   return (
-    <div data-tour="credit-card" className="min-w-0 md:border-l md:pl-10" style={{ borderColor: "var(--rule)" }}>
-      <h2 className="break-words text-base font-semibold">{client.name} <span className="font-normal" style={muted}>{t("owes")}</span></h2>
-      <p className="fig mt-0.5 text-[2.5rem] font-bold leading-tight tracking-tight">
-        <span className="marker">{money(client.balance)}</span>
+    <div data-tour="credit-card" className="rounded-2xl p-5" style={cardStyle}>
+      <div className="flex items-center gap-3">
+        <Avatar name={client.name} className="w-11 h-11 text-sm" />
+        <h2 className="min-w-0 break-words text-lg font-bold leading-snug" style={{ color: "var(--text)" }}>{client.name}</h2>
+      </div>
+      <p className="mt-5 text-sm" style={muted}>{t("Current Debt")}</p>
+      <p className="mt-1.5 break-words text-[2rem] font-extrabold leading-tight tracking-tight" style={{ color: "var(--text)" }}>
+        <span className={client.balance > 0 ? "fiao-marker" : undefined}>{money(client.balance)}</span>
       </p>
       {client.overdue > 0 && (
-        <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--bad-text)" }}>{money(client.overdue)} {t("is overdue.")}</p>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>
+          <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /> {money(client.overdue)} {t("is overdue.")}
+        </p>
       )}
-      <div aria-hidden="true" className="mt-4 h-2 max-w-md overflow-hidden rounded-full" style={{ backgroundColor: "var(--border-cream)" }}>
-        <div className="h-full" style={{ width: `${used}%`, backgroundColor: alert ? "var(--accent-text)" : "var(--text)" }} />
+      <div className="mt-5 h-2.5 overflow-hidden rounded-full" style={{ backgroundColor: "var(--border-cream)" }} aria-hidden="true">
+        <div className="h-full rounded-full" style={{ width: `${used}%`, backgroundColor: "#B91C1C" }} />
       </div>
-      <dl className="mt-2 flex max-w-md flex-wrap justify-between gap-x-6 gap-y-1 text-sm" style={muted}>
-        <div className="flex gap-1.5"><dt>{t("Limit:")}</dt><dd className="fig">{money(limit)}</dd></div>
-        <div className="flex gap-1.5"><dt>{t("Room left:")}</dt><dd className="fig">{money(roomLeft(client.balance, limit))}</dd></div>
+      <dl className="mt-3 space-y-1 text-sm">
+        {[[t("Credit Limit"), money(limit)], [t("Room left"), money(Math.max(0, limit - client.balance))]].map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt style={muted}>{label}</dt>
+            <dd className="font-semibold" style={{ color: "var(--text)" }}>{value}</dd>
+          </div>
+        ))}
       </dl>
+      <p className="mt-1 text-xs" style={muted}>{used}{t("% used")}</p>
     </div>
   );
 }

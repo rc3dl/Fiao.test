@@ -32,7 +32,6 @@ const Reports = lazy(() => import("@/pages/Reports"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const PageNotFound = lazy(() => import("@/pages/PageNotFound"));
-const AppShell = lazy(() => import("@/components/shell/AppShell"));
 const MobileShell = lazy(() => import("@/native/MobileShell"));
 
 // Portada para visitantes; panel para quien ya entró.
@@ -58,15 +57,13 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/setup" element={<Setup />} />
         <Route element={<ProfileGate />}>
-          <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/credit" element={<Credit />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/clients" element={<Clients />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/contact" element={<Contact />} />
-          </Route>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/credit" element={<Credit />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/clients" element={<Clients />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
       </Route>
 

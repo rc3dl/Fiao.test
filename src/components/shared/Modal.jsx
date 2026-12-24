@@ -25,12 +25,12 @@ export default function Modal({ title, onClose, busy = false, children }) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl p-6 max-h-[90dvh] overflow-y-auto outline-none"
-        style={{ backgroundColor: "var(--white)", boxShadow: "var(--shadow-pop)" }}
+        className="w-full max-w-md rounded-2xl p-6 max-h-[90vh] overflow-y-auto outline-none"
+        style={{ backgroundColor: "var(--surface)", boxShadow: "0 20px 50px rgba(0,0,0,0.35)" }}
       >
         <div className="flex items-start justify-between gap-3 mb-4">
-          <h2 className="min-w-0 break-words font-heading font-semibold text-xl" style={{ color: "var(--text)" }}>{title}</h2>
-          <button type="button" onClick={close} aria-label={t("Close")} className="-mr-2 -mt-2 h-11 w-11 flex-shrink-0 rounded-lg flex items-center justify-center" style={{ color: "var(--text-muted)" }}>
+          <h2 className="min-w-0 break-words font-bold text-xl" style={{ color: "var(--text)" }}>{title}</h2>
+          <button type="button" onClick={close} aria-label={t("Close")} className="-mr-2 -mt-2 h-11 w-11 flex-shrink-0 rounded-full flex items-center justify-center" style={{ color: "var(--text-muted)" }}>
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>

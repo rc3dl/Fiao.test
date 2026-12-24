@@ -113,7 +113,7 @@ export const TOUR_STEPS = [
     placement: "auto",
     title: "Who to collect",
     body:
-      "Customers who owe you, with the **overdue** ones first and then the biggest debts. Click a name to go to **Clients** and send a reminder.",
+      "Customers who owe you, with the **overdue** ones first and then the biggest debts. Click a name to open their account in **Credit**.",
   },
   {
     id: "dash-activity",

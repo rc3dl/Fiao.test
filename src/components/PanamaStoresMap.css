@@ -16,9 +16,9 @@
   display: inline-block;
   margin-bottom: 9px;
   color: #FFE45C;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: .16em;
+  letter-spacing: 0;
 }
 .fiao-panama-map-heading h2 {
   max-width: 760px;
@@ -159,9 +159,9 @@
 }
 .fiao-panama-map-list-heading > div > span {
   color: var(--accent-text);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
-  letter-spacing: .16em;
+  letter-spacing: 0;
 }
 .fiao-panama-map-list-heading h3 {
   margin-top: 3px;

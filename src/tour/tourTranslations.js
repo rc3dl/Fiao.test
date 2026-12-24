@@ -86,7 +86,7 @@ const STEPS_ES = {
   },
   "dash-collect": {
     title: "A quién cobrar",
-    body: "Aquí aparecen los clientes que te deben, primero los que tienen pagos **vencidos** y después quienes tienen las deudas más altas. Pulsa un nombre para ir a **Clientes** y preparar un recordatorio.",
+    body: "Aquí aparecen los clientes que te deben, primero los que tienen pagos **vencidos** y después quienes tienen las deudas más altas. Pulsa un nombre para abrir su cuenta en **Créditos**.",
   },
   "dash-activity": {
     title: "Actividad reciente",

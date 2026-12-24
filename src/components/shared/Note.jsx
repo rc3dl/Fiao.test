@@ -9,7 +9,7 @@ export default function Note({ note, className = "mt-3" }) {
   return (
     <p
       role={tone === "ok" ? "status" : "alert"}
-      className={`rounded-lg px-3.5 py-2.5 text-sm font-medium ${className}`}
+      className={`text-sm rounded-xl px-3 py-2 ${className}`}
       style={{ backgroundColor: `var(--${tone}-bg)`, color: `var(--${tone}-text)` }}
     >
       {t(note.text, note.vars)}

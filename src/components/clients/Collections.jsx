@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { logReminder } from "@/api/clientsApi";
 import Note from "@/components/shared/Note";
-import { muted } from "@/components/shared/styles";
+import { cardStyle, muted } from "@/components/shared/styles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { money, pendingFor, reminderText, waLink } from "@/lib/credit";
@@ -28,18 +28,19 @@ export function ReminderCard({ client }) {
   };
 
   return (
-    <section data-tour="clients-reminder" className="sheet p-5">
-      <h2 className="mb-2 font-heading text-lg font-semibold">{t("Payment reminder ready")}</h2>
-      <p className="mb-4 text-sm leading-relaxed" style={{ overflowWrap: "anywhere" }}>{t("WhatsApp to")} {client.name}: &quot;{message}&quot;</p>
+    <div data-tour="clients-reminder" className="p-5 rounded-2xl" style={{ ...cardStyle, backgroundColor: "var(--warn-bg)" }}>
+      <h2 className="font-bold text-lg leading-snug" style={{ color: "var(--text)" }}>{t("Payment reminder ready")}</h2>
+      <p className="mt-0.5 text-sm break-words" style={muted}>{t("WhatsApp to")} {client.name}</p>
+      <p className="my-4 rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed break-words" style={{ backgroundColor: "var(--white)", color: "var(--text)" }}>{message}</p>
       {link ? (
-        <button type="button" onClick={send} className="btn btn-yellow w-full">
-          <Send className="h-4 w-4" aria-hidden="true" /> {t("Open in WhatsApp")}
+        <button type="button" onClick={send} className="min-h-11 inline-flex items-center gap-2 px-5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "var(--btn-solid)" }}>
+          <Send className="w-3.5 h-3.5" aria-hidden="true" /> {t("Open in WhatsApp")}
         </button>
       ) : (
-        <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>{t("Add a phone number to")} {client.name} {t("to send reminders.")}</p>
+        <p className="text-xs font-semibold" style={{ color: "var(--warn-text)" }}>{t("Add a phone number to")} {client.name} {t("to send reminders.")}</p>
       )}
       <Note note={note} />
-    </section>
+    </div>
   );
 }
 
@@ -47,30 +48,31 @@ export function ReminderCard({ client }) {
 export function CollectionsCard({ debtors, selectedId, onSelect }) {
   const { t } = useLanguage();
   return (
-    <section data-tour="clients-collections" className="min-w-0">
-      <h2 className="border-b pb-2 font-heading text-lg font-semibold" style={{ borderColor: "var(--text)" }}>{t("Friendly Collections")}</h2>
+    <div data-tour="clients-collections" className="min-w-0 rounded-2xl p-5" style={cardStyle}>
+      <h2 className="font-bold text-lg mb-2" style={{ color: "var(--text)" }}>{t("Friendly Collections")}</h2>
+      <p className="text-sm mb-4" style={muted}>{t("Keep track of pending payments and send friendly reminders — no awkward conversations.")}</p>
       {debtors.length === 0 ? (
-        <p className="py-4 text-sm" style={muted}>{t("Nobody owes you right now.")}</p>
+        <p className="text-sm" style={muted}>{t("Nobody owes you right now. 🎉")}</p>
       ) : (
-        <div className="ruled">
+        <div className="space-y-2">
           {debtors.slice(0, 5).map((c) => (
             <button
               key={c.id}
               type="button"
               aria-pressed={selectedId === c.id}
               onClick={() => onSelect(c.id)}
-              className={`block min-h-11 w-full px-2 py-2.5 text-left ${selectedId === c.id ? "" : "row-link"}`}
-              style={selectedId === c.id ? { backgroundColor: "var(--warn-bg)" } : undefined}
+              className="fiao-link w-full text-left p-3 rounded-xl"
+              style={{ backgroundColor: "var(--white)", border: `2px solid ${selectedId === c.id ? "#F9D103" : "var(--border-cream)"}` }}
             >
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-[0.9375rem] font-semibold">{c.name}</span>
-                <span className="fig text-[0.9375rem] font-semibold">{money(c.balance)}</span>
+              <span className="flex justify-between items-center gap-3">
+                <span className="min-w-0 text-sm font-semibold break-words" style={{ color: "var(--text)" }}>{c.name}</span>
+                <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>{money(c.balance)}</span>
               </span>
-              <span className="block text-[0.8125rem]" style={{ color: c.overdue > 0 ? "var(--bad-text)" : selectedId === c.id ? "var(--warn-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>
+              <span className="block text-xs mt-0.5" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>
             </button>
           ))}
         </div>
       )}
-    </section>
+    </div>
   );
 }

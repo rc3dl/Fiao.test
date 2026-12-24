@@ -1,8 +1,10 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import Note from "@/components/shared/Note";
-import PageHeader from "@/components/shared/PageHeader";
-import { muted } from "@/components/shared/styles";
+import PageHeading from "@/components/shared/PageHeading";
+import { cardStyle, fieldClass, fieldStyle, labelClass, muted, redButton } from "@/components/shared/styles";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { sendContactMessage } from "@/api/contactApi";
@@ -37,13 +39,24 @@ function FaqItem({ item }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
-    <li>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="row-link -mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-3 text-left">
-        <span className="min-w-0 text-[0.9375rem] font-semibold">{t(item.q)}</span>
-        <Plus className={`h-4 w-4 flex-shrink-0 transition-transform ${open ? "rotate-45" : ""}`} style={{ color: "var(--accent-text)" }} aria-hidden="true" />
+    <div className="rounded-2xl overflow-hidden" style={cardStyle}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between px-5 py-4 text-left"
+      >
+        <span className="font-semibold text-sm sm:text-base" style={{ color: "var(--text)" }}>{t(item.q)}</span>
+        <span className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ml-3" style={{ backgroundColor: "var(--warn-bg)" }}>
+          <Plus className={`w-4 h-4 transition-transform ${open ? "rotate-45" : ""}`} style={{ color: "var(--accent-text)" }} />
+        </span>
       </button>
-      {open && <p className="pb-4 pr-7 text-sm leading-relaxed" style={muted}>{t(item.a)}</p>}
-    </li>
+      {open && (
+        <div className="px-5 pb-4">
+          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{t(item.a)}</p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -78,71 +91,85 @@ export default function Contact() {
   const left = CONTACT_LIMITS.messageMax - message.length;
 
   return (
-    <>
-      <PageHeader title={t("Have questions? We are here to help")}>
-        {t("Check out the FAQs below or send us a message and we'll get back to you by email.")}
-      </PageHeader>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
+      <Navbar />
 
-      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-2">
-        <section data-tour="contact-faq" className="min-w-0">
-          <h2 className="border-b pb-2 font-heading text-lg font-semibold" style={{ borderColor: "var(--text)" }}>{t("Frequently asked questions")}</h2>
-          <ul className="ruled">
-            {FAQS.map((f) => (
-              <FaqItem key={f.q} item={f} />
-            ))}
-          </ul>
-        </section>
+      <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+          {/* Header */}
+          <PageHeading title={t("Have questions? We are here to help")} lead={t("Check out the FAQs below or send us a message and we'll get back to you by email.")} />
 
-        <div data-tour="contact-form" className="sheet min-w-0 p-5 sm:p-6">
-          <h2 className="mb-4 font-heading text-lg font-semibold">{t("Send us a message")}</h2>
-          <form onSubmit={submit} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="contact-name" className="field-label">{t("Name")}</label>
-              <input
-                id="contact-name"
-                value={name}
-                onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setNote(null); }}
-                placeholder={t("Your name")}
-                maxLength={CONTACT_LIMITS.name}
-                className="field"
-              />
-            </div>
-            <div>
-              <label htmlFor="contact-email" className="field-label">{t("Email (where we'll reply)")}</label>
-              <input
-                id="contact-email"
-                type="email"
-                value={email}
-                onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
-                placeholder="you@example.com"
-                maxLength={CONTACT_LIMITS.email}
-                className="field"
-              />
-            </div>
-            <div>
-              <label htmlFor="contact-message" className="field-label">{t("Message")}</label>
-              <textarea
-                id="contact-message"
-                value={message}
-                onChange={(e) => { setMessage(e.target.value); setNote(null); }}
-                placeholder={t("Tell us how we can help you")}
-                rows={5}
-                maxLength={CONTACT_LIMITS.messageMax}
-                className="field resize-none"
-              />
-              <p className="field-hint text-right" style={left < 100 ? { color: "var(--bad-text)" } : undefined}>
-                {left} {t("characters left")}
-              </p>
+          <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+            {/* FAQ */}
+            <div data-tour="contact-faq" className="space-y-3">
+              {FAQS.map((f) => (
+                <FaqItem key={f.q} item={f} />
+              ))}
             </div>
 
-            <Note note={note} />
+            {/* Contact form */}
+            <div data-tour="contact-form" className="rounded-2xl p-5 sm:p-7" style={cardStyle}>
+              <h2 className="font-bold text-xl mb-5" style={{ color: "var(--text)" }}>{t("Send us a message")}</h2>
+              <form onSubmit={submit} className="space-y-4" noValidate>
+                <div>
+                  <label htmlFor="contact-name" className={labelClass} style={muted}>{t("Name")}</label>
+                  <input
+                    id="contact-name"
+                    value={name}
+                    onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setNote(null); }}
+                    placeholder={t("Your name")}
+                    maxLength={CONTACT_LIMITS.name}
+                    className={fieldClass}
+                    style={fieldStyle}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className={labelClass} style={muted}>{t("Email (where we'll reply)")}</label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
+                    placeholder="you@example.com"
+                    maxLength={CONTACT_LIMITS.email}
+                    className={fieldClass}
+                    style={fieldStyle}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-message" className={labelClass} style={muted}>{t("Message")}</label>
+                  <textarea
+                    id="contact-message"
+                    value={message}
+                    onChange={(e) => { setMessage(e.target.value); setNote(null); }}
+                    placeholder={t("Tell us how we can help you")}
+                    rows={5}
+                    maxLength={CONTACT_LIMITS.messageMax}
+                    className={`${fieldClass} resize-none`}
+                    style={fieldStyle}
+                  />
+                  <p className="text-xs mt-1 text-right" style={{ color: left < 100 ? "var(--bad-text)" : "var(--text-muted)" }}>
+                    {left} {t("characters left")}
+                  </p>
+                </div>
 
-            <button type="submit" disabled={send.isPending} className="btn btn-primary w-full">
-              {send.isPending ? t("Sending...") : t("Send message")}
-            </button>
-          </form>
+                <Note note={note} className="" />
+
+                <button
+                  type="submit"
+                  disabled={send.isPending}
+                  className="w-full min-h-12 rounded-full font-bold text-sm disabled:opacity-60"
+                  style={redButton}
+                >
+                  {send.isPending ? t("Sending...") : t("Send message")}
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
-      </div>
-    </>
+      </main>
+
+      <Footer />
+    </div>
   );
 }

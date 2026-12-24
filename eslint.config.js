@@ -6,7 +6,7 @@ import pluginUnusedImports from "eslint-plugin-unused-imports";
 
 // Los conjuntos recomendados van como entradas propias: si se mezclan con "...", el "rules" de abajo los borra.
 export default [
-  { ignores: ["dist/", "android/", "coverage/", "test-results/", "playwright-report/"] },
+  { ignores: [".claude/", "dist/", "android/", "coverage/", "test-results/", "playwright-report/"] },
   pluginJs.configs.recommended,
   {
     languageOptions: { ecmaVersion: 2024, sourceType: "module" },

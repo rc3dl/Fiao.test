@@ -1,8 +1,8 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { muted } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LegalPageLayout({ title, updated, intro, notice, sections }) {
@@ -13,54 +13,62 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
     <div className="flex min-h-screen flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
       <Navbar />
       <main className="flex-1">
-        {/* El ancho en ch deja líneas de unos 70 caracteres */}
-        <article className="mx-auto box-content max-w-[48ch] px-4 py-8 text-[0.9375rem] sm:px-6 sm:py-12">
-          <Link to="/" className="btn btn-text -ml-2 mb-4">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-white/85 transition hover:text-white">
+            <ArrowLeft className="h-4 w-4" />
             {es ? "Volver al inicio" : "Back to home"}
           </Link>
 
-          <header className="border-b pb-5" style={{ borderColor: "var(--text)" }}>
-            <h1 className="font-heading text-[1.75rem] font-bold leading-tight tracking-tight">{title}</h1>
-            <p className="mt-2 text-[0.8125rem]" style={muted}>{es ? "Información legal" : "Legal information"} · {updated}</p>
-            <p className="mt-4 leading-7">{intro}</p>
-          </header>
+          <article className="mt-7 overflow-hidden rounded-3xl shadow-xl" style={{ backgroundColor: "var(--white)" }}>
+            <header className="px-6 py-8 sm:px-10 sm:py-10" style={{ backgroundColor: "#2D2926" }}>
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F9D103]">
+                {es ? "Información legal" : "Legal information"}
+              </span>
+              <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl" style={{ fontFamily: "Poppins" }}>{title}</h1>
+              <p className="mt-3 text-sm text-white/65">{updated}</p>
+              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/85 sm:text-base">{intro}</p>
+            </header>
 
-          <div className="mt-6 rounded-lg px-4 py-3 text-sm leading-relaxed" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
-            <strong className="mb-1 block">{es ? "Nota sobre el estado del proyecto" : "About the project's status"}</strong>
-            {notice}
-          </div>
+            <div className="space-y-7 px-6 py-8 sm:px-10 sm:py-10">
+              <div className="rounded-2xl border px-5 py-4 text-sm leading-relaxed" style={{ backgroundColor: "#FFF8D8", borderColor: "#F0E2A8", color: "#6D5410" }}>
+                <strong className="block mb-1">{es ? "Nota sobre el estado del proyecto" : "About the project's status"}</strong>
+                {notice}
+              </div>
 
-          {sections.map((section, index) => (
-            <section key={section.heading} className="mt-9">
-              <h2 className="font-heading text-lg font-semibold">{index + 1}. {section.heading}</h2>
-              {section.paragraphs?.map((paragraph, paragraphIndex) => (
-                <p key={paragraphIndex} className="mt-3 leading-7">{paragraph}</p>
-              ))}
-              {section.bullets?.length > 0 && (
-                <ul className="mt-3 list-disc space-y-2 pl-5 leading-7">
-                  {section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                </ul>
-              )}
-              {section.links?.length > 0 && (
-                <ul className="mt-2 text-sm">
-                  {section.links.map((link) => (
-                    <li key={link.label}>
-                      <a href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline" style={{ color: "var(--accent-text)" }}>{link.label}</a>
-                    </li>
+              {sections.map((section, index) => (
+                <section key={section.heading}>
+                  <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--text)" }}>{index + 1}. {section.heading}</h2>
+                  {section.paragraphs?.map((paragraph, paragraphIndex) => (
+                    <p key={paragraphIndex} className="mt-3 text-sm leading-7" style={{ color: "var(--text-muted)" }}>{paragraph}</p>
                   ))}
-                </ul>
-              )}
-            </section>
-          ))}
+                  {section.bullets?.length > 0 && (
+                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7" style={{ color: "var(--text-muted)" }}>
+                      {section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                    </ul>
+                  )}
+                  {section.links?.length > 0 && (
+                    <ul className="mt-3 space-y-2 text-sm">
+                      {section.links.map((link) => (
+                        <li key={link.label}>
+                          <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4" style={{ color: "var(--accent-text)" }}>{link.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
 
-          <p className="mt-10 border-t pt-5 text-sm leading-relaxed" style={{ ...muted, borderColor: "var(--rule)" }}>
-            {es ? "Para consultas de soporte, inicia sesión en tu cuenta y utiliza la sección Contacto." : "For support questions, sign in to your account and use the Contact section."}{" "}
-            <Link to="/login" className="font-semibold underline underline-offset-4" style={{ color: "var(--accent-text)" }}>
-              {es ? "Iniciar sesión." : "Sign in."}
-            </Link>
-          </p>
-        </article>
+              <div className="border-t pt-6" style={{ borderColor: "var(--border-cream)" }}>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                  {es ? "Para consultas de soporte, inicia sesión en tu cuenta y utiliza la sección Contacto." : "For support questions, sign in to your account and use the Contact section."}{" "}
+                  <Link to="/login" className="font-semibold underline underline-offset-4" style={{ color: "var(--accent-text)" }}>
+                    {es ? "Iniciar sesión." : "Sign in."}
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
       </main>
       <Footer />
     </div>

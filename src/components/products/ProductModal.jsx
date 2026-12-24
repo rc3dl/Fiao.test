@@ -3,9 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addProduct, editProduct, PRODUCT_KEYS } from "@/api/productsApi";
 import Modal from "@/components/shared/Modal";
 import Note from "@/components/shared/Note";
+import { fieldStyle, labelClass, muted, plainButton, redButton } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { UNITS, validateProduct } from "@/lib/products";
 import { createRequestKey } from "@/lib/requestKey";
+
+const input = "w-full rounded-xl px-4 py-2.5 text-base sm:text-sm border";
 
 // Ventana para crear (product = null) o editar un producto.
 export default function ProductModal({ product, categories, onClose }) {
@@ -43,8 +46,8 @@ export default function ProductModal({ product, categories, onClose }) {
 
   const field = (key, label, props = {}) => (
     <label className="block min-w-0">
-      <span className="field-label">{t(label)}</span>
-      <input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} autoComplete="off" className="field" {...props} />
+      <span className={labelClass} style={muted}>{t(label)}</span>
+      <input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} autoComplete="off" className={input} style={fieldStyle} {...props} />
     </label>
   );
 
@@ -58,18 +61,18 @@ export default function ProductModal({ product, categories, onClose }) {
             <option key={c} value={c} label={t(c)} />
           ))}
         </datalist>
-        <div className="grid grid-cols-2 items-end gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {field("price", "Price (B/.) *", { inputMode: "decimal", placeholder: "0.95" })}
           <label className="block min-w-0">
-            <span className="field-label">{t("Sold by")}</span>
-            <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="field">
+            <span className={labelClass} style={muted}>{t("Sold by")}</span>
+            <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={input} style={fieldStyle}>
               {UNITS.map((u) => (
                 <option key={u} value={u}>{t(u)}</option>
               ))}
             </select>
           </label>
         </div>
-        <div className="grid grid-cols-2 items-end gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {field("stock", "Stock *", { inputMode: "decimal", placeholder: "38" })}
           {field("min_stock", "Alert below", { inputMode: "decimal", placeholder: "5" })}
         </div>
@@ -78,10 +81,10 @@ export default function ProductModal({ product, categories, onClose }) {
         <Note note={error ? { type: "error", text: error } : null} className="" />
 
         <div className="flex gap-2 pt-1">
-          <button type="submit" disabled={save.isPending} className="btn btn-primary flex-1">
+          <button type="submit" disabled={save.isPending} className="flex-1 py-3 rounded-full font-bold text-sm disabled:opacity-60" style={redButton}>
             {save.isPending ? t("Saving...") : isNew ? t("Add product") : t("Save changes")}
           </button>
-          <button type="button" onClick={onClose} disabled={save.isPending} className="btn btn-plain">
+          <button type="button" onClick={onClose} disabled={save.isPending} className="px-5 py-3 rounded-full font-bold text-sm border disabled:opacity-60" style={plainButton}>
             {t("Cancel")}
           </button>
         </div>

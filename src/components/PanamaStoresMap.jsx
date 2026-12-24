@@ -351,7 +351,7 @@ function PanamaStoresMapContent() {
     <section className="fiao-panama-map" aria-labelledby="fiao-panama-map-title">
       <div className="fiao-panama-map-heading">
         <div>
-          <span className="fiao-panama-map-eyebrow">{es ? "COMERCIOS DE PANAMÁ" : "PANAMANIAN BUSINESSES"}</span>
+          <span className="fiao-panama-map-eyebrow">{es ? "Comercios de Panamá" : "Panamanian businesses"}</span>
           <h2 id="fiao-panama-map-title">{es ? "El corazón de cada comunidad es su comercio." : "Every community has a local business at its heart."}</h2>
           <p>{es ? "Explora distintos tipos de tiendas en varias zonas del país." : "Explore different types of shops across the country."}</p>
         </div>
@@ -378,7 +378,7 @@ function PanamaStoresMapContent() {
 
         <aside className="fiao-panama-map-list">
           <div className="fiao-panama-map-list-heading">
-            <div><span>{es ? "EXPLORA" : "EXPLORE"}</span><h3>{es ? "Tiendas y comercios" : "Shops and businesses"}</h3></div>
+            <div><span>{es ? "Explora" : "Explore"}</span><h3>{es ? "Tiendas y comercios" : "Shops and businesses"}</h3></div>
             <b>{filtered.length}</b>
           </div>
           <label className="fiao-panama-map-search">

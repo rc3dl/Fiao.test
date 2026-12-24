@@ -1,16 +1,18 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import { archiveProduct, fetchProducts, PRODUCT_KEYS } from "@/api/productsApi";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
 import InventoryTab from "@/components/products/InventoryTab";
 import ProductModal from "@/components/products/ProductModal";
 import SaleTab from "@/components/products/SaleTab";
 import { useSaleDraft } from "@/components/products/useSaleDraft";
 import Chip from "@/components/shared/Chip";
 import Note from "@/components/shared/Note";
-import PageHeader from "@/components/shared/PageHeader";
+import PageHeading from "@/components/shared/PageHeading";
 import QueryState from "@/components/shared/QueryState";
 import SearchField from "@/components/shared/SearchField";
+import { cardStyle } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_CATEGORIES } from "@/lib/products";
 import { confirmAction } from "@/native/confirm";
@@ -18,8 +20,8 @@ import { confirmAction } from "@/native/confirm";
 const TABS = {
   Inventory: {
     label: "Inventory",
-    title: "Inventory",
-    help: "Prices and stock of what you sell.",
+    title: "Your inventory, always exact",
+    help: "Add, edit and track your products. Use the search bar to look up items.",
   },
   Fiado: {
     label: "Register Fiado Sale",
@@ -59,41 +61,37 @@ export default function Products() {
   };
 
   return (
-    <>
-      <PageHeader
-        title={t(TABS[tab].title)}
-        action={tab === "Inventory" && query.data !== undefined && (
-          <button type="button" data-tour="products-add" onClick={() => setModal({ product: null })} className="btn btn-primary">
-            <Plus className="h-4 w-4" aria-hidden="true" /> {t("Add product")}
-          </button>
-        )}
-      >
-        {t(TABS[tab].help)}
-      </PageHeader>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
+      <Navbar />
+      <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <PageHeading title={t(TABS[tab].title)} lead={t(TABS[tab].help)} />
+          <div data-tour="products-tabs" className="mb-4 flex flex-wrap gap-2">
+            {Object.entries(TABS).map(([key, { label }]) => (
+              <Chip key={key} onPage active={tab === key} onClick={() => setTab(key)} data-tour={`products-tab-${key.toLowerCase()}`}>
+                {t(label)}
+              </Chip>
+            ))}
+          </div>
 
-      <div data-tour="products-tabs" className="mb-5 flex flex-wrap gap-2">
-        {Object.entries(TABS).map(([key, { label }]) => (
-          <Chip key={key} active={tab === key} onClick={() => setTab(key)} data-tour={`products-tab-${key.toLowerCase()}`}>
-            {t(label)}
-          </Chip>
-        ))}
-      </div>
+          <div data-tour="products-content" className="rounded-2xl p-4 sm:p-6" style={cardStyle}>
+            <SearchField data-tour="products-search" className="mb-5 max-w-md" value={search} onChange={setSearch} label={t("Search products...")} />
+            <Note note={note} className="mb-4" />
 
-      <div data-tour="products-content">
-        <SearchField data-tour="products-search" className="mb-5 max-w-md" value={search} onChange={setSearch} label={t("Search products...")} />
-        <Note note={note} className="mb-4" />
-
-        <QueryState query={query} loading="Loading products..." failed="Could not load products:">
-          {tab === "Fiado" ? (
-            <SaleTab products={products} visible={visible} draft={draft} />
-          ) : (
-            <InventoryTab products={products} visible={visible} removing={archive.isPending}
-              onAdd={() => setModal({ product: null })} onEdit={(product) => setModal({ product })} onRemove={remove} />
-          )}
-        </QueryState>
-      </div>
+            <QueryState query={query} loading="Loading products..." failed="Could not load products:">
+              {tab === "Fiado" ? (
+                <SaleTab products={products} visible={visible} draft={draft} />
+              ) : (
+                <InventoryTab products={products} visible={visible} removing={archive.isPending}
+                  onAdd={() => setModal({ product: null })} onEdit={(product) => setModal({ product })} onRemove={remove} />
+              )}
+            </QueryState>
+          </div>
+        </div>
+      </main>
+      <Footer />
 
       {modal && <ProductModal product={modal.product} categories={categories} onClose={() => setModal(null)} />}
-    </>
+    </div>
   );
 }

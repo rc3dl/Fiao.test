@@ -5,6 +5,7 @@ import { addDays, amountProblem, checkFiado, parseAmount, shortYmd, todayPanama 
 import { createRequestKey } from "@/lib/requestKey";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Note from "@/components/shared/Note";
+import { cardStyle, fieldClass, fieldStyle, labelClass, muted, redButton } from "@/components/shared/styles";
 
 // Anotar un fiado. La pantalla lo monta con key={cliente}: al cambiar de cliente empieza vacío.
 // Se manda siempre el cliente que se ve en este formulario.
@@ -45,20 +46,19 @@ export default function FiadoForm({ client, limit, settings, onSettled }) {
   };
 
   return (
-    <form data-tour="credit-new" onSubmit={submit} className="p-5 sm:p-6">
-      <h2 className="mb-4 font-heading text-lg font-semibold">{t("New Credit (Fiado)")}</h2>
-      <label htmlFor="fiado-amount" className="field-label">{t("Amount (B/.)")}</label>
+    <form data-tour="credit-new" onSubmit={submit} className="rounded-2xl p-5" style={cardStyle}>
+      <h2 className="font-bold text-lg mb-4" style={{ color: "var(--text)" }}>{t("New Credit (Fiado)")}</h2>
+      <label htmlFor="fiado-amount" className={labelClass} style={muted}>{t("Amount (B/.)")}</label>
       <input id="fiado-amount" value={amountText} onChange={(e) => setAmountText(e.target.value)} inputMode="decimal" autoComplete="off" placeholder="0.00"
-        className="field field-amount mb-4" />
-      <label htmlFor="fiado-desc" className="field-label">{t("What did they take? (optional)")}</label>
+        className={`${fieldClass} font-semibold mb-3`} style={fieldStyle} />
+      <label htmlFor="fiado-desc" className={labelClass} style={muted}>{t("What did they take? (optional)")}</label>
       <input id="fiado-desc" value={description} onChange={(e) => setDescription(e.target.value)} autoComplete="off" placeholder={t("Rice 5 lb, milk 2")}
-        className="field mb-4" />
-      <label htmlFor="fiado-due" className="field-label">{t("Due date (optional)")}</label>
-      <input id="fiado-due" type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} aria-describedby="fiado-due-hint" className="field" />
-      <p id="fiado-due-hint" className="field-hint">
-        {t("If you leave it empty: {days} days, until {date}.", { days: settings.default_due_days, date: shortYmd(addDays(today, settings.default_due_days), locale) })}
-      </p>
-      <button type="submit" disabled={save.isPending} className="btn btn-primary mt-5 w-full">
+        className={`${fieldClass} mb-3`} style={fieldStyle} />
+      <label htmlFor="fiado-due" className={labelClass} style={muted}>
+        {t("Due date (empty =")} {settings.default_due_days} {t("days,")} {shortYmd(addDays(today, settings.default_due_days), locale)})
+      </label>
+      <input id="fiado-due" type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} className={`${fieldClass} mb-4`} style={fieldStyle} />
+      <button type="submit" disabled={save.isPending} className="w-full py-3 rounded-full font-bold text-sm disabled:opacity-60" style={redButton}>
         {save.isPending ? t("Saving...") : t("Register Credit")}
       </button>
       <Note note={note} />

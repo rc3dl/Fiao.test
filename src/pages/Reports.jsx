@@ -1,23 +1,22 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import Chip from "@/components/shared/Chip";
-import PageHeader from "@/components/shared/PageHeader";
+import PageHeading from "@/components/shared/PageHeading";
 import QueryState from "@/components/shared/QueryState";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { muted } from "@/components/shared/styles";
-import { FileText, FileSpreadsheet, ChevronLeft, ChevronRight } from "lucide-react";
+import { TrendingUp, Banknote, Users, AlertTriangle, FileText, FileSpreadsheet, ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchLedger } from "@/api/creditApi";
 import { describeEntry, money, todayPanama, shortYmd } from "@/lib/credit";
 import { PRESETS, presetRange, buildReport, filterLabel, paginate, pageWindow, reportTables } from "@/lib/reports";
 import { exportExcel, exportPdf } from "@/lib/reportExport";
+import { cardStyle as card, fieldStyle } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
 
-const BREAKDOWN_COLORS = { Paid: "var(--ok-text)", Pending: "var(--yellow)", Overdue: "var(--accent-text)" };
-// Lo vencido va rayado: se distingue de las otras barras sin depender del color.
-const OVERDUE_FILL = "url(#report-overdue)";
-const axisTick = { fill: "var(--text-muted)", fontSize: 12 };
+const BREAKDOWN_COLORS = { Paid: "#059669", Pending: "#F9D103", Overdue: "#B91C1C" };
 
 // Texto del cambio porcentual con color: "good" cuando subir es bueno (cobros) y "bad" cuando subir es malo (deuda).
 function Change({ change, suffix, upIsGood }) {
@@ -28,10 +27,10 @@ function Change({ change, suffix, upIsGood }) {
   else if (pct > 0) color = upIsGood ? "var(--ok-text)" : "var(--bad-text)";
   else if (pct < 0) color = upIsGood ? "var(--bad-text)" : "var(--ok-text)";
   return (
-    <span style={{ color }}>
+    <p className="text-xs font-semibold mt-1" style={{ color }}>
       {t(label)}
       {label === "No change" ? "" : ` ${suffix}`}
-    </span>
+    </p>
   );
 }
 
@@ -94,255 +93,261 @@ export default function Reports() {
   const c = report?.cards;
   const hasChartData = report?.chart.some((b) => b.issued || b.received || b.overdue);
   const canExport = !!report && !exporting;
-  const stats = c && [
-    { label: "Active credit today", value: money(c.activeCredit), note: <Change change={c.activeCreditChange} suffix={t("since the start of the period")} upIsGood={false} /> },
-    { label: "Collected in period", value: money(c.collected), note: <Change change={c.collectedChange} suffix={t("vs previous period")} upIsGood /> },
-    {
-      label: "Pending balances today",
-      value: money(c.pending),
-      note: (
-        <span style={{ color: c.overdueCustomers > 0 ? "var(--bad-text)" : "var(--ok-text)" }}>
-          {c.overdueCustomers > 0
-            ? t(c.overdueCustomers === 1 ? "1 account overdue ({amount})" : "{count} accounts overdue ({amount})", { count: c.overdueCustomers, amount: money(c.overdueAmount) })
-            : t("Nothing overdue")}
-        </span>
-      ),
-    },
-    {
-      label: "Total customers",
-      value: c.customers,
-      note: <span style={muted}>{c.newCustomers > 0 ? t("+{count} new in this period", { count: c.newCustomers }) : t("No new customers")}</span>,
-    },
-  ];
 
   return (
-    <>
-      <PageHeader
-        title={t("FIA'O Reports")}
-        action={
-          <div data-tour="reports-export" className="flex w-full gap-2 sm:w-auto">
-            <button type="button" onClick={() => run("pdf")} disabled={!canExport} className="btn btn-plain flex-1 sm:flex-none">
-              <FileText className="h-4 w-4 flex-shrink-0" aria-hidden="true" /> {exporting === "pdf" ? t("Creating...") : t("Export PDF")}
-            </button>
-            <button type="button" onClick={() => run("excel")} disabled={!canExport} className="btn btn-plain flex-1 sm:flex-none">
-              <FileSpreadsheet className="h-4 w-4 flex-shrink-0" aria-hidden="true" /> {exporting === "excel" ? t("Creating...") : t("Export Excel")}
-            </button>
-          </div>
-        }
-      >
-        {t("Track credit activity, payments and overdue balances for any period.")}
-      </PageHeader>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
+      <Navbar />
 
-      {exportError && (
-        <p role="alert" className="mb-4 rounded-lg px-4 py-3 text-sm font-medium" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>{t(exportError)}</p>
-      )}
+      <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+          {/* Header */}
+          <PageHeading title={t("FIA'O Reports")} lead={t("Track credit activity, payments and overdue balances for any period.")}>
+            <div data-tour="reports-export" className="flex flex-shrink-0 flex-wrap gap-2">
+              <button onClick={() => run("pdf")} disabled={!canExport}
+                className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: "var(--white)", color: "var(--text)" }}>
+                <FileText className="w-4 h-4" /> {exporting === "pdf" ? t("Creating...") : t("Export PDF")}
+              </button>
+              <button onClick={() => run("excel")} disabled={!canExport}
+                className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>
+                <FileSpreadsheet className="w-4 h-4" /> {exporting === "excel" ? t("Creating...") : t("Export Excel")}
+              </button>
+            </div>
+          </PageHeading>
 
-      <div data-tour="reports-filters" className="mb-6">
-        <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {PRESETS.map((p) => (
-            <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)}>{t(p.label)}</Chip>
-          ))}
-        </div>
-        <div className="grid grid-cols-6 items-end gap-3 md:grid-cols-[minmax(0,11rem)_minmax(0,11rem)_minmax(0,18rem)_auto] md:justify-start">
-          <label className="col-span-3 block min-w-0 md:col-span-1">
-            <span className="field-label">{t("From")}</span>
-            <input type="date" max={today} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="field min-w-0" />
-          </label>
-          <label className="col-span-3 block min-w-0 md:col-span-1">
-            <span className="field-label">{t("To")}</span>
-            <input type="date" max={today} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="field min-w-0" />
-          </label>
-          <label className="col-span-4 block min-w-0 md:col-span-1">
-            <span className="field-label">{t("nav.clients")}</span>
-            <select value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} className="field">
-              <option value="all">{t("All customers")}</option>
-              <optgroup label={t("By status")}>
-                <option value="status:On Time">{t("On Time")}</option>
-                <option value="status:Pending">{t("Pending")}</option>
-                <option value="status:Overdue">{t("Overdue")}</option>
-              </optgroup>
-              <optgroup label={t("One customer")}>
-                {clients.map((cl) => (
-                  <option key={cl.id} value={`client:${cl.id}`}>{cl.name}</option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
-          <button type="button" onClick={apply} className="btn btn-primary col-span-2 md:col-span-1">{t("Apply Filters")}</button>
-        </div>
-        {formError && <p role="alert" className="mt-3 text-sm font-medium" style={{ color: "var(--bad-text)" }}>{t(formError)}</p>}
-      </div>
+          {exportError && (
+            <p role="alert" className="text-sm rounded-xl px-4 py-3 mb-4" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>{t(exportError)}</p>
+          )}
 
-      <QueryState query={query} loading="Loading your reports..." failed="Could not load the data:">
-        {report && (
-          <>
-            <p className="mb-2 break-words text-sm" style={muted}>
-              {shortYmd(report.range.from, locale)} – {shortYmd(report.range.to, locale)} · {t(filterLabel(clients, applied.filter))}
-            </p>
-
-            <dl data-tour="reports-cards" className="mb-9 grid divide-y divide-[color:var(--rule)] border-y lg:grid-cols-4 lg:divide-x lg:divide-y-0" style={{ borderColor: "var(--rule)" }}>
-              {stats.map((stat) => (
-                <div key={stat.label} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-4 py-3 lg:grid-cols-1 lg:px-4 lg:py-4 lg:first:pl-0 lg:last:pr-0">
-                  <dt className="text-sm" style={muted}>{t(stat.label)}</dt>
-                  <dd className="fig col-start-2 row-span-2 row-start-1 text-right text-xl font-bold lg:col-start-1 lg:row-span-1 lg:row-start-2 lg:text-left xl:text-2xl">{stat.value}</dd>
-                  <dd className="text-[0.8125rem] font-medium">{stat.note}</dd>
-                </div>
+          {/* Filters */}
+          <div data-tour="reports-filters" className="rounded-2xl p-5 mb-6" style={card}>
+            <div className="flex flex-wrap gap-2 mb-4">
+              {PRESETS.map((p) => (
+                <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)} idle="var(--white)">{t(p.label)}</Chip>
               ))}
-            </dl>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <label className="block">
+                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("From")}</span>
+                <input type="date" max={today} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle} />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("To")}</span>
+                <input type="date" max={today} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle} />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-muted)" }}>{t("Customers")}</span>
+                <select value={draft.filter} onChange={(e) => setDraft({ ...draft, filter: e.target.value })} className="w-full rounded-xl min-h-11 px-4 py-2.5 text-base sm:text-sm border" style={fieldStyle}>
+                  <option value="all">{t("All customers")}</option>
+                  <optgroup label={t("By status")}>
+                    <option value="status:On Time">{t("On Time")}</option>
+                    <option value="status:Pending">{t("Pending")}</option>
+                    <option value="status:Overdue">{t("Overdue")}</option>
+                  </optgroup>
+                  <optgroup label={t("One customer")}>
+                    {clients.map((cl) => (
+                      <option key={cl.id} value={`client:${cl.id}`}>{cl.name}</option>
+                    ))}
+                  </optgroup>
+                </select>
+              </label>
+              <button type="button" onClick={apply} className="min-h-11 py-2.5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#B91C1C" }}>{t("Apply Filters")}</button>
+            </div>
+            {formError && <p role="alert" className="text-sm mt-3" style={{ color: "var(--bad-text)" }}>{t(formError)}</p>}
+          </div>
 
-            <div className="mb-10 grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_16rem]">
-              <section data-tour="reports-chart" className="min-w-0">
-                <SectionTitle>{t("Credit activity & payments")}</SectionTitle>
-                <p className="mb-4 mt-2 text-[0.8125rem]" style={muted}>{t("Credit issued, payments received and overdue balances in the period.")}</p>
-                {hasChartData ? (
-                  <>
-                    <div aria-hidden="true" className="h-72 w-full lg:h-96">
+          <QueryState query={query} loading="Loading your reports..." failed="Could not load the data:" onRed>
+            {report && (
+            <>
+              <p className="text-white text-sm mb-4">
+                {shortYmd(report.range.from, locale)} – {shortYmd(report.range.to, locale)} · {t(filterLabel(clients, applied.filter))}
+              </p>
+
+              {/* Stat cards */}
+              <div data-tour="reports-cards" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+                <div className="min-w-0 p-4 rounded-2xl" style={card}>
+                  <TrendingUp className="w-5 h-5 mb-2" style={{ color: "var(--accent-text)" }} />
+                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Active credit today")}</p>
+                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.activeCredit)}</p>
+                  <Change change={c.activeCreditChange} suffix={t("since the start of the period")} upIsGood={false} />
+                </div>
+                <div className="min-w-0 p-4 rounded-2xl" style={card}>
+                  <Banknote className="w-5 h-5 mb-2" style={{ color: "var(--ok-text)" }} />
+                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Collected in period")}</p>
+                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.collected)}</p>
+                  <Change change={c.collectedChange} suffix={t("vs previous period")} upIsGood />
+                </div>
+                <div className="min-w-0 p-4 rounded-2xl" style={card}>
+                  <AlertTriangle className="w-5 h-5 mb-2" style={{ color: "var(--accent-text)" }} />
+                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Pending balances today")}</p>
+                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{money(c.pending)}</p>
+                  <p className="text-xs font-semibold mt-1" style={{ color: c.overdueCustomers > 0 ? "var(--bad-text)" : "var(--ok-text)" }}>
+                    {c.overdueCustomers > 0
+                      ? t(c.overdueCustomers === 1 ? "1 account overdue ({amount})" : "{count} accounts overdue ({amount})", { count: c.overdueCustomers, amount: money(c.overdueAmount) })
+                      : t("Nothing overdue")}
+                  </p>
+                </div>
+                <div className="min-w-0 p-4 rounded-2xl" style={card}>
+                  <Users className="w-5 h-5 mb-2" style={{ color: "var(--text)" }} />
+                  <p className="text-[0.8125rem]" style={{ color: "var(--text-muted)" }}>{t("Total customers")}</p>
+                  <p className="font-bold text-xl leading-tight break-words sm:text-2xl" style={{ color: "var(--text)" }}>{c.customers}</p>
+                  <p className="text-xs font-semibold mt-1" style={{ color: "var(--text-muted)" }}>
+                    {c.newCustomers > 0 ? t("+{count} new in this period", { count: c.newCustomers }) : t("No new customers")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-3 gap-5 mb-6">
+                {/* Chart */}
+                <div data-tour="reports-chart" className="lg:col-span-2 rounded-2xl p-5" style={card}>
+                  <h2 className="font-bold text-lg mb-1" style={{ color: "var(--text)" }}>{t("Credit activity & payments")}</h2>
+                  <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>{t("Credit issued, payments received and overdue balances in the period.")}</p>
+                  {hasChartData ? (
+                    <>
+                    <div aria-hidden="true" style={{ width: "100%", height: 280 }}>
                       <ResponsiveContainer>
-                        <BarChart accessibilityLayer={false} data={report.chart} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
-                          <defs>
-                            <pattern id="report-overdue" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
-                              <rect width="6" height="6" fill="var(--bad-bg)" />
-                              <rect width="3.5" height="6" fill="var(--accent-text)" />
-                            </pattern>
-                          </defs>
-                          <CartesianGrid vertical={false} stroke="var(--rule)" />
-                          <XAxis dataKey="label" tick={axisTick} tickLine={false} stroke="var(--field-border)" />
-                          <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} />
-                          <Tooltip formatter={(v) => money(v)} cursor={{ fill: "var(--surface-alt)" }} contentStyle={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", borderRadius: 8, color: "var(--text)" }} />
-                          <Legend wrapperStyle={{ fontSize: 13 }} formatter={(name) => <span style={muted}>{name}</span>} />
-                          <Bar dataKey="issued" name={t("Credit issued")} fill="var(--text)" />
-                          <Bar dataKey="received" name={t("Payments received")} fill="var(--yellow)" stroke="var(--warn-text)" />
-                          <Bar dataKey="overdue" name={t("Overdue")} fill={OVERDUE_FILL} stroke="var(--accent-text)" />
+                        <BarChart accessibilityLayer={false} data={report.chart} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-cream)" />
+                          <XAxis dataKey="label" tick={{ fill: "var(--text-muted)", fontSize: 11 }} />
+                          <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} width={48} />
+                          <Tooltip formatter={(v) => money(v)} contentStyle={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", borderRadius: 12, color: "var(--text)" }} />
+                          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(name) => <span style={{ color: "var(--text-muted)" }}>{name}</span>} />
+                          <Bar dataKey="issued" name={t("Credit issued")} fill="#B91C1C" stroke="var(--bad-text)" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="received" name={t("Payments received")} fill="#F9D103" stroke="var(--warn-text)" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="overdue" name={t("Overdue")} fill="#FCA5A5" stroke="var(--bad-text)" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                     {/* Los mismos datos en texto para quien usa lector de pantalla */}
                     <div className="sr-only">
-                      <table>
-                        <caption>{t("Credit activity & payments")}</caption>
-                        <thead>
-                          <tr>{["Date", "Credit issued", "Payments received", "Overdue"].map((h) => <th key={h} scope="col">{t(h)}</th>)}</tr>
-                        </thead>
-                        <tbody>
-                          {report.chart.map((b) => (
-                            <tr key={b.label}><th scope="row">{b.label}</th><td>{money(b.issued)}</td><td>{money(b.received)}</td><td>{money(b.overdue)}</td></tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <table>
+                      <caption>{t("Credit activity & payments")}</caption>
+                      <thead>
+                        <tr>{["Date", "Credit issued", "Payments received", "Overdue"].map((h) => <th key={h} scope="col">{t(h)}</th>)}</tr>
+                      </thead>
+                      <tbody>
+                        {report.chart.map((b) => (
+                          <tr key={b.label}><th scope="row">{b.label}</th><td>{money(b.issued)}</td><td>{money(b.received)}</td><td>{money(b.overdue)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
                     </div>
-                  </>
-                ) : (
-                  <p className="py-12 text-sm" style={muted}>{t("No activity in this period.")}</p>
-                )}
-              </section>
+                    </>
+                  ) : (
+                    <p className="py-16 text-center text-sm" style={{ color: "var(--text-muted)" }}>{t("No activity in this period.")}</p>
+                  )}
+                </div>
 
-              <section data-tour="reports-status" className="min-w-0">
-                <SectionTitle>{t("Credit status")}</SectionTitle>
-                <p className="mt-2 text-[0.8125rem]" style={muted}>{t("What happened to the credit issued in the period (")}{money(report.issued)}).</p>
-                {report.issued > 0 ? (
-                  <ul className="ruled">
-                    {report.breakdown.map((b) => (
-                      <li key={b.key} className="py-3">
-                        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                          <span className="font-semibold">{t(b.key)}</span>
-                          <span className="fig ml-auto" style={muted}>{b.pct}% · {money(b.amount)}</span>
+                {/* Breakdown */}
+                <div data-tour="reports-status" className="rounded-2xl p-5" style={card}>
+                  <h2 className="font-bold text-lg mb-1" style={{ color: "var(--text)" }}>{t("Credit status")}</h2>
+                  <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>{t("What happened to the credit issued in the period (")}{money(report.issued)}).</p>
+                  {report.issued > 0 ? (
+                    <div className="space-y-4">
+                      {report.breakdown.map((b) => (
+                        <div key={b.key}>
+                          <div className="flex justify-between text-sm mb-1.5">
+                            <span className="font-semibold" style={{ color: "var(--text)" }}>{t(b.key)}</span>
+                            <span style={{ color: "var(--text-muted)" }}>{b.pct}% · {money(b.amount)}</span>
+                          </div>
+                          <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--border-cream)" }}>
+                            <div className="h-full rounded-full" style={{ width: `${b.pct}%`, backgroundColor: BREAKDOWN_COLORS[b.key] }} />
+                          </div>
                         </div>
-                        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: "var(--border-cream)" }}>
-                          <div className="h-full" style={{ width: `${b.pct}%`, backgroundColor: BREAKDOWN_COLORS[b.key] }} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="py-8 text-sm" style={muted}>{t("No credit issued in this period.")}</p>
-                )}
-              </section>
-            </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="py-10 text-center text-sm" style={{ color: "var(--text-muted)" }}>{t("No credit issued in this period.")}</p>
+                  )}
+                </div>
+              </div>
 
-            <section data-tour="reports-table">
-              <SectionTitle>{t("Transactions")}</SectionTitle>
-              {table.total === 0 ? (
-                <p className="py-8 text-sm" style={muted}>{t("No transactions in this period.")}</p>
-              ) : (
-                <>
-                  <ul className={IS_NATIVE ? "ruled" : "ruled md:hidden"}>
-                    {table.items.map((item) => (
-                      <li key={item.id} className="py-3">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{item.name}</p>
-                          <Amount item={item} />
-                        </div>
-                        <div className="mt-0.5 flex items-start justify-between gap-3">
-                          <p className="min-w-0 text-[0.8125rem] [overflow-wrap:anywhere]" style={muted}>{shortYmd(item.date, locale)} · {describeEntry(item, t)}</p>
-                          <StatusBadge status={item.status} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {!IS_NATIVE && (
+              {/* Transactions */}
+              <div data-tour="reports-table" className="rounded-2xl p-5" style={card}>
+                <h2 className="font-bold text-lg mb-4" style={{ color: "var(--text)" }}>{t("Transactions")}</h2>
+                {table.total === 0 ? (
+                  <p className="py-8 text-center text-sm" style={{ color: "var(--text-muted)" }}>{t("No transactions in this period.")}</p>
+                ) : (
+                  <>
+                    <ul className={IS_NATIVE ? "space-y-2" : "space-y-2 md:hidden"}>
+                        {table.items.map((item) => (
+                          <li key={item.id} className="p-3 rounded-2xl flex items-center gap-3" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold break-words" style={{ color: "var(--text)" }}>{item.name}</p>
+                              <p className="text-xs break-words" style={{ color: "var(--text-muted)" }}>{describeEntry(item, t)}</p>
+                              <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{shortYmd(item.date, locale)}</p>
+                            </div>
+                            <div className="text-right flex flex-col items-end gap-1.5">
+                              <span className="text-sm font-extrabold whitespace-nowrap" style={{ color: item.kind === "pago" ? "var(--ok-text)" : "var(--text)" }}>
+                                {item.kind === "pago" ? "− " : ""}{money(item.amount)}
+                              </span>
+                              <StatusBadge status={item.status} />
+                            </div>
+                          </li>
+                        ))}
+                    </ul>
+                    {!IS_NATIVE && (
                     <div className="hidden md:block">
-                      <table className="w-full text-left text-sm">
+                      <table className="w-full">
                         <thead>
-                          <tr className="border-b text-xs" style={{ ...muted, borderColor: "var(--rule)" }}>
-                            {["Customer", "Description", "Date", "Status"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{t(h)}</th>)}
-                            <th scope="col" className="py-2 text-right font-semibold">{t("Amount")}</th>
+                          <tr className="text-left text-[0.8125rem] [&>th]:font-semibold" style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border-cream)" }}>
+                            <th scope="col" className="pb-3 pr-3">{t("Customer")}</th>
+                            <th scope="col" className="pb-3 pr-3">{t("Description")}</th>
+                            <th scope="col" className="pb-3 pr-8 text-right">{t("Amount")}</th>
+                            <th scope="col" className="pb-3 pr-3">{t("Date")}</th>
+                            <th scope="col" className="pb-3">{t("Status")}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[color:var(--rule)]">
+                        <tbody>
                           {table.items.map((item) => (
-                            <tr key={item.id}>
-                              <td className="py-3 pr-4 font-semibold [overflow-wrap:anywhere]">{item.name}</td>
-                              <td className="py-3 pr-4 [overflow-wrap:anywhere]" style={muted}>{describeEntry(item, t)}</td>
-                              <td className="fig py-3 pr-4" style={muted}>{shortYmd(item.date, locale)}</td>
-                              <td className="py-3 pr-4"><StatusBadge status={item.status} /></td>
-                              <td className="py-3 text-right"><Amount item={item} /></td>
+                            <tr key={item.id} style={{ borderBottom: "1px solid var(--border-cream)" }}>
+                              <td className="py-3 pr-3 text-sm font-semibold" style={{ color: "var(--text)" }}>{item.name}</td>
+                              <td className="py-3 pr-3 text-sm" style={{ color: "var(--text-muted)" }}>{describeEntry(item, t)}</td>
+                              <td className="py-3 pr-8 text-right text-sm font-bold whitespace-nowrap" style={{ color: item.kind === "pago" ? "var(--ok-text)" : "var(--text)" }}>
+                                {item.kind === "pago" ? "− " : ""}{money(item.amount)}
+                              </td>
+                              <td className="py-3 pr-3 text-sm whitespace-nowrap" style={{ color: "var(--text-muted)" }}>{shortYmd(item.date, locale)}</td>
+                              <td className="py-3"><StatusBadge status={item.status} /></td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: "var(--rule)" }}>
-                    <p className="text-[0.8125rem]" style={muted}>
-                      {t("Showing")} {table.from}–{table.to} {t("of")} {table.total}
-                    </p>
-                    {table.pages > 1 && (
-                      <div className="flex items-center gap-0.5">
-                        <button type="button" aria-label={t("Previous page")} onClick={() => setPage(table.page - 1)} disabled={table.page === 1} className="btn btn-plain w-11 !px-0">
-                          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        {pageWindow(table.page, table.pages).map((n) => (
-                          <button type="button" key={n} onClick={() => setPage(n)} aria-current={n === table.page ? "page" : undefined}
-                            className={`btn w-11 !px-0 ${n === table.page ? "btn-primary" : "btn-plain"}`}>
-                            {n}
-                          </button>
-                        ))}
-                        <button type="button" aria-label={t("Next page")} onClick={() => setPage(table.page + 1)} disabled={table.page === table.pages} className="btn btn-plain w-11 !px-0">
-                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
                     )}
-                  </div>
-                </>
-              )}
-            </section>
-          </>
-        )}
-      </QueryState>
-    </>
-  );
-}
 
-function SectionTitle({ children }) {
-  return <h2 className="border-b pb-2 font-heading text-lg font-semibold" style={{ borderColor: "var(--text)" }}>{children}</h2>;
-}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
+                      <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                        {t("Showing")} {table.from}–{table.to} {t("of")} {table.total}
+                      </p>
+                      {table.pages > 1 && (
+                        <div className="flex items-center gap-1.5">
+                          <button aria-label={t("Previous page")} onClick={() => setPage(table.page - 1)} disabled={table.page === 1}
+                            className="w-11 h-11 rounded-full flex items-center justify-center border disabled:opacity-40" style={fieldStyle}>
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          {pageWindow(table.page, table.pages).map((n) => (
+                            <button key={n} onClick={() => setPage(n)} aria-current={n === table.page ? "page" : undefined}
+                              className="w-11 h-11 rounded-full text-sm font-semibold"
+                              style={{ backgroundColor: n === table.page ? "#B91C1C" : "var(--white)", color: n === table.page ? "#FFFFFF" : "var(--text)", border: "1px solid var(--border-cream)" }}>
+                              {n}
+                            </button>
+                          ))}
+                          <button aria-label={t("Next page")} onClick={() => setPage(table.page + 1)} disabled={table.page === table.pages}
+                            className="w-11 h-11 rounded-full flex items-center justify-center border disabled:opacity-40" style={fieldStyle}>
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+            )}
+          </QueryState>
+        </div>
+      </main>
 
-function Amount({ item }) {
-  const paid = item.kind === "pago";
-  return (
-    <span className="fig text-[0.9375rem] font-semibold" style={{ color: paid ? "var(--ok-text)" : "var(--text)" }}>
-      {paid ? "− " : ""}{money(item.amount)}
-    </span>
+      <Footer />
+    </div>
   );
 }

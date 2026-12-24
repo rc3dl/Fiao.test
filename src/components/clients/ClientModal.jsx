@@ -3,11 +3,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addClient, archiveClient, CLIENT_KEYS, editClient } from "@/api/clientsApi";
 import Modal from "@/components/shared/Modal";
 import Note from "@/components/shared/Note";
-import { muted } from "@/components/shared/styles";
+import { fieldStyle, labelClass, muted, plainButton, redButton } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { money, parseLimit, validatePhone } from "@/lib/credit";
 import { createRequestKey } from "@/lib/requestKey";
 import { confirmAction } from "@/native/confirm";
+
+const input = "w-full rounded-xl px-4 py-2.5 text-base sm:text-sm border";
 
 // Ventana para crear un cliente nuevo (client = null) o ver y editar uno existente.
 export default function ClientModal({ client, onClose }) {
@@ -58,15 +60,15 @@ export default function ClientModal({ client, onClose }) {
   return (
     <Modal title={isNew ? t("New client") : client.name} onClose={onClose} busy={busy}>
       {!isNew && (
-        <dl className="ruled mb-5 border-y" style={{ borderColor: "var(--rule)" }}>
+        <dl className="grid grid-cols-3 gap-2 mb-5">
           {[
             { label: "Debt", value: client.balance > 0 ? money(client.balance) : "—" },
             { label: "Overdue", value: client.overdue > 0 ? money(client.overdue) : "—" },
             { label: "Purchases", value: client.purchases },
           ].map((s) => (
-            <div key={s.label} className="flex items-baseline justify-between gap-4 py-2">
-              <dt className="text-sm" style={muted}>{t(s.label)}</dt>
-              <dd className="fig font-semibold">{s.value}</dd>
+            <div key={s.label} className="flex min-w-0 flex-col-reverse rounded-xl px-2 py-3 text-center" style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border-cream)" }}>
+              <dt className="text-[11px]" style={muted}>{t(s.label)}</dt>
+              <dd className="font-bold text-sm break-words" style={{ color: "var(--text)" }}>{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -74,34 +76,31 @@ export default function ClientModal({ client, onClose }) {
 
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
-          <span className="field-label">{t("Name *")}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={isNew} placeholder="Ramón Batista" autoCapitalize="words" autoComplete="off" className="field" />
+          <span className={labelClass} style={muted}>{t("Name *")}</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={isNew} placeholder="Ramón Batista" autoCapitalize="words" autoComplete="off" className={input} style={fieldStyle} />
         </label>
         <label className="block">
-          <span className="field-label">{t("Phone (for WhatsApp reminders)")}</span>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="6123-4567" inputMode="tel" autoComplete="off" className="field" />
+          <span className={labelClass} style={muted}>{t("Phone (for WhatsApp reminders)")}</span>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="6123-4567" inputMode="tel" autoComplete="off" className={input} style={fieldStyle} />
         </label>
-        <div>
-          <label className="block">
-            <span className="field-label">{t("Credit limit (B/.)")}</span>
-            <input value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="100" inputMode="decimal" autoComplete="off" aria-describedby="client-limit-hint" className="field" />
-          </label>
-          <p id="client-limit-hint" className="field-hint">{t("If you leave it empty, your default limit is used.")}</p>
-        </div>
+        <label className="block">
+          <span className={labelClass} style={muted}>{t("Credit limit (B/.) — empty = use your default")}</span>
+          <input value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="100" inputMode="decimal" autoComplete="off" className={input} style={fieldStyle} />
+        </label>
 
         <Note note={error ? { type: "error", text: error } : null} className="" />
 
         <div className="flex gap-2 pt-1">
-          <button type="submit" disabled={busy} className="btn btn-primary flex-1">
+          <button type="submit" disabled={busy} className="flex-1 py-3 rounded-full font-bold text-sm disabled:opacity-60" style={redButton}>
             {save.isPending ? t("Saving...") : isNew ? t("Add client") : t("Save changes")}
           </button>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-plain">
+          <button type="button" onClick={onClose} disabled={busy} className="px-5 py-3 rounded-full font-bold text-sm border disabled:opacity-60" style={plainButton}>
             {t("Cancel")}
           </button>
         </div>
 
         {!isNew && (
-          <button type="button" onClick={handleArchive} disabled={busy} className="btn btn-text w-full" style={{ color: "var(--bad-text)" }}>
+          <button type="button" onClick={handleArchive} disabled={busy} className="w-full min-h-11 text-sm font-semibold disabled:opacity-60" style={{ color: "var(--bad-text)" }}>
             {archive.isPending ? t("Archiving...") : t("Archive this client")}
           </button>
         )}

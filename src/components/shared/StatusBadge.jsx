@@ -7,7 +7,10 @@ export default function StatusBadge({ status }) {
   const { t } = useLanguage();
   const tone = TONES[status] || "warn";
   return (
-    <span className="inline-block shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: `var(--${tone}-bg)`, color: `var(--${tone}-text)` }}>
+    <span
+      className="px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0"
+      style={{ backgroundColor: `var(--${tone}-bg)`, color: `var(--${tone}-text)` }}
+    >
       {t(status)}
     </span>
   );
