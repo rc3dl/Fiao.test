@@ -49,6 +49,10 @@ export function createMemoryStorage() {
     async remove(id) {
       map.delete(id);
     },
+    async replace(oldId, op) {
+      map.set(op.id, structuredClone(op));
+      map.delete(oldId);
+    },
     async getMeta(key) {
       return meta.get(key) ?? null;
     },
@@ -76,6 +80,7 @@ export function createEngine({
   let lastSyncAt = null;
   let snapshot = null;
   const listeners = new Set();
+  const replacing = new Set(); // ids cuyo reemplazo se está guardando
 
   async function load() {
     if (ops) return;
@@ -149,8 +154,12 @@ export function createEngine({
       if (op.status !== "pending") continue;
       if (blocked.has(op.group)) continue; // espera a que se resuelva lo anterior de ese registro
       if (!online && !force) break;
-      if (!force && op.next_try_at > now()) continue;
-      if (tried.has(op.id)) continue; // cada operación se intenta una sola vez por envío
+      // Cada operación se intenta una sola vez por envío y respeta su espera. Si se salta, retiene a las siguientes
+      // de su registro: un pago enviado antes que su fiado sería rechazado por superar la deuda.
+      if (tried.has(op.id) || (!force && op.next_try_at > now())) {
+        blocked.add(op.group);
+        continue;
+      }
       tried.add(op.id);
 
       op.status = "syncing";
@@ -284,11 +293,23 @@ export function createEngine({
   async function mutateOp(id, fn) {
     await load();
     const op = ops.find((o) => o.id === id);
-    if (!op) return null;
-    const oldId = op.id;
-    fn(op);
-    if (op.id !== oldId) await storage.remove(oldId); // si cambió de id (nuevo intento), se reemplaza el registro
-    await storage.put(op);
+    if (!op || replacing.has(id)) return null; // segunda pulsación mientras se guarda la primera
+    const next = { ...op };
+    fn(next);
+    if (next.id === id) {
+      Object.assign(op, next);
+      await storage.put(op);
+    } else {
+      // Cambió de id (nuevo intento): el registro nuevo entra y el anterior sale en un solo paso. Si la app muere en
+      // medio queda uno de los dos, nunca ninguno ni ambos. Hasta que esté en el disco, la cola no lo envía.
+      replacing.add(id);
+      try {
+        await storage.replace(id, next);
+      } finally {
+        replacing.delete(id);
+      }
+      Object.assign(op, next);
+    }
     emit();
     return op;
   }

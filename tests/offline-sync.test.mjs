@@ -144,6 +144,26 @@ test("si la app se cierra con cambios sin enviar, siguen ahí al volver a abrirl
   assert.equal((await entries()).length, 1);
 });
 
+test("reintentar un rechazo y perder la respuesta: al reabrir la app hay un solo movimiento", async () => {
+  const client = await ana();
+  goOffline();
+  await credit.addFiado({ client_id: client.id, amount: 60, request_id: randomUUID() });
+  await as(app.db, owner, (tx) => tx.query("update public.clients set credit_limit = 50 where id = $1", [client.id]));
+  await goOnline();
+  const [rejected] = ops().filter((o) => o.status === "rejected");
+  assert.ok(rejected, statuses().join());
+
+  await as(app.db, owner, (tx) => tx.query("update public.clients set credit_limit = 100 where id = $1", [client.id]));
+  app.fail({ match: "rpc/apply_sync_op", action: "lose-response", times: 1 });
+  await offline.getEngine().retry(rejected.id);
+  assert.equal(offline.hasUnsynced(), true, "el servidor lo guardó, pero el teléfono no lo sabe");
+  offline.stopOffline();
+  await offline.startOffline(owner);
+  await goOnline();
+  assert.deepEqual((await entries()).map((e) => e.amount), [60]);
+  assert.equal(offline.hasUnresolved(), false);
+});
+
 test("cerrar sesión con cambios sin enviar no los borra ni los envía con otra cuenta", async () => {
   const client = await ana();
   goOffline();

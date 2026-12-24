@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngine, createMemoryStorage, NetworkError, RejectedError, backoffMs } from "../src/offline/engine.js";
+import { createEngine, createMemoryStorage, NetworkError, RejectedError, TransientError, backoffMs } from "../src/offline/engine.js";
+import { createIdbStorage } from "../src/offline/idb.js";
+import { indexedDbInMemory } from "./support/memoryIndexedDb.mjs";
 
 let counter = 0;
 const uuid = () => `op-${++counter}`;
@@ -45,6 +47,19 @@ function setup({ online = true, rules, storage = createMemoryStorage(), clock } 
 
 const clientCreate = (id, name = "Ana") => ({ type: "client.create", table: "clients", record_id: id, group: `clients:${id}`, payload: { name } });
 const fiado = (clientId, amount = 10) => ({ type: "credit.fiado", table: "credit_entries", record_id: `e-${counter + 1}`, group: `clients:${clientId}`, payload: { client_id: clientId, amount } });
+const pago = (clientId, amount = 10) => ({ ...fiado(clientId, amount), type: "credit.pago" });
+
+// El servidor responde 500 a los fiados mientras failing.on sea true.
+function setupWithFailingFiado() {
+  const failing = { on: true };
+  const ctx = setup({
+    rules: (op) => {
+      if (failing.on && op.type === "credit.fiado") throw new TransientError("500");
+      return null;
+    },
+  });
+  return { ...ctx, failing, types: () => [...ctx.remote.applied.values()].map((o) => o.type) };
+}
 
 test("con conexión: la operación se aplica al momento", async () => {
   const { engine, remote } = setup();
@@ -249,4 +264,124 @@ test("hasUnresolved: un rechazo o conflicto solo cuenta como sin resolver (y has
   assert.equal(engine.hasUnresolved(), true, "pero el rechazo sigue sin resolver: no debe borrarse al cerrar sesión");
   await engine.discard(engine.getSnapshot().ops.find((o) => o.status === "rejected").id);
   assert.equal(engine.hasUnresolved(), false);
+});
+
+test("un fiado que falla con 500 no deja pasar el pago del mismo cliente en la segunda vuelta del envío", async () => {
+  const { engine, types } = setupWithFailingFiado();
+  await engine.submit(fiado("c1", 20));
+  const res = await engine.submit(pago("c1", 20)); // el envío vuelve a intentar el fiado, que falla otra vez
+  assert.equal(res.status, "queued");
+  assert.deepEqual(types(), [], "el pago espera al fiado");
+});
+
+test("un fiado que espera su reintento retiene el pago del mismo cliente, pero no a otros clientes", async () => {
+  const { engine, failing, types, tick } = setupWithFailingFiado();
+  await engine.submit(fiado("c1", 20));
+  await engine.submit(pago("c1", 20));
+  await engine.submit(pago("c2", 5));
+  assert.deepEqual(types(), ["credit.pago"], "el otro cliente sí se envió");
+  failing.on = false;
+
+  await engine.flush(); // todavía no le toca al fiado
+  assert.equal(engine.getSnapshot().pending, 2, "ni el fiado ni su pago salen antes de tiempo");
+
+  tick(backoffMs(10));
+  await engine.flush();
+  assert.deepEqual(types(), ["credit.pago", "credit.fiado", "credit.pago"], "primero el fiado y después su pago");
+  assert.equal(engine.getSnapshot().pending, 0);
+});
+
+// Deja en el almacenamiento un pago rechazado por el servidor. Al volver, el servidor ya lo aceptaría.
+async function storageWithRejected() {
+  const storage = createMemoryStorage();
+  const a = setup({ online: false, storage, rules: () => ({ status: "rejected", message: "no" }) });
+  await a.engine.submit({ ...pago("c1"), record_id: "p1" });
+  a.remote.online = true;
+  a.engine.setOnline(true);
+  await a.engine.flush({ force: true });
+  const [op] = await storage.list();
+  assert.equal(op.status, "rejected");
+  return { storage, id: op.id };
+}
+
+// La app muere: solo llegan al disco las primeras `writes` escrituras de la cola.
+function dyingStorage(storage, writes) {
+  let left = writes;
+  const cut = (fn) => fn && (async (...args) => {
+    if (left <= 0) throw new Error("la app murió");
+    left -= 1;
+    return fn(...args);
+  });
+  return { ...storage, put: cut(storage.put), remove: cut(storage.remove), replace: cut(storage.replace) };
+}
+
+test("reintentar: un corte en cualquier escritura no pierde la operación ni la aplica dos veces", async () => {
+  for (let writes = 0; writes < 4; writes += 1) {
+    const { storage, id } = await storageWithRejected();
+    const server = fakeRemote();
+    const open = (disk) => createEngine({ storage: disk, remote: server, uuid, userId: "u1", deviceId: "dev1" });
+    await open(dyingStorage(storage, writes)).retry(id).catch(() => {});
+
+    const saved = await storage.list();
+    assert.deepEqual(saved.map((o) => o.record_id), ["p1"], `corte tras ${writes} escrituras: queda un solo registro`);
+
+    // Se reabre la app; si el corte fue antes de guardar, la persona vuelve a pulsar "Reintentar".
+    const reopened = open(storage);
+    if (saved[0].status === "rejected") await reopened.retry(saved[0].id);
+    await reopened.flush({ force: true });
+    assert.deepEqual([...server.applied.values()].map((o) => o.record_id), ["p1"], `corte tras ${writes} escrituras: se aplica una vez`);
+    assert.equal(reopened.hasUnresolved(), false);
+  }
+});
+
+test("si el teléfono no puede guardar el reintento, no se envía y el rechazo sigue ahí", async () => {
+  const { storage, id } = await storageWithRejected();
+  const server = fakeRemote();
+  const engine = createEngine({ storage: dyingStorage(storage, 0), remote: server, uuid, userId: "u1", deviceId: "dev1" });
+  await assert.rejects(engine.retry(id));
+  await engine.flush({ force: true });
+  assert.deepEqual(server.calls, []);
+  assert.equal(engine.getSnapshot().rejected, 1);
+});
+
+test("pulsar dos veces 'Reintentar' envía una sola operación", async () => {
+  const { storage, id } = await storageWithRejected();
+  const server = fakeRemote();
+  const engine = createEngine({ storage, remote: server, uuid, userId: "u1", deviceId: "dev1" });
+  await Promise.all([engine.retry(id), engine.retry(id)]);
+  assert.equal(server.applied.size, 1);
+  assert.equal((await storage.list()).length, 1);
+});
+
+test("IndexedDB: reemplazar una operación es una sola transacción y, si falla, conserva la anterior", async () => {
+  const db = indexedDbInMemory();
+  let transactions = 0;
+  const open = db.open;
+  db.open = () => {
+    const request = open();
+    setTimeout(() => {
+      const begin = request.result.transaction;
+      request.result.transaction = (...args) => {
+        transactions += 1;
+        return begin(...args);
+      };
+    }, 0);
+    return request;
+  };
+  globalThis.indexedDB = db;
+  try {
+    const storage = createIdbStorage("u1");
+    const ids = async () => (await storage.list()).map((o) => o.id);
+    await storage.put({ id: "viejo", user_id: "u1" });
+
+    await assert.rejects(storage.replace("viejo", { id: "nuevo", user_id: "u1", imposible: () => {} }));
+    assert.deepEqual(await ids(), ["viejo"]);
+
+    const before = transactions;
+    await storage.replace("viejo", { id: "nuevo", user_id: "u1" });
+    assert.equal(transactions - before, 1);
+    assert.deepEqual(await ids(), ["nuevo"]);
+  } finally {
+    delete globalThis.indexedDB;
+  }
 });
