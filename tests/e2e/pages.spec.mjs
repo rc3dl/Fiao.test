@@ -26,6 +26,10 @@ async function problems(page, path, open, expected) {
     await page.locator(open).first().click({ timeout: 10_000 });
     await page.locator(expected).filter({ visible: true }).first().waitFor({ timeout: 10_000 });
   }
+  // El color de una pestaña cambia poco a poco: se mide cuando las transiciones (no los spinners sin fin) han terminado.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => {}))));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await page.evaluate(AXE);
   const violations = await page.evaluate(async () => {
