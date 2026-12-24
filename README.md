@@ -35,7 +35,7 @@ It is a student project, built to be free to run: the whole stack below works on
 | **Landing page** | Public home page that explains the product. |
 | **Sign up / Log in** | Email and password, with a 6-digit code sent by email to verify the account, and password reset by email. Google, Apple, Facebook, and Microsoft sign-in are available when enabled in Supabase. |
 | **Setup** | First-time screen shown before the dashboard: asks for your name, store name, optional phone/RUC/address, and your credit rules. It only appears while the profile is incomplete. |
-| **Dashboard** | Live numbers (outstanding debt, payments today, customers with debt, overdue accounts), who to collect first, recent activity, low-stock alert and quick links. |
+| **Dashboard** | Live numbers (outstanding debt, payments today, customers with debt, overdue accounts), who to collect first, recent activity, low-stock alert and shortcuts to record a credit or a payment. |
 | **Clients** | Create, edit, search, filter (On Time / Pending / Overdue) and archive customers. Prepares a WhatsApp reminder for customers who owe. |
 | **Credit** | Pick a customer, see their debt, limit and history; register new credits, partial or full payments, or mark an account as paid. Optional automatic blocking when a customer would pass their limit. |
 | **Products** | Inventory with price, stock, unit and a low-stock alert. A second tab registers a credit sale straight from the inventory (the stock goes down automatically). |
@@ -308,7 +308,7 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   └── migrations/          # Changes for a database that already has data (see docs/)
 ├── api/                     # Vercel functions: published Android version
 ├── tests/                   # Unit, SQL and sync tests; e2e/ (browser); support/ (simulated Supabase)
-├── docs/                    # Database compatibility and audits
+├── docs/                    # Database compatibility, audits and visual direction
 ├── src/
 │   ├── main.jsx             # App entry point
 │   ├── App.jsx              # Providers and routes

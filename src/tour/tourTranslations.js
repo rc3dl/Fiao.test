@@ -81,20 +81,20 @@ const STEPS_ES = {
   },
   "dash-stats": {
     title: "Tus números de un vistazo",
-    body: "La **Deuda pendiente** muestra cuánto te deben los clientes. **Pagos de hoy** suma lo que has cobrado durante el día. **Clientes con deuda** y **Vencidos** cuentan a las personas que corresponden a esas cifras.",
+    body: "La **Deuda pendiente** muestra cuánto te deben los clientes, y la barra, qué parte ya está **vencida**. **Pagos de hoy** suma lo que has cobrado durante el día y **Clientes con deuda** cuenta a quienes te deben.",
     tip: "Los datos se actualizan cada vez que registras un fiado o un pago.",
   },
   "dash-collect": {
     title: "A quién cobrar",
-    body: "Aquí aparecen los clientes que te deben, primero los que tienen pagos **vencidos** y después quienes tienen las deudas más altas. Pulsa un nombre para abrir su cuenta en **Créditos**.",
+    body: "Aquí aparecen los clientes que te deben, primero los que tienen pagos **vencidos** y después quienes tienen las deudas más altas. Pulsa un nombre para registrar su pago.",
   },
   "dash-activity": {
     title: "Actividad reciente",
     body: "Muestra los últimos fiados y pagos que registraste, ordenados del más reciente al más antiguo, para que sepas qué ha ocurrido.",
   },
   "dash-quick": {
-    title: "Accesos rápidos",
-    body: "Atajos a las distintas secciones, con avisos actualizados, como la cantidad de cuentas **vencidas** o de productos con **pocas existencias**.",
+    title: "Lo que más haces",
+    body: "**Anotar fiado** y **Registrar pago** te llevan directo a la libreta: eliges al cliente, escribes el monto y guardas.",
   },
   "clients-new": {
     title: "Agregar un cliente",

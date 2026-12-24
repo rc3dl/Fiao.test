@@ -80,3 +80,14 @@ test("addDays: cambio de mes, año y bisiesto", () => {
   assert.equal(addDays("2028-02-28", 1), "2028-02-29");
   assert.equal(addDays("2026-03-01", -1), "2026-02-28");
 });
+
+test("el resumen separa lo vencido de lo que aún está a tiempo, en centavos exactos", () => {
+  const clients = [
+    computeClientStats([f("a", 0.1, "2026-10-01T15:00:00Z", "2026-10-16"), f("b", 5, "2026-11-10T15:00:00Z", "2026-12-01")], TODAY),
+    computeClientStats([f("c", 0.2, "2026-10-01T15:00:00Z", "2026-10-16")], TODAY),
+  ];
+  const s = summarize(clients, [], TODAY);
+  assert.equal(s.outstanding, 5.3);
+  assert.equal(s.overdue, 0.3);
+  assert.equal(s.overdueCustomers, 2);
+});

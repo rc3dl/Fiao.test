@@ -186,6 +186,12 @@ export function addDays(ymd, days) {
   return d.toISOString().slice(0, 10);
 }
 
+// "Jueves, 24 de diciembre", en hora de Panamá.
+export function longToday(locale = "es-PA") {
+  const text = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "America/Panama" }).format(new Date());
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 // "Today", "Yesterday" o "14 JUL".
 export function relativeDay(timestamp, today = todayPanama(), locale = "en-GB") {
   const day = dateInPanama(timestamp);
@@ -210,6 +216,7 @@ export function annotateEntries(entries, today = todayPanama()) {
 export function summarize(clients, entries, today = todayPanama()) {
   return {
     outstanding: clients.reduce((s, c) => s + toCents(c.balance), 0) / 100,
+    overdue: clients.reduce((s, c) => s + toCents(c.overdue), 0) / 100, // parte de "outstanding" cuya fecha ya pasó
     customersWithDebt: clients.filter((c) => c.balance > 0).length,
     overdueCustomers: clients.filter((c) => c.status === "Overdue").length,
     paymentsToday:

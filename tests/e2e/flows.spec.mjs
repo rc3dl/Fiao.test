@@ -146,7 +146,7 @@ test("un enlace directo a una sección de la portada baja hasta ella, y con sesi
   await page.goto("/#preguntas");
   await expect(page.locator("#preguntas")).toBeInViewport();
   await signIn(page);
-  await expect(page.locator('footer a[href="/credit"]')).toBeVisible(); // la pantalla ya cargó
+  await expect(page.locator('footer a[href="/contact"]')).toBeVisible(); // la pantalla ya cargó
   const links = await page.locator("footer a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
   expect(links.filter((href) => href.includes("#") || href.startsWith("/login"))).toEqual([]);
 });
@@ -162,4 +162,32 @@ test("en inglés no quedan textos en español en las pantallas internas", async 
     const text = await page.locator("main").innerText();
     expect(text, path).not.toMatch(/[¿¡]|\b(Guardar|Clientes|Deuda|Vence|Buscar|Registrar|Cargando|Pendiente|Vencido)\b/);
   }
+});
+
+test("desde el panel, anotar un fiado o un pago pregunta primero de quién es", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Anotar fiado" }).click();
+  await expect(page.getByRole("heading", { name: "¿Quién se lo lleva?" })).toBeVisible();
+  await expect(page.locator("#customer")).toHaveValue("");
+  await expect(page.locator("#fiado-amount")).toHaveCount(0); // sin cliente no hay dónde escribir un monto
+
+  await page.goto("/credit?new=pago");
+  await page.locator("section").filter({ hasText: "¿Quién paga?" }).getByRole("button").first().click();
+  await expect(page.locator("#customer")).not.toHaveValue("");
+  const [pay, fiado] = await Promise.all([page.locator("#pay-amount").boundingBox(), page.locator("#fiado-amount").boundingBox()]);
+  expect(pay.y).toBeLessThan(fiado.y); // el formulario que se pidió va primero
+});
+
+test("la libreta de la portada y su teléfono muestran las mismas cuentas", async ({ page }) => {
+  await page.goto("/");
+  const balance = page.locator("#inicio [role=status] .fiao-marker");
+  const total = page.locator(".fiao-phone .fiao-marker");
+  await expect(balance).toHaveText("B/. 10.15");
+  await expect(total).toHaveText("B/. 102.55");
+  await page.getByRole("button", { name: "Arroz", exact: true }).click();
+  await page.getByRole("button", { name: "Abono", exact: true }).click();
+  await expect(balance).toHaveText("B/. 8.90");
+  await expect(total).toHaveText("B/. 101.30");
+  await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+  await expect(balance).toHaveText("B/. 10.15");
 });

@@ -77,16 +77,9 @@ export const translations = {
       "Clients": "Clientes",
       "Reports": "Informes",
       "Contact": "Contacto",
-      "Manage customer debts and register payments.": "Administra los fiados de tus clientes y registra pagos.",
-      "Keep your inventory exact and get restock alerts.": "Mantén tu inventario al día y recibe alertas de reposición.",
-      "Register customers and see who owes at a glance.": "Registra clientes y descubre rápidamente quién tiene saldo pendiente.",
-      "Track cash flow and business activity.": "Controla el flujo de caja y la actividad del negocio.",
-      "Get help and check the FAQs.": "Obtén ayuda y consulta las preguntas frecuentes.",
       "Outstanding Debt": "Deuda pendiente",
       "Payments Today": "Pagos de hoy",
       "Customers with Debt": "Clientes con deuda",
-      "Welcome back 👋": "¡Qué bueno tenerte de vuelta! 👋",
-      "Manage your fiado, manage your business. Here's your overview for today.": "Controla tus fiados y administra tu negocio. Este es el resumen de hoy.",
       "Could not load your numbers:": "No se pudieron cargar los datos:",
       "Try again": "Intentar de nuevo",
       "product is": "producto",
@@ -103,7 +96,6 @@ export const translations = {
       "Debts & payments": "Fiados y pagos",
       "No activity yet.": "Todavía no hay actividad.",
       "Client": "Cliente",
-      "Quick access": "Accesos rápidos",
       "Name is required.": "El nombre es obligatorio.",
       "Credit limit must be a number of 0 or more.": "El límite de crédito debe ser un número igual o mayor que 0.",
       "New client": "Nuevo cliente",
@@ -377,8 +369,6 @@ export const translations = {
       "Back": "Atrás",
       "Yes": "Sí",
       "No": "No",
-      "Good morning, John 👋": "Buenos días, Juan 👋",
-      "Total balance to collect": "Saldo total por cobrar",
       "Owes": "Debe"
 }
   },
@@ -508,7 +498,6 @@ Object.assign(translations.es.copy, {
   "Automatic blocking": "Bloqueo automático",
   "Search client by name or phone...": "Buscar cliente por nombre o teléfono...",
   "Your email address": "Tu correo electrónico",
-  "Welcome back, {name} 👋": "¡Qué bueno tenerte de vuelta, {name}! 👋"
 });
 Object.assign(translations.en.copy, {
   "FIA'O, inicio": "FIA'O, home",
@@ -637,6 +626,11 @@ Object.assign(translations.es.copy, {
   "Hide password": "Ocultar contraseña",
   "Show password": "Mostrar contraseña",
   "Choose a customer": "Elige un cliente",
+  "Who is taking it?": "¿Quién se lo lleva?",
+  "Who is paying?": "¿Quién paga?",
+  "Add a fiado": "Anotar fiado",
+  "Not due yet": "A tiempo",
+  "Running out": "Por agotarse",
   "That customer": "Ese cliente",
   "{name} is no longer in your list. Choose another customer.": "{name} ya no está en tu lista. Elige otro cliente.",
   "Store location (optional)": "Ubicación de la tienda (opcional)",

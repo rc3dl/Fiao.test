@@ -20,11 +20,9 @@ const NAV_ITEMS = [
 ];
 
 const PUBLIC_ITEMS = [
-  { target: "#inicio", es: "Inicio", en: "Home" },
-  { target: "#como-funciona", es: "Cómo funciona", en: "How it works" },
   { target: "#funciones", es: "Funciones", en: "Features" },
-  { target: "#android", es: "Android", en: "Android" },
-  { target: "#instalar-android", es: "Instalar app", en: "Install app" },
+  { target: "#como-funciona", es: "Cómo funciona", en: "How it works" },
+  { target: "#android", es: "App Android", en: "Android app" },
   { target: "#preguntas", es: "Preguntas", en: "FAQ" },
 ];
 
@@ -73,7 +71,7 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <>
-              <div data-tour="nav-links" className="hidden items-center gap-1.5 lg:flex">
+              <div data-tour="nav-links" className="hidden items-center gap-0.5 lg:flex">
                 {NAV_ITEMS.map((item) => {
                   const target = item.key === "home" ? homePath : item.path;
                   const active = location.pathname === target;
@@ -81,11 +79,8 @@ export default function Navbar() {
                     <Link
                       key={item.path}
                       to={target}
-                      className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold" aria-current={active ? "page" : undefined}
-                      style={{
-                        backgroundColor: active ? "#F9D103" : "rgba(249,209,3,0.12)",
-                        color: active ? "#2D2926" : "#FFFFFF",
-                      }}
+                      aria-current={active ? "page" : undefined}
+                      className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${active ? "bg-[#F9D103] text-[#2D2926]" : "text-white hover:bg-white/10"}`}
                     >
                       {t("nav." + item.key)}
                     </Link>
@@ -115,12 +110,12 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <div className="hidden items-center gap-0.5 xl:flex">
+              <div className="hidden items-center gap-1 lg:flex">
                 {PUBLIC_ITEMS.map((item) => (
                   <Link
                     key={item.target}
                     to={publicTarget(item.target)}
-                    className="whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10 hover:text-white 2xl:px-3.5 2xl:text-sm"
+                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10"
                   >
                     {es ? item.es : item.en}
                   </Link>
@@ -129,13 +124,13 @@ export default function Navbar() {
 
               <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
                 <LanguageButton className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
-                <Link to="/login" className="hidden rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10 sm:inline-flex sm:text-sm">
+                <Link to="/login" className="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10 sm:inline-flex">
                   {es ? "Iniciar sesión" : "Sign in"}
                 </Link>
-                <Link to="/register" className="hidden rounded-full px-4 py-2 text-xs font-bold sm:inline-flex sm:text-sm" style={{ backgroundColor: "#F9D103", color: "#2D2926" }}>
+                <Link to="/register" className="hidden min-h-11 items-center rounded-full px-5 text-sm font-bold sm:inline-flex" style={{ backgroundColor: "#F9D103", color: "#2D2926" }}>
                   {es ? "Crear cuenta" : "Sign up"}
                 </Link>
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-white xl:hidden" onClick={() => setOpen(!open)} aria-label={es ? "Abrir menú" : "Open menu"} aria-expanded={open}>
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden" onClick={() => setOpen(!open)} aria-label={es ? "Abrir menú" : "Open menu"} aria-expanded={open}>
                   {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
               </div>
@@ -153,11 +148,8 @@ export default function Navbar() {
                   key={item.path}
                   to={target}
                   onClick={() => setOpen(false)}
-                  className="rounded-full px-4 py-3 text-center text-sm font-semibold"
-                  style={{
-                    backgroundColor: active ? "#F9D103" : "rgba(255,255,255,0.08)",
-                    color: active ? "#2D2926" : "#FFFFFF",
-                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-4 py-3 text-center text-sm font-semibold ${active ? "bg-[#F9D103] text-[#2D2926]" : "text-white hover:bg-white/10"}`}
                 >
                   {t("nav." + item.key)}
                 </Link>
@@ -178,7 +170,7 @@ export default function Navbar() {
         )}
 
         {open && !isAuthenticated && (
-          <div className="mx-auto mt-2 flex max-w-6xl flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl p-3 xl:hidden" style={{ backgroundColor: "var(--navbar-pill)" }}>
+          <div className="mx-auto mt-2 flex max-w-6xl flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl p-3 lg:hidden" style={{ backgroundColor: "var(--navbar-pill)" }}>
             {PUBLIC_ITEMS.map((item) => (
               <Link
                 key={item.target}

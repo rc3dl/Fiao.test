@@ -17,13 +17,23 @@ export default function Footer() {
   const es = language === "es";
   if (IS_NATIVE) return null;
 
-  // Con sesión, la portada lleva al panel: sus secciones no existen y se ofrecen las pantallas de la app.
-  const productLinks = isAuthenticated ? [
-    { to: "/credit", label: t("nav.credit") },
-    { to: "/products", label: t("nav.products") },
-    { to: "/clients", label: t("nav.clients") },
-    { to: "/reports", label: t("nav.reports") },
-  ] : [
+  // Con sesión se viene a trabajar: basta una línea con la ayuda y lo legal.
+  if (isAuthenticated) {
+    return (
+      <footer className="w-full" style={{ backgroundColor: "#2D2926" }}>
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-4 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} FIA'O</span>
+          <nav aria-label={es ? "Ayuda y legal" : "Help and legal"} className="-mx-2 flex flex-wrap">
+            {[["/contact", t("nav.contact")], ["/privacy", es ? "Privacidad" : "Privacy"], ["/terms", es ? "Términos" : "Terms"]].map(([to, label]) => (
+              <Link key={to} to={to} className="inline-flex min-h-11 items-center px-2 hover:text-white hover:underline">{label}</Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
+  const productLinks = [
     { to: "/#funciones", label: es ? "Funciones" : "Features" },
     { to: "/#como-funciona", label: es ? "Cómo funciona" : "How it works" },
     { to: "/#android", label: es ? "Aplicación Android" : "Android app" },
@@ -41,8 +51,8 @@ export default function Footer() {
                 ? "Una forma más clara de organizar clientes, fiados, pagos e inventario para pequeños negocios."
                 : "A clearer way to organize customers, credit, payments, and inventory for small businesses."}
             </p>
-            <Link to={isAuthenticated ? "/profile" : "/login"} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#F9D103] transition hover:underline">
-              {isAuthenticated ? t("nav.profile") : es ? "Acceso a tu cuenta" : "Sign in to your account"} <ArrowUpRight className="h-4 w-4" />
+            <Link to="/login" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#F9D103] transition hover:underline">
+              {es ? "Acceso a tu cuenta" : "Sign in to your account"} <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -60,7 +70,7 @@ export default function Footer() {
           <div>
             <h2 className="text-sm font-semibold text-white">{es ? "Información" : "Information"}</h2>
             <ul className="mt-3 space-y-1.5">
-              <li><Link to={isAuthenticated ? "/contact" : loginLink("/contact")} className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{isAuthenticated ? t("nav.contact") : es ? "Soporte para usuarios (iniciar sesión)" : "User support (sign in)"}</Link></li>
+              <li><Link to={loginLink("/contact")} className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Soporte para usuarios (iniciar sesión)" : "User support (sign in)"}</Link></li>
               <li><Link to="/privacy" className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Política de privacidad" : "Privacy policy"}</Link></li>
               <li><Link to="/terms" className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Términos y condiciones" : "Terms and conditions"}</Link></li>
             </ul>

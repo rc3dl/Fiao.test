@@ -102,7 +102,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "Your numbers at a glance",
     body:
-      "**Outstanding Debt** is everything customers owe you right now. **Payments Today** adds up what you collected today. **Customers with Debt** and **Overdue** count the people behind those numbers.",
+      "**Outstanding Debt** is everything customers owe you right now, and the bar shows how much of it is already **overdue**. **Payments Today** adds up what you collected today and **Customers with Debt** counts who owes you.",
     tip: "They update by themselves every time you register a credit or a payment.",
   },
   {
@@ -113,7 +113,7 @@ export const TOUR_STEPS = [
     placement: "auto",
     title: "Who to collect",
     body:
-      "Customers who owe you, with the **overdue** ones first and then the biggest debts. Click a name to open their account in **Credit**.",
+      "Customers who owe you, with the **overdue** ones first and then the biggest debts. Click a name to register their payment.",
   },
   {
     id: "dash-activity",
@@ -130,10 +130,10 @@ export const TOUR_STEPS = [
     path: "/dashboard",
     target: "dash-quick",
     skipIfMissing: true, // en la app Android los accesos están en la barra inferior
-    placement: "top",
-    title: "Quick access",
+    placement: "bottom",
+    title: "What you do most",
     body:
-      "Shortcuts to every area, with live hints such as how many accounts are **overdue** or how many products are **running low**.",
+      "**Add a fiado** and **Register Payment** take you straight to the notebook: choose the customer, write the amount and save.",
   },
 
   // ------------------------------------------------------------------ Clients

@@ -1,23 +1,25 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { TrendingUp, Banknote, AlertTriangle, ArrowRight, ShoppingCart, Users } from "lucide-react";
+import { TrendingUp, Banknote, ArrowRight, ShoppingCart, Users } from "lucide-react";
+import DebtBar from "@/components/shared/DebtBar";
 import QueryNotice from "@/components/shared/QueryNotice";
-import { money, initials, pendingFor, relativeDay } from "@/lib/credit";
+import { longToday, money, initials, pendingFor, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
 const inner = { backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" };
 
-// Dashboard pensado para el teléfono (solo Android). Usa exactamente los mismos datos que la versión web.
-export default function MobileDashboard({ name, query, overview, debtors, entries, names, lowStock, clients, today }) {
+// Dashboard pensado para el teléfono (Android). Usa exactamente los mismos datos que la versión web.
+// La portada lo enseña dentro de un teléfono: ahí el saludo no es el título de la página (headingLevel="p").
+/** @param {any} props */
+export default function MobileDashboard({ headingLevel: Heading = "h1", name, query, overview, debtors, entries, names, lowStock, clients, today }) {
   const { t, locale } = useLanguage();
   const waiting = !query.data;
 
   return (
     <div className="px-4 pt-3 pb-4">
-      <h1 className="text-white font-extrabold fiao-rise" style={{ fontFamily: "Poppins" }}>
-        {name ? t("Welcome back, {name} 👋", { name }) : t("Welcome back 👋")}
-      </h1>
+      <Heading className="fiao-greeting fiao-rise truncate font-extrabold text-white">{name || t("Your store")}</Heading>
+      <p className="mt-0.5 text-sm text-white">{longToday(locale)}</p>
 
       <QueryNotice query={query} failed="Could not load your numbers:" className="mt-4" />
 
@@ -31,11 +33,7 @@ export default function MobileDashboard({ name, query, overview, debtors, entrie
           <p className={`mt-2 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
             <span className="fiao-marker">{waiting ? "—" : money(overview.outstanding)}</span>
           </p>
-          {!waiting && overview.overdueCustomers > 0 && (
-            <p className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>
-              <AlertTriangle className="w-3.5 h-3.5" /> {t("{count} overdue", { count: overview.overdueCustomers })}
-            </p>
-          )}
+          {!waiting && overview.outstanding > 0 && <div className="mt-5"><DebtBar total={overview.outstanding} overdue={overview.overdue} overdueCustomers={overview.overdueCustomers} /></div>}
           <div className="grid grid-cols-2 gap-3 mt-5">
             <div className="rounded-2xl p-3" style={inner}>
               <Banknote className="w-4 h-4 mb-1.5" style={{ color: "var(--ok-text)" }} />
@@ -79,7 +77,7 @@ export default function MobileDashboard({ name, query, overview, debtors, entrie
             ) : (
               <div className="fiao-snap -mx-4 px-4">
                 {debtors.slice(0, 6).map((d) => (
-                  <Link key={d.id} to="/clients" className="fiao-debtor" style={card}>
+                  <Link key={d.id} to={`/credit?client=${d.id}&new=pago`} className="fiao-debtor" style={card}>
                     <div className="flex items-center gap-3">
                       <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ backgroundColor: "#B91C1C" }}>
                         {initials(d.name)}
