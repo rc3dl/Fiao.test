@@ -1,37 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { translations } from "../src/lib/translations.js";
+import { collectTexts } from "./support/uiTexts.mjs";
 
-const copy = translations.es.copy;
+const { es } = translations;
+const translated = (text) => typeof text.split(".").reduce((o, part) => o?.[part], es) === "string" || es.copy[text] !== undefined || es.copy[text.trim()] !== undefined;
+const { texts, dynamic, sentences } = await collectTexts();
 
-test("textos nuevos (cola local, sync, perfil, informe) tienen traducción al español", () => {
-  for (const key of [
-    "Credit saved on this phone. It will be confirmed when it syncs.",
-    "Payment saved on this phone. It will be confirmed when it syncs.",
-    "Sale saved on this phone: {amount} for {name}. It will be confirmed when it syncs.",
-    "Sale registered: {amount} added to {name}'s debt.",
-    "Nothing waiting to be sent.",
-    "Offline storage is not available on this phone, so changes cannot be saved offline. Connect to the internet to keep working.",
-    "We could not load your profile.",
-    "Could not start Google sign-in. Try again.",
-    "We could not complete the request right now. Please try again in a moment.",
-    "ACTIVE CREDIT TODAY",
-    "PENDING BALANCES TODAY",
-    "This unit only allows whole numbers (no decimals) for stock.",
-    "That price is too high.",
-  ]) assert.ok(copy[key], `falta traducción: ${key}`);
+// Textos que son iguales en los dos idiomas o que no son para la persona.
+const SAME = new Set(["", "ESP", "ENG", "×"]);
+
+test("todo texto que pasa por t(...) tiene español", () => {
+  assert.ok(texts.size > 200, "el analizador no encontró los textos");
+  assert.deepEqual([...texts].filter(([text]) => !SAME.has(text) && !translated(text)).map(([text, file]) => `${file}: ${text}`), []);
+});
+
+test("los valores van como {marcadores}, no pegados a la frase", () => {
+  assert.deepEqual(dynamic, []); // t(`Hola ${nombre}`) obliga a adivinar la traducción a partir del texto final
+});
+
+test("los mensajes de reglas y errores (src/lib, src/api, src/offline) tienen español", () => {
+  const files = /^(lib\/(apiError|authLink|contact|credit|password|products|settings)|api\/(authClient|clientsApi|contactApi|creditApi|session|setupApi)|offline\/)/;
+  assert.deepEqual([...sentences].filter(([text, file]) => files.test(file) && !translated(text)).map(([text, file]) => `${file}: ${text}`), []);
+});
+
+test("cada regla que responde la base de datos tiene español", async () => {
+  const sql = await readFile(new URL("../supabase/schema.sql", import.meta.url), "utf8");
+  const shape = (text) => text.replace(/\{\w+\}|%/g, "?");
+  const known = new Set(Object.keys(es.copy).map(shape));
+  const messages = [...sql.matchAll(/raise exception '([^']+)'|v_msg := '([^']+)'/g)].map((m) => m[1] || m[2]);
+  assert.ok(messages.length > 15);
+  assert.deepEqual([...new Set(messages)].filter((m) => !known.has(shape(m))), []);
 });
 
 test("las plantillas con {valores} conservan los mismos marcadores en español", () => {
-  for (const [en, es] of Object.entries(copy)) {
-    const a = [...en.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
-    const b = [...String(es).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
-    assert.equal(a, b, en);
-  }
+  const marks = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join();
+  for (const [en, spanish] of Object.entries(es.copy)) assert.equal(marks(spanish), marks(en), en);
 });
 
 test("secciones jerárquicas: mismas claves en español e inglés", () => {
   for (const group of ["nav", "common", "auth", "pages"]) {
-    assert.deepEqual(Object.keys(translations.es[group]).sort(), Object.keys(translations.en[group]).sort(), group);
+    assert.deepEqual(Object.keys(es[group]).sort(), Object.keys(translations.en[group]).sort(), group);
   }
 });

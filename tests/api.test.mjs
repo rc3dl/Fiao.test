@@ -12,7 +12,10 @@ function fakeRes() {
   return res;
 }
 const realFetch = globalThis.fetch;
-test.afterEach(() => { globalThis.fetch = realFetch; for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "RELEASE_ADMIN_TOKEN"]) delete process.env[k]; });
+const ENV = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "RELEASE_ADMIN_TOKEN"];
+const cleanEnv = () => ENV.forEach((key) => delete process.env[key]);
+cleanEnv(); // las variables del equipo no deben cambiar el resultado
+test.afterEach(() => { globalThis.fetch = realFetch; cleanEnv(); });
 
 test("version: devuelve la última publicada, con caché y CORS", async () => {
   process.env.SUPABASE_URL = "https://x.supabase.co";
@@ -124,6 +127,9 @@ test("release: tipos estrictos (nada de 'false' como texto ni '10001abc')", asyn
     { ...good, version_code: 1.5 },
     { ...good, version_code: -3 },
     { ...good, version_code: 1e12 },
+    { ...good, version_code: 100001 },
+    { ...good, version_name: "1.100.0", version_code: 20000 }, // sería el código de 2.0.0
+    { ...good, version_name: "1.0.2" },
     { ...good, version_name: "latest" },
     { ...good, version_name: 7 },
     { ...good, apk_url: "javascript:alert(1)" },

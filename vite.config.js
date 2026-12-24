@@ -7,7 +7,8 @@ const REQUIRED = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']
 // En GitHub Actions, GITHUB_REPOSITORY = "usuario/repositorio": la ruta de Pages sale del nombre real del repositorio.
 const pagesBase = () => {
   const repo = (process.env.GITHUB_REPOSITORY || '').split('/')[1]
-  return repo ? `/${repo}/` : '/Fia-O/'
+  if (!repo) throw new Error('Falta GITHUB_REPOSITORY: no se puede calcular la ruta de GitHub Pages.')
+  return `/${repo}/`
 }
 
 // https://vite.dev/config/
@@ -16,15 +17,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const isAndroid = mode === 'android' // npm run build:android
   const isCI = Boolean(process.env.GITHUB_ACTIONS)
+  const isVercel = Boolean(process.env.VERCEL)
 
   // Publicar la web o compilar la app sin credenciales dejaría el login roto: mejor detener el proceso.
   const missing = REQUIRED.filter((key) => !env[key])
-  if (missing.length && (isAndroid || isCI)) {
+  if (missing.length && (isAndroid || isCI || isVercel)) {
     throw new Error(
       `Faltan variables de entorno: ${missing.join(', ')}. ` +
         (isCI
           ? 'Créalas en GitHub: Settings > Secrets and variables > Actions.'
-          : 'Copia .env.example a .env.local y complétalo.')
+          : isVercel
+            ? 'Créalas en Vercel: Settings > Environment Variables.'
+            : 'Copia .env.example a .env.local y complétalo.')
     )
   }
 

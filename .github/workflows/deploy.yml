@@ -5,15 +5,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Solo lectura para todos los trabajos; el permiso de publicar lo tiene únicamente "deploy".
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   # PR checks must never cancel a deployment from main (or another PR).
   group: pages-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Controles de calidad: si algo falla aquí, no se compila ni se publica nada.
@@ -43,11 +42,26 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      # Web y app Android: son dos compilaciones distintas del mismo código.
+      - run: npm run build && npm run build:android
         env:
           # The PR build is static; placeholders let fork PRs build without repository secrets.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://build-placeholder.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'build-placeholder-anon-key' }}
+
+  # Recorridos en un navegador real contra un Supabase simulado (sin secretos ni datos reales).
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
 
   build:
     needs: verify
@@ -64,7 +78,11 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - run: cp dist/index.html dist/404.html
+      # Las rutas públicas tienen su propio archivo: con solo 404.html, Pages las muestra pero responde "404".
+      - run: |
+          for page in 404 privacy terms login register forgot-password reset-password; do
+            cp dist/index.html "dist/$page.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -72,6 +90,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
