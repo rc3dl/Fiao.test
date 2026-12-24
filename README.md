@@ -73,17 +73,19 @@ These rules live in one place, [`src/lib/credit.js`](src/lib/credit.js), so ever
 | Data fetching | [TanStack Query 5](https://tanstack.com/query) |
 | Charts and icons | [Recharts](https://recharts.org), [lucide-react](https://lucide.dev) |
 | Back end | [Supabase](https://supabase.com): PostgreSQL, Auth and Row Level Security |
+| Map | [MapLibre GL](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org) tiles (public home page only) |
 | Exports | Excel file built in the browser (`src/lib/xlsxWriter.js`, no library) and PDF with [jsPDF](https://github.com/parallax/jsPDF) |
-| Hosting | [Vercel](https://vercel.com) |
+| Tests | Node test runner, [PGlite](https://pglite.dev) (PostgreSQL in memory), [Playwright](https://playwright.dev) and [axe-core](https://github.com/dequelabs/axe-core) |
+| Hosting | GitHub Pages (`.github/workflows/deploy.yml`) and [Vercel](https://vercel.com) (also serves `api/`) |
 | Auth emails | Any SMTP provider configured in Supabase (Gmail with an app password works and is free) |
 
-There is no custom server: the browser talks directly to Supabase, and Row Level Security decides what each user can read or change.
+The browser talks directly to Supabase, and Row Level Security decides what each user can read or change. The only server code is `api/` (two Vercel functions for Android releases).
 
 ## Getting started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) 22 or newer (the current LTS is recommended)
+- [Node.js](https://nodejs.org) 22.15 or newer (the current LTS is recommended)
 - [Git](https://git-scm.com)
 - A free [Supabase](https://supabase.com) account
 
@@ -128,8 +130,11 @@ Open <http://localhost:5173>. Stop and restart the command whenever you change `
 | `npm run dev` | Start the development server with hot reload. |
 | `npm run build` | Create the production build in `dist/`. |
 | `npm run preview` | Serve the production build locally. |
-| `npm run lint` | Run ESLint. |
+| `npm run lint` | Run ESLint over the app, the API, the tests and the scripts. |
 | `npm run typecheck` | Run the TypeScript checker over the JavaScript files. |
+| `npm test` | Run the automatic tests: business rules, the real SQL of `supabase/schema.sql` in an in-memory PostgreSQL, offline sync, texts and API. No Supabase account needed. |
+| `npm run test:e2e` | Run the app in a real browser against a simulated Supabase: daily flows, network failures and accessibility of every screen. The first time, install the browser with `npx playwright install chromium`. |
+| `npm run dev:sandbox` | Open the app with made-up data and a simulated Supabase (nothing leaves your computer). It prints the test accounts. |
 
 ## Supabase setup
 
@@ -139,7 +144,7 @@ Create a new project at [supabase.com](https://supabase.com). In **Project Setti
 
 ### 2. Create the database
 
-> **Warning:** pasting the whole `schema.sql` is only for a **new, empty** project. For a database that already exists, do not re-run it: review the real schema and apply the numbered migrations once, in order. For the safe offline-sales and archive protections, apply `001_idempotent_fiado_sale.sql` first and `003_sync_and_archive_guards.sql` second. Migration `003_sync_and_archive_guards.sql` also installs the safe whole-unit product guard; `002_whole_units_and_fifo_view.sql` can be used separately when only that guard is needed. These SQL files are prepared in the repository; they are **not** applied automatically to your Supabase project.
+> **Warning:** pasting the whole `schema.sql` is only for a **new, empty** project. For a database that already exists, do not re-run it: review the real schema and apply the numbered migrations once, in order. For the safe offline-sales and archive protections, apply `001_idempotent_fiado_sale.sql` first then `003_sync_and_archive_guards.sql` and `004_grants_and_sync_errors.sql`. Migration `003_sync_and_archive_guards.sql` also installs the safe whole-unit product guard; `002_whole_units_and_fifo_view.sql` can be used separately when only that guard is needed. These SQL files are prepared in the repository; they are **not** applied automatically to your Supabase project.
 
 For a new project, open **SQL Editor → New query**, paste the whole content of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**. It creates all tables, the security policies, and the database rules (see [Database overview](#database-overview)).
 
@@ -193,6 +198,8 @@ FIA'O includes Google, Apple, Facebook, and Microsoft (Azure) sign-in buttons. T
 3. In the provider's developer console, register Supabase's callback URL: `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
 4. Add the website address and `com.fiao.panama://auth` to Supabase **Authentication → URL Configuration → Redirect URLs**.
 
+**Google on Android** uses the phone's own account picker instead of the browser (`src/native/googleAuth.js`). It needs two OAuth clients in Google Cloud: a *Web* client, whose ID is written in that file and must be the one configured in Supabase, and an *Android* client with the package name `com.fiao.panama` and the SHA-1 of the key that signs the APK. If either does not match, Google closes the picker with an error.
+
 Provider availability is controlled in Supabase; no build-time feature flag or rebuild is needed when enabling a configured provider. See the [Supabase social sign-in guide](https://supabase.com/docs/guides/auth/social-sign-in) for provider-specific setup.
 
 ### Quick check
@@ -205,7 +212,7 @@ Sign up with a real email address, enter the 6-digit code, complete the Setup sc
 |---|---|---|
 | `VITE_SUPABASE_URL` | Yes | Project URL of your Supabase project. |
 | `VITE_SUPABASE_ANON_KEY` | Yes | Public anon (or publishable) key. Safe for the browser because Row Level Security protects the data. |
-| `VITE_APP_URL` | No | Public address of the web (for example `https://YOUR-USER.github.io/Fia-O`). The Android app uses it for links that open outside the app, such as password reset. |
+| `VITE_APP_URL` | No | Public address of the web (for example `https://YOUR-USER.github.io/YOUR-REPOSITORY`). The Android app uses it for links that open outside the app, such as password reset. |
 | `VITE_UPDATES_URL` | No | Address of the Vercel deployment that serves `/api/version` (Android app updates). If empty, the app reads the `app_releases` table in Supabase directly. |
 | `VITE_BASE` | No | Overrides the publishing path. By default it is `/` locally and in Vercel, and `/<repository-name>/` in GitHub Pages (taken from `GITHUB_REPOSITORY`; use `VITE_BASE` for a custom domain). |
 
@@ -249,9 +256,9 @@ The web is not affected: everything below only runs when `IS_NATIVE` is true. Co
 - **Offline writing.** Creates, edits, archives and profile/setup changes go into the local queue first and are sent when there is a connection (in order, with automatic retries). Credit sales from inventory always carry a stable idempotency key. If the safe sale RPC is missing, FIA'O rejects the sale for review instead of retrying through the old non-idempotent signature. The queue survives closing the app and rebooting.
 - **Status.** A small pill at the top-left shows *offline*, *syncing*, *changes to review* or *update available*. Tapping it (or **More → Sync and updates**) opens the panel: connection, last sync, pending changes, history and updates. Records not yet in the cloud show a *Pending* / *Review* tag.
 - **Conflicts and rejections.** If a customer or product was changed on another device after you edited it offline, nothing is overwritten: the change waits in the panel and you choose *Keep server version* or *Use my version*. If a credit rule refuses a queued change (limit, payment higher than the debt, stock), it is kept for review with the reason. Edits made while online are applied directly (last write wins).
-- **Central history.** A new Supabase project receives section 14 from `supabase/schema.sql`. On an existing project, apply migration `001_idempotent_fiado_sale.sql` and then `003_sync_and_archive_guards.sql`. The latter serializes duplicate sync requests, updates `apply_sync_op` to call the idempotent sale function, and blocks archiving a customer while a balance is still owed. Without section 14, ordinary legacy writes can still work, but inventory credit sales fail safely unless the idempotent sale RPC is installed.
+- **Central history.** A new Supabase project receives section 14 from `supabase/schema.sql`. On an existing project, apply migration `001_idempotent_fiado_sale.sql` and then `003_sync_and_archive_guards.sql`. The latter serializes duplicate sync requests, updates `apply_sync_op` to call the idempotent sale function, and blocks archiving a customer while a balance is still owed. Then apply `004_grants_and_sync_errors.sql`, which makes a temporary server failure stay in the queue instead of being recorded as a rejection. Without section 14, ordinary legacy writes can still work, but inventory credit sales fail safely unless the idempotent sale RPC is installed.
 - **Security.** Each user's local data is stored under their own id. Signing out clears that user's local mirror and profile cache, while unresolved operations are preserved for that same user. Android's app sandbox and `allowBackup=false` limit access from other apps and backups, but FIA'O does not yet encrypt IndexedDB data at rest. Use a device lock and avoid shared or rooted devices for accounts containing sensitive customer data.
-- **Tests.** `npm test` runs the automatic tests of the sync engine, the pending-changes layer, the version check and the Vercel functions.
+- **Tests.** `npm test` runs the sync engine and the pending-changes layer both with fakes and end to end against the real SQL functions.
 
 ## Updating the Android app
 
@@ -286,7 +293,7 @@ The app checks for a new version when it opens and every few hours. An optional 
 The app uses client-side routing, so the repository includes a `vercel.json` that sends every route to `index.html`:
 
 ```json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{ "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }] }
 ```
 
 Every push to the main branch redeploys automatically. After changing environment variables in Vercel, redeploy so the new values are included in the build. Check Vercel's current terms for the free plan (it is meant for non-commercial projects).
@@ -297,7 +304,11 @@ Every push to the main branch redeploys automatically. After changing environmen
 .
 ├── public/                  # Static files: logos (SVG and PNG), manifest.json
 ├── supabase/
-│   └── schema.sql           # Whole database: tables, security policies, triggers, functions
+│   ├── schema.sql           # Whole database for a NEW project: tables, security policies, triggers, functions
+│   └── migrations/          # Changes for a database that already has data (see docs/)
+├── api/                     # Vercel functions: published Android version
+├── tests/                   # Unit, SQL and sync tests; e2e/ (browser); support/ (simulated Supabase)
+├── docs/                    # Database compatibility and audits
 ├── src/
 │   ├── main.jsx             # App entry point
 │   ├── App.jsx              # Providers and routes
@@ -310,7 +321,9 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   │   ├── productsApi.js       # Products and the credit sale from inventory
 │   │   ├── dashboardApi.js      # Everything the dashboard and the bell need
 │   │   ├── setupApi.js          # Saves the first-time setup in one step
-│   │   └── contactApi.js        # Saves Contact messages
+│   │   ├── contactApi.js        # Saves Contact messages
+│   │   ├── releasesApi.js       # Latest published Android version
+│   │   └── writes.js            # Safe writes: a lost response never duplicates a record
 │   ├── contexts/            # Session (AuthContext), language and light / dark theme
 │   ├── lib/                 # Business rules and helpers (pure functions, no UI)
 │   │   ├── credit.js            # Credit rules: balances, statuses, limits, money and date helpers
@@ -322,12 +335,16 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   │   ├── settings.js          # Profile, credit rules and setup validation
 │   │   ├── contact.js           # Contact form validation
 │   │   ├── env.js               # Every VITE_ variable, read in one place
+│   │   ├── supabaseFetch.js     # Timeouts and expired sessions for every request
+│   │   ├── apiError.js          # Technical errors turned into messages people understand
+│   │   ├── useDialog.js         # Focus, Esc and scroll of every modal window
 │   │   ├── translations.js      # Spanish / English texts
 │   │   └── query-client.js      # TanStack Query configuration
 │   ├── tour/                # The guided tutorial (steps, overlay, provider, translations)
+│   ├── offline/             # Android app only: local copy, queue of changes and sync engine
 │   ├── native/              # Android app only (Capacitor): bottom bar, splash, back button, mobile screens
 │   ├── pages/               # One file per screen
-│   └── components/          # Navbar, Footer, NotificationBell, ProtectedRoute, ProfileGate, ui/ (shadcn)
+│   └── components/          # Navbar, Footer...; shared/ (reused pieces), ui/ (shadcn) and one folder per area
 ├── vercel.json              # Routing rule for Vercel
 ├── vite.config.js           # Vite config (includes the "@/" alias for src/)
 └── tailwind.config.js
@@ -402,7 +419,7 @@ Every table has Row Level Security: a merchant only reads and changes rows where
 - Product images are added by link; uploading photos is not available yet.
 - The *Digital Catalog* card in Products is a placeholder for a future feature.
 - Notifications appear only inside the app (the bell); there are no push notifications or emails.
-- `npm test` ejecuta las pruebas automatizadas del motor offline, las reglas de negocio, las rutas de API y los contratos de seguridad.
+- An amount such as `1,450` is ambiguous (1450 or 1.45), so it is rejected with an explanation. Write `1450` or `1,450.00`.
 
 ## Notes for contributors
 
@@ -411,13 +428,12 @@ Every table has Row Level Security: a merchant only reads and changes rows where
 - Colors come from CSS variables defined in `src/index.css` (`var(--text)`, `var(--surface)`, `var(--page-bg)`…), each with a light and a dark value. Use them instead of fixed colors so the dark theme keeps working.
 - Imports use the `@/` alias for `src/`.
 - Comments in the source are written for beginners: explain the *why*, not just the *what*.
-- Before opening a pull request run `npm run lint` and `npm run build`.
+- Before opening a pull request run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` and `npm run build`.
 
 ## License
 
 No license has been chosen yet. Until one is added, all rights are reserved by the author.
-volver a actualizar la web
 
 ## Project status and database compatibility
 
-`Fiao.test` is the primary repository and replaces the previous `Fia-O` codebase for continued development. Before deploying it against an existing Supabase project, review the migration order, the old-client incompatibility, and the Android release setup in [`docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md`](docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md). Do not run the complete `supabase/schema.sql` against a database that already contains data; use reviewed, pending migrations only.
+[`Fia-O`](https://github.com/rc3dl/Fia-O) is the original, official repository. `Fiao.test` is where changes are tried out and verified; it does not replace it. Before deploying against an existing Supabase project, review the migration order, which old app versions stop working, and the Android release setup in [`docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md`](docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md). Do not run the complete `supabase/schema.sql` against a database that already contains data; use reviewed, pending migrations only.
