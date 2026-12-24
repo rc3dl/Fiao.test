@@ -29,6 +29,10 @@ function validateRelease(b, supabaseUrl) {
   const code = typeof b.version_code === "string" && /^\d{1,10}$/.test(b.version_code) ? Number(b.version_code) : b.version_code;
   if (!Number.isSafeInteger(code) || code <= 0 || code > 2100000000) {
     problems.push("version_code must be a positive integer");
+  } else {
+    // Mismo cálculo que android/app/build.gradle. Un código equivocado y obligatorio dejaría bloqueados todos los teléfonos.
+    const [major, minor, patch] = String(b.version_name).trim().split(/[-+.]/).map(Number);
+    if (minor > 99 || patch > 99 || code !== major * 10000 + minor * 100 + patch) problems.push("version_code must match version_name (1.2.3 -> 10203)");
   }
   if (!isTrustedReleaseUrl(b.apk_url, supabaseUrl)) {
     problems.push("apk_url must be an HTTPS APK in this project's app-releases bucket");

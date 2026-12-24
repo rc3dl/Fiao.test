@@ -15,7 +15,7 @@
 .fiao-panama-map-eyebrow {
   display: inline-block;
   margin-bottom: 9px;
-  color: #F9D103;
+  color: #FFE45C;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .16em;
@@ -195,11 +195,13 @@
   width: 100%;
   min-width: 0;
   border: 0;
-  outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 16px; /* con menos, el iPhone amplía la página al tocar el campo */
 }
+.fiao-panama-map-search input:focus-visible { outline: none; box-shadow: none; }
+.fiao-panama-map-search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (min-width: 720px) { .fiao-panama-map-search input { font-size: 13px; } }
 .fiao-panama-map-search input::placeholder { color: var(--text-faint); }
 .fiao-panama-map-search button {
   display: grid;
@@ -212,6 +214,7 @@
 }
 .fiao-panama-map-filters {
   display: flex;
+  flex-shrink: 0; /* sin esto la lista de abajo los aplasta */
   gap: 6px;
   overflow-x: auto;
   padding: 1px 0 4px;
@@ -219,12 +222,13 @@
 }
 .fiao-panama-map-filters button {
   flex: 0 0 auto;
-  padding: 6px 9px;
+  min-height: 32px;
+  padding: 6px 11px;
   border: 1px solid var(--border-cream);
   border-radius: 999px;
   background: var(--surface-alt);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -330,8 +334,8 @@
 .fiao-panama-map-selected > button { color: var(--text-muted); }
 .fiao-panama-map-note {
   margin: 12px 5px 0;
-  color: rgba(255,255,255,.72);
-  font-size: 10px;
+  color: rgba(255,255,255,.92);
+  font-size: 11px;
   line-height: 1.55;
 }
 .fiao-panama-map .maplibregl-ctrl-attrib {

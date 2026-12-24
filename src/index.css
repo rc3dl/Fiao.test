@@ -92,12 +92,13 @@
 }:root {
   --page-bg: #B91C1C;      --navbar-bg: #B91C1C;
   --surface: #FFFBEB;      --surface-alt: #FFFDF0;     --white: #FFFFFF;
-  --text: #2D2926;         --text-muted: #6B6357;      --text-faint: #9A8F7A;
+  --text: #2D2926;         --text-muted: #6B6357;      --text-faint: #766C58;
   --accent-text: #B91C1C;  --on-yellow: #2D2926;       --btn-solid: #2D2926;
   --border-cream: #F0E6C5;
   --ok-bg: #D1FAE5;   --ok-text: #065F46;
   --warn-bg: #FEF3C7; --warn-text: #92400E;
   --bad-bg: #FEE2E2;  --bad-text: #991B1B;
+  --switch-off: #8A7F6C;   --focus: #2D2926;           --focus-halo: #F9D103;
 }
 
 .dark {
@@ -110,7 +111,25 @@
   --ok-bg: #143D2E;   --ok-text: #86E0B7;
   --warn-bg: #4A3512; --warn-text: #F2C766;
   --bad-bg: #4D2020;  --bad-text: #F4A6A6;
+  --switch-off: #6B5F55;   --focus: #F9D103;           --focus-halo: #1B1614;
 }
+
+/* Foco del teclado: línea oscura con halo amarillo, así se ve igual sobre crema y sobre rojo. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-halo);
+}
+[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+/* Enlace "Saltar al contenido": fuera de la vista hasta que recibe el foco */
+.fiao-skip {
+  position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 18px; border-radius: 9999px;
+  background-color: #F9D103; color: #2D2926; font-size: 14px; font-weight: 700; transform: translateY(-200%);
+}
+.fiao-skip:focus { transform: none; }
+/* Campos con icono: se marca la caja entera y no solo el texto */
+.fiao-field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fiao-field input:focus-visible { outline: none; box-shadow: none; }
 
 /* =====================================================================
    FIA'O · Android
@@ -213,7 +232,7 @@ html.is-native [data-tour="bell"] [role="dialog"] {
               inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 
   transition: transform 0.3s var(--ease-out), opacity 0.2s;
-  animation: fiao-dock-in 0.5s var(--ease-out) both;
+  animation: fiao-dock-in 0.5s var(--ease-out) backwards; /* "both" dejaría fija la posición final y no se podría ocultar con el teclado */
 }
 
 .fiao-tab {
@@ -229,7 +248,7 @@ html.is-native [data-tour="bell"] [role="dialog"] {
   transition: max-width 0.38s var(--ease-out), opacity 0.2s;
 }
 .fiao-tab.is-active .fiao-tab-label { max-width: 86px; opacity: 1; }
-html[data-kb] .fiao-dock { transform: translateY(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+html[data-kb] .fiao-dock { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 html[data-kb] [data-tour="clients-new"] { opacity: 0; pointer-events: none; }
 
 /* ---- Hojas inferiores (Más, confirmaciones y ventanas de Clientes/Productos) ---- */
@@ -270,7 +289,7 @@ html.is-native .fixed.inset-0 > [role="dialog"]::before {
 .fiao-btn { height: 50px; border-radius: 9999px; font-weight: 800; font-size: 14px; }
 .fiao-btn-ghost { background-color: var(--surface); color: var(--text); border: 1px solid var(--border-cream); }
 .fiao-toast {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 90;
+  position: fixed; left: 16px; right: 16px; width: fit-content; margin-inline: auto; z-index: 90;
   bottom: calc(var(--dock-h) + var(--sab) + 30px);
   padding: 10px 18px; border-radius: 9999px; font-size: 13px; font-weight: 700;
   background-color: #2D2926; color: #fff; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
@@ -286,7 +305,8 @@ html.is-native .fixed.inset-0 > [role="dialog"]::before {
 }
 .dark .fiao-stitch::after { border-color: rgba(240, 137, 127, 0.3); }
 .fiao-marker { background: linear-gradient(transparent 60%, rgba(249, 209, 3, 0.9) 60%, rgba(249, 209, 3, 0.9) 92%, transparent 92%); padding: 0 0.12em; }
-.fiao-snap { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.dark .fiao-marker { background: linear-gradient(transparent 82%, #F9D103 82%, #F9D103 92%, transparent 92%); } /* fino: el número es claro y no debe pisar el amarillo */
+.fiao-snap { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; padding-bottom: 6px; scrollbar-width: none; }
 .fiao-snap::-webkit-scrollbar { display: none; }
 .fiao-debtor { flex: 0 0 76%; scroll-snap-align: start; border-radius: 26px; padding: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
 .fiao-quick { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 24px; min-height: 68px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1); }
@@ -589,12 +609,6 @@ html.is-native .fiao-auth-panel a { padding-block: 0.35rem; display: inline-bloc
   background-color: hsl(var(--accent));
   border-color: hsl(var(--border));
 }
-.auth-theme-toggle:focus-visible,
-.auth-language-toggle:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
 /* Los botones sociales también cambian de superficie en el modo oscuro. */
 .oauth-provider-button {
   color: hsl(var(--foreground)) !important;

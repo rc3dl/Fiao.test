@@ -50,7 +50,7 @@ export function drawReportPdf(doc, tables) {
     { title: tables.headers[1], x: 105, max: 20 },
     { title: tables.headers[2], x: 215, max: 30 },
     { title: tables.headers[5], x: 375, max: 10 },
-    { title: tables.headers[4], x: right, max: 14, align: "right" },
+    { title: tables.headers[4], x: right, max: Infinity, align: "right" },
   ];
   const pick = [0, 1, 2, 5, 4]; // qué celda va en cada columna
   let y = 50;

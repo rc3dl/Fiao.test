@@ -70,7 +70,9 @@ export function LanguageProvider({ children }) {
     return result;
   }, [language]);
 
-  const value = useMemo(() => ({ language, setLanguage, toggleLanguage, t }), [language, setLanguage, toggleLanguage, t]);
+  // locale: formato de fechas del idioma elegido
+  const locale = language === 'es' ? 'es-PA' : 'en-GB';
+  const value = useMemo(() => ({ language, locale, setLanguage, toggleLanguage, t }), [language, locale, setLanguage, toggleLanguage, t]);
 
   React.useEffect(() => { document.documentElement.lang = language; }, [language]);
 

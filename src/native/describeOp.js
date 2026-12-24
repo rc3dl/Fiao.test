@@ -1,4 +1,5 @@
 // Textos legibles para el panel de sincronización (puro: se puede probar sin la app).
+import { lineCents } from "../lib/products.js";
 
 const TEXT = {
   es: {
@@ -8,10 +9,10 @@ const TEXT = {
     "product.create": (n) => `Nuevo producto${n ? `: ${n}` : ""}`,
     "product.update": (n) => `Producto editado${n ? `: ${n}` : ""}`,
     "product.archive": (n) => `Producto quitado${n ? `: ${n}` : ""}`,
-    "credit.fiado": (n, a) => `Fiado de ${a}`,
-    "credit.pago": (n, a) => `Pago de ${a}`,
-    "sale.fiado": () => "Venta fiada",
-    "reminder.log": () => "Recordatorio enviado",
+    "credit.fiado": (n, a) => `Fiado de ${a}${n ? ` a ${n}` : ""}`,
+    "credit.pago": (n, a) => `Pago de ${a}${n ? ` de ${n}` : ""}`,
+    "sale.fiado": (n, a) => `Venta fiada${a ? ` de ${a}` : ""}${n ? ` a ${n}` : ""}`,
+    "reminder.log": (n) => `Recordatorio enviado${n ? ` a ${n}` : ""}`,
     "profile.update": () => "Ajustes del negocio",
   },
   en: {
@@ -21,18 +22,32 @@ const TEXT = {
     "product.create": (n) => `New product${n ? `: ${n}` : ""}`,
     "product.update": (n) => `Product edited${n ? `: ${n}` : ""}`,
     "product.archive": (n) => `Product removed${n ? `: ${n}` : ""}`,
-    "credit.fiado": (n, a) => `Credit of ${a}`,
-    "credit.pago": (n, a) => `Payment of ${a}`,
-    "sale.fiado": () => "Credit sale",
-    "reminder.log": () => "Reminder sent",
+    "credit.fiado": (n, a) => `Credit of ${a}${n ? ` to ${n}` : ""}`,
+    "credit.pago": (n, a) => `Payment of ${a}${n ? ` from ${n}` : ""}`,
+    "sale.fiado": (n, a) => `Credit sale${a ? ` of ${a}` : ""}${n ? ` to ${n}` : ""}`,
+    "reminder.log": (n) => `Reminder sent${n ? ` to ${n}` : ""}`,
     "profile.update": () => "Business settings",
   },
 };
 
-export function describeOp(op, language, money = (v) => String(v)) {
+// Importe estimado de una venta pendiente, con los precios guardados en el teléfono. null si falta algún producto.
+function saleTotal(items, products) {
+  let cents = 0;
+  for (const item of items || []) {
+    const product = products.find((p) => p.id === item.product_id);
+    if (!product) return null;
+    cents += lineCents(product.price, item.quantity);
+  }
+  return cents / 100;
+}
+
+// data = copia local { clients, products }: sirve para decir de quién es el fiado o el pago.
+export function describeOp(op, language, money = (v) => String(v), data = null) {
   const texts = TEXT[language] || TEXT.en;
-  const name = op.payload?.name || op.before?.name || "";
-  const amount = op.payload?.amount !== undefined ? money(Number(op.payload.amount)) : "";
+  const client = op.payload?.client_id && data?.clients?.find((c) => c.id === op.payload.client_id);
+  const name = op.payload?.name || op.before?.name || client?.name || "";
+  const value = op.type === "sale.fiado" ? saleTotal(op.payload?.items, data?.products || []) : op.payload?.amount;
+  const amount = value === undefined || value === null ? "" : money(Number(value));
   return (texts[op.type] || (() => op.type))(name, amount);
 }
 

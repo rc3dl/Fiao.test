@@ -3,13 +3,12 @@
 // La versión nueva debe estar firmada con la misma llave y tener un número de versión mayor: así se actualiza
 // sin desinstalar y se conservan los datos.
 import { App } from "@capacitor/app";
-import { supabase } from "@/api/supabaseClient";
+import { fetchLatestAndroidRelease } from "@/api/releasesApi";
 import { UPDATES_URL, SUPABASE_URL } from "@/lib/env";
 import { isTrustedReleaseUrl } from "@/lib/trustedReleaseUrl";
 import { compareReleases } from "@/lib/versions";
 import { openExternal } from "@/native/openExternal";
 
-const COLUMNS = "version_name, version_code, apk_url, notes_es, notes_en, mandatory, created_at";
 const EVERY_MS = 6 * 60 * 60 * 1000;
 
 const INITIAL = { status: "idle", installed: null, latest: null, mandatory: false, checkedAt: null, downloadStarted: false, downloadError: null };
@@ -31,15 +30,7 @@ async function fetchLatest() {
     if (!response.ok) throw new Error("updates");
     return (await response.json()).latest ?? null;
   }
-  const { data, error } = await supabase
-    .from("app_releases")
-    .select(COLUMNS)
-    .eq("platform", "android")
-    .eq("published", true)
-    .order("version_code", { ascending: false })
-    .limit(1);
-  if (error) throw new Error(error.message);
-  return data?.[0] ?? null;
+  return fetchLatestAndroidRelease();
 }
 
 // Busca una versión nueva. Con force = false no repite la consulta si se hizo hace poco.

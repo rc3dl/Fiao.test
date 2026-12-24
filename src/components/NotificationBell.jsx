@@ -10,10 +10,10 @@ const MAX_SHOWN = 8;
 
 // La campana del Navbar: avisa de cuentas vencidas y productos que se acaban.
 export default function NotificationBell({ defaultOpen = false }) {
-    const { t, language } = useLanguage();
+  const { t, language } = useLanguage();
   const [open, setOpen] = useState(defaultOpen);
   const ref = useRef(null);
-  const { data, isLoading, isError } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard, staleTime: 60_000 });
+  const { data, isError } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard, staleTime: 60_000 });
 
   const enabled = data?.settings?.notifications_enabled ?? true;
   const alerts = useMemo(() => (data && enabled ? buildAlerts(data, language) : []), [data, enabled, language]);
@@ -38,15 +38,15 @@ export default function NotificationBell({ defaultOpen = false }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        aria-label={alerts.length ? t(`Notifications (${alerts.length})`) : t("Notifications")}
+        aria-label={alerts.length ? t("Notifications: {count}", { count: alerts.length }) : t("Notifications")}
         aria-expanded={open}
-        aria-haspopup="true"
-        className="relative w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition"
+        className="relative w-11 h-11 rounded-full flex items-center justify-center hover:bg-white/10 transition"
       >
         <Bell className="w-4 h-4 text-white" />
         {alerts.length > 0 && (
           <span
-            className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center"
+            aria-hidden="true"
+            className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center"
             style={{ backgroundColor: "#F9D103", color: "#2D2926" }}
           >
             {badgeText(alerts.length)}
@@ -66,9 +66,9 @@ export default function NotificationBell({ defaultOpen = false }) {
           </div>
 
           <div className="max-h-96 overflow-y-auto">
-            {isLoading ? (
+            {!data && !isError ? (
               <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--text-muted)" }}>{t("Loading...")}</p>
-            ) : isError ? (
+            ) : !data ? (
               <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--bad-text)" }}>{t("Could not load your alerts.")}</p>
             ) : !enabled ? (
               <div className="px-4 py-6 text-center">
@@ -85,13 +85,13 @@ export default function NotificationBell({ defaultOpen = false }) {
                   <Link key={a.id} to={a.to} onClick={() => setOpen(false)} className="flex items-start gap-3 px-4 py-3 hover:bg-black/5" style={{ borderBottom: "1px solid var(--border-cream)" }}>
                     <span className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: dot[a.type] }} />
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{t(a.title)}</span>
-                      <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{t(a.detail)}</span>
+                      <span className="block text-sm font-semibold" style={{ color: "var(--text)" }}>{a.title}</span>
+                      <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{a.detail}</span>
                     </span>
                   </Link>
                 ))}
                 {alerts.length > MAX_SHOWN && (
-                  <p className="px-4 py-3 text-xs text-center" style={{ color: "var(--text-faint)" }}>
+                  <p className="px-4 py-3 text-xs text-center" style={{ color: "var(--text-muted)" }}>
                     +{alerts.length - MAX_SHOWN} {t("more. See Clients and Products for the full list.")}
                   </p>
                 )}

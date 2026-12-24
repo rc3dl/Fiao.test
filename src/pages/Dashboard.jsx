@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import QueryNotice from "@/components/shared/QueryNotice";
 import { Wallet, Package, Users, BarChart3, Mail, TrendingUp, Banknote, AlertTriangle, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchDashboard } from "@/api/dashboardApi";
-import { money, summarize, rankDebtors, relativeDay, todayPanama, firstName } from "@/lib/credit";
+import { money, pendingFor, summarize, rankDebtors, relativeDay, todayPanama, firstName } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
 import MobileDashboard from "@/native/MobileDashboard";
@@ -19,38 +20,38 @@ const QUICK_LINKS = [
   { label: "Contact", path: "/contact", icon: Mail, desc: "Get help and check the FAQs." },
 ];
 
+// Mientras no hay datos se muestra "—", nunca un cero que parecería real.
+const EMPTY = { clients: [], entries: [], names: {}, lowStock: [] };
+
 const card = { backgroundColor: "var(--surface)" };
 const inner = { backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" };
 
 export default function Dashboard() {
-    const { t, language } = useLanguage();
+  const { t, locale } = useLanguage();
   const { user } = useAuth();
-  const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard });
-
-  const clients = data?.clients ?? [];
-  const entries = data?.entries ?? [];
-  const names = data?.names ?? {};
-  const lowStock = data?.lowStock ?? [];
+  const query = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard });
+  const { clients, entries, names, lowStock } = query.data ?? EMPTY;
+  const ready = Boolean(query.data);
   const today = todayPanama();
 
-  const overview = useMemo(() => summarize(clients, entries), [clients, entries]);
+  const overview = useMemo(() => summarize(clients, entries, today), [clients, entries, today]);
   const debtors = useMemo(() => rankDebtors(clients), [clients]);
 
   const name = user?.store_name || firstName(user?.full_name);
-  const dash = (value) => (isLoading || isError ? "—" : value);
+  const dash = (value) => (ready ? value : "—");
 
   const stats = [
     { label: "Outstanding Debt", value: dash(money(overview.outstanding)), icon: TrendingUp, color: "var(--accent-text)" },
-    { label: "Payments Today", value: dash(money(overview.paymentsToday)), icon: Banknote, color: "#059669" },
+    { label: "Payments Today", value: dash(money(overview.paymentsToday)), icon: Banknote, color: "var(--ok-text)" },
     { label: "Customers with Debt", value: dash(overview.customersWithDebt), icon: Users, color: "var(--text)" },
     { label: "Overdue", value: dash(overview.overdueCustomers), icon: AlertTriangle, color: "var(--accent-text)" },
   ];
 
   // Pequeño dato en vivo bajo algunos accesos rápidos.
-  const hints = isLoading || isError ? {} : {
-    "/credit": overview.overdueCustomers > 0 ? t(`${overview.overdueCustomers} overdue`) : "",
-    "/clients": t(`${clients.length} ${clients.length === 1 ? "customer" : "customers"}`),
-    "/products": lowStock.length > 0 ? t(`${lowStock.length} running low`) : "",
+  const hints = !ready ? {} : {
+    "/credit": overview.overdueCustomers > 0 ? t("{count} overdue", { count: overview.overdueCustomers }) : "",
+    "/clients": t(clients.length === 1 ? "1 customer" : "{count} customers", { count: clients.length }),
+    "/products": lowStock.length > 0 ? t("{count} running low", { count: lowStock.length }) : "",
   };
 
   // Android: presentación propia para el teléfono (mismos datos, otro diseño).
@@ -60,7 +61,7 @@ export default function Dashboard() {
         <Navbar />
         <main className="flex-1">
           <MobileDashboard
-            name={name} isLoading={isLoading} isError={isError} error={error} refetch={refetch}
+            name={name} query={query}
             overview={overview} debtors={debtors} entries={entries} names={names}
             lowStock={lowStock} clients={clients} today={today}
           />
@@ -78,29 +79,22 @@ export default function Dashboard() {
           {/* Welcome */}
           <div className="mb-8">
             <h1 className="text-white font-bold text-3xl sm:text-4xl" style={{ fontFamily: "Poppins" }}>
-              {name ? t(`Welcome back, ${name} 👋`) : t("Welcome back 👋")}
+              {name ? t("Welcome back, {name} 👋", { name }) : t("Welcome back 👋")}
             </h1>
-            <p className="text-white/80 mt-2">
+            <p className="text-white mt-2">
               {t("Manage your fiado, manage your business. Here's your overview for today.")}
             </p>
           </div>
 
-          {isError && (
-            <div role="alert" className="mb-6 rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3" style={{ backgroundColor: "var(--bad-bg)" }}>
-              <p className="text-sm font-semibold" style={{ color: "var(--bad-text)" }}>{t("Could not load your numbers:")} {t(error.message)}</p>
-              <button onClick={() => refetch()} className="px-4 py-1.5 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#B91C1C" }}>
-                {t("Try again")}
-              </button>
-            </div>
-          )}
+          <QueryNotice query={query} failed="Could not load your numbers:" />
 
           {/* Low stock alert */}
           {lowStock.length > 0 && (
             <Link to="/products" className="mb-6 rounded-2xl px-5 py-4 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
-              <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
+              <p className="min-w-0 break-words text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
                 {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
                 {lowStock.slice(0, 3).map((p) => p.name).join(", ")}
-                {lowStock.length > 3 ? ` ${t(`and ${lowStock.length - 3} more`)}` : ""}
+                {lowStock.length > 3 ? ` ${t("and {count} more", { count: lowStock.length - 3 })}` : ""}
               </p>
               <ArrowRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--warn-text)" }} />
             </Link>
@@ -109,26 +103,26 @@ export default function Dashboard() {
           {/* Stats */}
           <div data-tour="dash-stats" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
             {stats.map((s) => (
-              <div key={s.label} className="p-4 rounded-2xl" style={card}>
-                <s.icon className="w-5 h-5 mb-2" style={{ color: s.color }} />
-                <p className="font-bold text-xl" style={{ color: "var(--text)" }}>{s.value}</p>
+              <div key={s.label} className="min-w-0 p-4 rounded-2xl" style={card}>
+                <s.icon className="w-5 h-5 mb-2" style={{ color: s.color }} aria-hidden="true" />
+                <p className="font-bold text-xl break-words" style={{ color: "var(--text)" }}>{s.value}</p>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>{t(s.label)}</p>
               </div>
             ))}
           </div>
 
           {/* To collect + Recent activity */}
-          {!isLoading && !isError && (
+          {ready && (
             <div className="grid lg:grid-cols-2 gap-5 mb-8">
-              <div data-tour="dash-collect" className="rounded-2xl p-5" style={card}>
-                <div className="flex items-center justify-between mb-4">
+              <div data-tour="dash-collect" className="min-w-0 rounded-2xl p-5" style={card}>
+                <div className="flex items-center justify-between mb-3">
                   <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Who to collect")}</h2>
-                  <Link to="/clients" className="text-sm font-semibold flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
+                  <Link to="/clients" className="text-sm font-semibold flex min-h-11 items-center gap-1" style={{ color: "var(--accent-text)" }}>
                     {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
                 {debtors.length === 0 ? (
-                  <p className="text-sm" style={{ color: "var(--text-faint)" }}>
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
                     {clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}
                   </p>
                 ) : (
@@ -137,26 +131,26 @@ export default function Dashboard() {
                       <Link key={d.id} to="/clients" className="flex items-center justify-between gap-3 p-3 rounded-xl" style={inner}>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>{d.name}</p>
-                          <p className="text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-faint)" }}>
-                            {d.overdue > 0 ? t(`Overdue ${money(d.overdue)}`) : d.daysPending > 0 ? t(`Pending for ${d.daysPending} ${d.daysPending === 1 ? "day" : "days"}`) : t("Pending since today")}
+                          <p className="text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>
+                            {pendingFor(d, t)}
                           </p>
                         </div>
-                        <span className="text-sm font-bold" style={{ color: "var(--accent-text)" }}>{money(d.balance)}</span>
+                        <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--accent-text)" }}>{money(d.balance)}</span>
                       </Link>
                     ))}
                   </div>
                 )}
               </div>
 
-              <div data-tour="dash-activity" className="rounded-2xl p-5" style={card}>
-                <div className="flex items-center justify-between mb-4">
+              <div data-tour="dash-activity" className="min-w-0 rounded-2xl p-5" style={card}>
+                <div className="flex items-center justify-between mb-3">
                   <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Recent activity")}</h2>
-                  <Link to="/credit" className="text-sm font-semibold flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
+                  <Link to="/credit" className="text-sm font-semibold flex min-h-11 items-center gap-1" style={{ color: "var(--accent-text)" }}>
                     {t("Debts & payments")} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
                 {entries.length === 0 ? (
-                  <p className="text-sm" style={{ color: "var(--text-faint)" }}>{t("No activity yet.")}</p>
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>{t("No activity yet.")}</p>
                 ) : (
                   <div className="space-y-2">
                     {entries.slice(0, 5).map((a) => (
@@ -164,7 +158,7 @@ export default function Dashboard() {
                         <p className="text-sm font-medium" style={{ color: "var(--text)" }}>
                           {names[a.client_id] || t("Client")}, {a.kind === "pago" ? t("Paid") : t("New debt")} {money(a.amount)}
                         </p>
-                        <p className="text-xs mt-0.5" style={{ color: "var(--text-faint)" }}>{t(relativeDay(a.created_at, today, language === "es" ? "es-PA" : "en-GB"))}</p>
+                        <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{t(relativeDay(a.created_at, today, locale))}</p>
                       </div>
                     ))}
                   </div>

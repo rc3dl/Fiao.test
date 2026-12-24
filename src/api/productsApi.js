@@ -1,11 +1,10 @@
 // Conversaciones con la base de datos sobre productos y ventas fiadas.
 import { supabase } from "@/api/supabaseClient";
 import { mutate, newId, readOrLocal } from "@/offline";
+import { insertOnce, unconfirmed, updateOne } from "@/api/writes";
+import { ApiError, isMissingFunction, isNetworkError, toApiError } from "@/lib/apiError";
+import { changedFields } from "@/lib/changedFields";
 import { fetchAllPages } from "@/lib/supabasePagination";
-
-function check(error) {
-  if (error) throw new Error(error.message);
-}
 
 // Cuando cambia el inventario hay que refrescar estas pantallas.
 export const PRODUCT_KEYS = [["products"], ["dashboard"]];
@@ -30,27 +29,31 @@ export function fetchProducts() {
   );
 }
 
-export async function addProduct(values) {
-  const id = newId();
-  return mutate({ type: "product.create", table: "products", record_id: id, group: `products:${id}`, payload: values }, async () => {
-    const { error } = await supabase.from("products").insert(values);
-    check(error);
-  });
+// request_id: la pantalla genera uno por alta y lo repite si el usuario reintenta (así no se duplica el producto).
+/** @param {{ request_id?: string, [field: string]: any }} product */
+export async function addProduct({ request_id, ...values }) {
+  const id = request_id || newId();
+  return mutate({ type: "product.create", table: "products", record_id: id, group: `products:${id}`, payload: values }, () =>
+    insertOnce("products", { id, ...values })
+  );
 }
 
-export async function editProduct(id, values) {
-  return mutate({ type: "product.update", table: "products", record_id: id, group: `products:${id}`, payload: values }, async () => {
-    const { error } = await supabase.from("products").update(values).eq("id", id);
-    check(error);
-  });
+// before = el producto tal como se abrió. Solo se envían los campos que cambiaron:
+// así, corregir un nombre no pisa el stock que otra venta acaba de descontar.
+export async function editProduct(before, values) {
+  const changes = changedFields(before, values);
+  if (!Object.keys(changes).length) return undefined;
+  const { id } = before;
+  return mutate({ type: "product.update", table: "products", record_id: id, group: `products:${id}`, payload: changes }, () =>
+    updateOne("products", id, changes)
+  );
 }
 
 // Un producto que ya se vendió no se borra: se archiva (las ventas pasadas conservan su historial).
 export async function archiveProduct(id) {
-  return mutate({ type: "product.archive", table: "products", record_id: id, group: `products:${id}`, payload: {} }, async () => {
-    const { error } = await supabase.from("products").update({ archived: true }).eq("id", id);
-    check(error);
-  });
+  return mutate({ type: "product.archive", table: "products", record_id: id, group: `products:${id}`, payload: {} }, () =>
+    updateOne("products", id, { archived: true })
+  );
 }
 
 // Registra una venta fiada completa en un solo paso: el fiado, sus productos y el descuento de stock.
@@ -70,11 +73,14 @@ export async function registerFiadoSale({ client_id, items, due_date, note, requ
     },
     async () => {
       const args = { p_client_id: client_id, p_items: items, p_due_date: due_date || null, p_note: note?.trim() || null };
-      const { error } = await supabase.rpc("register_fiado_sale", { ...args, p_request_id: requestId });
-      if (error && /could not find the function|pgrst202|42883|schema cache/i.test(`${error.code} ${error.message}`)) {
-        throw new Error("La base de datos aún no tiene la versión segura de ventas. Hay que aplicar la migración 001 antes de registrar ventas fiadas.");
+      const { error, status } = await supabase.rpc("register_fiado_sale", { ...args, p_request_id: requestId });
+      if (!error) return;
+      if (isMissingFunction(error)) {
+        console.error("Falta la función segura de ventas: hay que aplicar supabase/migrations/003_sync_and_archive_guards.sql.");
+        throw new ApiError("Credit sales are not available right now. Contact support.");
       }
-      check(error);
+      if (isNetworkError(error)) throw unconfirmed(error);
+      throw toApiError(error, status);
     }
   );
 }

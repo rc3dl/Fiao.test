@@ -2,12 +2,13 @@
 // Las pantallas no hablan con Supabase directamente: llaman a estas funciones.
 import { supabase } from "@/api/supabaseClient";
 import { computeClientStats, parseLimit } from "@/lib/credit";
+import { changedFields } from "@/lib/changedFields";
 import { fetchAllPages } from "@/lib/supabasePagination";
+import { insertOnce, updateOne } from "@/api/writes";
 import { mutate, newId, readOrLocal } from "@/offline";
 
-function check(error) {
-  if (error) throw new Error(error.message);
-}
+// Al cambiar un cliente se refrescan todas las pantallas que muestran su nombre, su límite o su deuda.
+export const CLIENT_KEYS = [["clients"], ["credit"], ["dashboard"], ["reports"]];
 
 // Une cada cliente con su saldo, estado y compras (sirve igual para datos del servidor o locales).
 function buildClients(clientRows, entryRows) {
@@ -51,38 +52,39 @@ const cleanLimit = (v) => {
   return n === null || Number.isNaN(n) ? null : n;
 };
 
-export async function addClient({ name, phone, credit_limit }) {
+// request_id: la pantalla genera uno por alta y lo repite si el usuario reintenta (así no se duplica el cliente).
+/** @param {{ name: string, phone?: string, credit_limit?: string | number | null, request_id?: string }} client */
+export async function addClient({ name, phone, credit_limit, request_id }) {
   const values = { name: name.trim(), phone: phone?.trim() || null, credit_limit: cleanLimit(credit_limit) };
-  const id = newId();
-  return mutate({ type: "client.create", table: "clients", record_id: id, group: `clients:${id}`, payload: values }, async () => {
-    const { error } = await supabase.from("clients").insert(values);
-    check(error);
-  });
+  const id = request_id || newId();
+  return mutate({ type: "client.create", table: "clients", record_id: id, group: `clients:${id}`, payload: values }, () =>
+    insertOnce("clients", { id, ...values })
+  );
 }
 
-export async function editClient(id, { name, phone, credit_limit }) {
+// before = el cliente tal como se abrió: solo se envían los campos que cambiaron.
+export async function editClient(before, { name, phone, credit_limit }) {
   const values = { name: name.trim(), phone: phone?.trim() || null, credit_limit: cleanLimit(credit_limit) };
-  return mutate({ type: "client.update", table: "clients", record_id: id, group: `clients:${id}`, payload: values }, async () => {
-    const { error } = await supabase.from("clients").update(values).eq("id", id);
-    check(error);
-  });
+  const changes = changedFields(before, values);
+  if (!Object.keys(changes).length) return undefined;
+  const { id } = before;
+  return mutate({ type: "client.update", table: "clients", record_id: id, group: `clients:${id}`, payload: changes }, () =>
+    updateOne("clients", id, changes)
+  );
 }
 
 // Un cliente con historial no se borra: se archiva (deja de salir en la lista).
 export async function archiveClient(id) {
-  return mutate({ type: "client.archive", table: "clients", record_id: id, group: `clients:${id}`, payload: {} }, async () => {
-    const { error } = await supabase.from("clients").update({ archived: true }).eq("id", id);
-    check(error);
-  });
+  return mutate({ type: "client.archive", table: "clients", record_id: id, group: `clients:${id}`, payload: {} }, () =>
+    updateOne("clients", id, { archived: true })
+  );
 }
 
 // Anota que se mandó un recordatorio (para no repetirlo seguido).
 export async function logReminder({ client_id, message }) {
+  const id = newId();
   return mutate(
-    { type: "reminder.log", table: "reminders", record_id: newId(), group: `clients:${client_id}`, payload: { client_id, message } },
-    async () => {
-      const { error } = await supabase.from("reminders").insert({ client_id, message, channel: "whatsapp" });
-      check(error);
-    }
+    { type: "reminder.log", table: "reminders", record_id: id, group: `clients:${client_id}`, payload: { client_id, message } },
+    () => insertOnce("reminders", { id, client_id, message, channel: "whatsapp" })
   );
 }

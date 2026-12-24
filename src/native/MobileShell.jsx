@@ -24,7 +24,7 @@ export default function MobileShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { user, isAuthenticated, isLoadingAuth, isLoadingPublicSettings } = useAuth();
+  const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const sync = useSyncState();
   const [moreOpen, setMoreOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -100,7 +100,7 @@ export default function MobileShell() {
     };
     window.addEventListener("fiao:back", onBack);
     return () => window.removeEventListener("fiao:back", onBack);
-  }, [pathname, isAuthenticated, navigate]);
+  }, [pathname, isAuthenticated, navigate, t]);
 
   // Recordatorio diario (notificación de Android) con los mismos avisos de la campana.
   // Se reprograma al abrir la app; al cerrar sesión se cancela.
@@ -122,12 +122,12 @@ export default function MobileShell() {
   // Errores al volver del inicio de sesión con Google (los avisa src/native/native.js)
   useEffect(() => {
     const onAuthError = (e) => {
-      setToast(String(e.detail || ""));
+      setToast(t(String(e.detail || "")));
       setTimeout(() => setToast(""), 4000);
     };
     window.addEventListener("fiao:auth-error", onAuthError);
     return () => window.removeEventListener("fiao:auth-error", onAuthError);
-  }, []);
+  }, [t]);
 
   // Teclado: se esconde la barra inferior y el campo activo se mantiene a la vista.
   useEffect(() => {
@@ -150,7 +150,7 @@ export default function MobileShell() {
 
   return (
     <>
-      <SplashIntro ready={!isLoadingAuth && !isLoadingPublicSettings} />
+      <SplashIntro ready={!isLoadingAuth} />
       {showDock && <MobileTopBar onOpenSync={() => setSyncOpen(true)} />}
       {showDock && <BottomDock moreOpen={moreOpen} onMore={() => setMoreOpen((v) => !v)} />}
       {showDock && <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />}

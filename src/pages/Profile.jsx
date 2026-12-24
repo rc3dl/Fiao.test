@@ -3,34 +3,23 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { LocationFields, RulesFields } from "@/components/profile/StoreFields";
+import IconField from "@/components/shared/IconField";
+import Note from "@/components/shared/Note";
+import QueryState from "@/components/shared/QueryState";
+import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTour } from "@/tour/TourProvider";
-import { base44 } from "@/api/authClient";
+import { authClient } from "@/api/authClient";
 import { fetchSettings, saveSettings, LEDGER_KEYS } from "@/api/creditApi";
 import { userToForm, validateProfile, settingsToForm, validateSettings, isDirty } from "@/lib/settings";
-import { money, parseAmount } from "@/lib/credit";
-import { User, Store, Mail, Phone, MapPin, LogOut, Save, Shield, Globe, Wallet, Clock, Bell, Compass } from "lucide-react";
+import { User, Store, Mail, Phone, LogOut, Save, Shield, Globe, Wallet, Bell, Compass, IdCard } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
 
-function Note({ note }) {
-    const { t } = useLanguage();
-  if (!note) return null;
-  const ok = note.type === "ok";
-  return (
-    <p
-      role={ok ? "status" : "alert"}
-      className="text-sm rounded-xl px-3 py-2 mt-4"
-      style={{ backgroundColor: ok ? "var(--ok-bg)" : "var(--bad-bg)", color: ok ? "var(--ok-text)" : "var(--bad-text)" }}
-    >
-      {t(note.text)}
-    </p>
-  );
-}
-
 export default function Profile() {
-    const { t, language } = useLanguage();
+  const { t, language } = useLanguage();
   const tour = useTour();
   const { user, logout, refreshUser } = useAuth();
   const queryClient = useQueryClient();
@@ -51,9 +40,9 @@ export default function Profile() {
 
   const saveInfo = useMutation({
     mutationFn: (/** @type {Record<string, string>} */ values) =>
-      base44.auth.updateMe(values),
-    onSuccess: async () => {
-      await refreshUser(); // para que el nombre de la tienda se actualice en toda la web
+      authClient.updateMe(values),
+    onSuccess: async (_, values) => {
+      await refreshUser(values); // para que el nombre de la tienda se actualice en toda la web
       setInfoDraft(null);
       setInfoNote({ type: "ok", text: "Business information saved." });
     },
@@ -70,7 +59,7 @@ export default function Profile() {
     },
     onError: (e) => setRulesNote({ type: "error", text: e.message }),
   });
-    // Interruptor de la campana: se guarda al instante.
+  // Interruptor de la campana: se guarda al instante.
   const notificationsOn = settingsQuery.data?.notifications_enabled ?? true;
   const toggleNotifications = useMutation({
     mutationFn: (/** @type {boolean} */ value) => saveSettings({ notifications_enabled: value }),
@@ -105,8 +94,6 @@ export default function Profile() {
     saveRules.mutate(result.values);
   };
 
-  const limitPreview = rulesForm ? parseAmount(rulesForm.default_credit_limit) : NaN;
-
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
       <Navbar />
@@ -120,11 +107,11 @@ export default function Profile() {
                 {(infoForm.full_name || user?.email || "M").charAt(0).toUpperCase()}
               </span>
             </div>
-            <div>
-              <h1 className="text-white font-bold text-2xl sm:text-3xl" style={{ fontFamily: "Poppins" }}>
+            <div className="min-w-0">
+              <h1 className="text-white font-bold text-2xl sm:text-3xl break-words" style={{ fontFamily: "Poppins" }}>
                 {infoForm.full_name || t("Merchant profile")}
               </h1>
-              <p className="text-white/80 text-sm">{user?.email}</p>
+              <p className="text-white text-sm break-all">{user?.email}</p>
             </div>
           </div>
 
@@ -134,30 +121,11 @@ export default function Profile() {
               <Store className="w-5 h-5" style={{ color: "var(--accent-text)" }} /> {t("Business information")}
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
-              <Field icon={User} label={t("Full name")} name="full_name" value={infoForm.full_name} onChange={handleInfoChange} />
-              <Field icon={Store} label={t("Store name")} name="store_name" value={infoForm.store_name} onChange={handleInfoChange} hint={t("Appears in the reminders you send to your customers.")} />
-              <Field icon={Phone} label={t("Phone")} name="phone" value={infoForm.phone} onChange={handleInfoChange} inputMode="tel" />
-              <Field icon={Mail} label={t("RUC / ID")} name="ruc" value={infoForm.ruc} onChange={handleInfoChange} />
-              <div className="sm:col-span-2 rounded-xl p-4" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
-                <div className="flex items-center gap-2 mb-1">
-                  <MapPin className="w-4 h-4" style={{ color: "var(--accent-text)" }} />
-                  <h3 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
-                    {language === "es" ? "Ubicación de la tienda (opcional)" : "Store location (optional)"}
-                  </h3>
-                </div>
-                <p className="text-xs mb-4" style={{ color: "var(--text-muted)" }}>
-                  {language === "es" ? "Completa los datos que tengas para identificar dónde está tu tienda." : "Fill in whichever details you have to identify your store's location."}
-                </p>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field icon={MapPin} label={language === "es" ? "Calle o avenida" : "Street or avenue"} name="street" value={infoForm.street} onChange={handleInfoChange} />
-                  <Field icon={MapPin} label={language === "es" ? "Corregimiento" : "Corregimiento"} name="corregimiento" value={infoForm.corregimiento} onChange={handleInfoChange} />
-                  <Field icon={MapPin} label={language === "es" ? "Distrito" : "District"} name="district" value={infoForm.district} onChange={handleInfoChange} />
-                  <Field icon={MapPin} label={language === "es" ? "Provincia" : "Province"} name="province" value={infoForm.province} onChange={handleInfoChange} />
-                  <div className="sm:col-span-2">
-                    <Field icon={MapPin} label={language === "es" ? "Local, plaza o referencia adicional" : "Store, plaza or additional reference"} name="address_reference" value={infoForm.address_reference} onChange={handleInfoChange} />
-                  </div>
-                </div>
-              </div>
+              <IconField icon={User} label={t("Full name")} name="full_name" value={infoForm.full_name} onChange={handleInfoChange} />
+              <IconField icon={Store} label={t("Store name")} name="store_name" value={infoForm.store_name} onChange={handleInfoChange} hint={t("Appears in the reminders you send to your customers.")} />
+              <IconField icon={Phone} label={t("Phone")} name="phone" value={infoForm.phone} onChange={handleInfoChange} inputMode="tel" />
+              <IconField icon={IdCard} label={t("RUC / ID")} name="ruc" value={infoForm.ruc} onChange={handleInfoChange} />
+              <LocationFields form={infoForm} onChange={handleInfoChange} />
             </div>
             <div className="flex flex-wrap items-center gap-3 mt-5">
               <button type="submit" disabled={saveInfo.isPending || !infoDirty}
@@ -167,7 +135,7 @@ export default function Profile() {
               </button>
               {infoDirty && <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t("You have unsaved changes.")}</span>}
             </div>
-            <Note note={infoNote} />
+            <Note note={infoNote} className="mt-4" />
           </form>
 
           {/* Credit rules */}
@@ -179,61 +147,16 @@ export default function Profile() {
               {t("These rules apply to all your customers when you register credit.")}
             </p>
 
-            {settingsQuery.isLoading ? (
-              <p className="text-sm py-4" style={{ color: "var(--text-muted)" }}>{t("Loading your rules...")}</p>
-            ) : settingsQuery.isError ? (
-              <div className="py-2">
-                <p className="text-sm mb-3" style={{ color: "var(--bad-text)" }}>{t("Could not load your rules:")} {t(settingsQuery.error.message)}</p>
-                <button type="button" onClick={() => settingsQuery.refetch()} className="px-5 py-2 rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#B91C1C" }}>
-                  {t("Try again")}
-                </button>
-              </div>
-            ) : (
+            <QueryState query={settingsQuery} loading="Loading your rules..." failed="Could not load your rules:">
+              {rulesForm && (
               <>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field icon={Wallet} label={t("Default credit limit (B/.)")} name="default_credit_limit" value={rulesForm.default_credit_limit} onChange={handleRulesChange} inputMode="decimal"
-                    hint={Number.isNaN(limitPreview) ? t("Enter a number.") : t(`Customers without their own limit can owe up to ${money(limitPreview)}.`)} />
-                  <Field icon={Clock} label={t("Days to pay")} name="default_due_days" value={rulesForm.default_due_days} onChange={handleRulesChange} inputMode="numeric"
-                    hint={t("Used when you register a credit without choosing a due date.")} />
-                </div>
-
-                <div className="flex items-start justify-between gap-3 mt-5 p-4 rounded-xl" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>{t("Automatic blocking")}</p>
-                    <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-                      {t("Stop new credit when it would take a customer over their limit.")}
-                    </p>
-                  </div>
-                 <button
-  type="button"
-  role="switch"
-  aria-checked={rulesForm.auto_block}
-  aria-label={t("Automatic blocking")}
-  onClick={() => {
-    setRulesDraft({
-      ...rulesForm,
-      auto_block: !rulesForm.auto_block,
-    });
-    setRulesNote(null);
-  }}
-  className="relative w-11 h-6 rounded-full flex-shrink-0 transition-colors"
-  style={{
-    backgroundColor: rulesForm.auto_block
-      ? "#B91C1C"
-      : "var(--border-cream)",
-  }}
->
-  <span
-    className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform"
-    style={{
-      transform: rulesForm.auto_block
-        ? "translateX(20px)"
-        : "translateX(0px)",
-    }}
-  />
-</button>
-                </div>
-
+                <RulesFields
+                  form={rulesForm}
+                  onChange={handleRulesChange}
+                  onAutoBlock={(value) => { setRulesDraft({ ...rulesForm, auto_block: value }); setRulesNote(null); }}
+                  limitHint="Customers without their own limit can owe up to {amount}."
+                  daysHint="Used when you register a credit without choosing a due date."
+                />
                 <div className="flex flex-wrap items-center gap-3 mt-5">
                   <button type="submit" disabled={saveRules.isPending || !rulesDirty}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold disabled:opacity-50"
@@ -242,9 +165,10 @@ export default function Profile() {
                   </button>
                   {rulesDirty && <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t("You have unsaved changes.")}</span>}
                 </div>
-                <Note note={rulesNote} />
+                <Note note={rulesNote} className="mt-4" />
               </>
-            )}
+              )}
+            </QueryState>
           </form>
 
           {/* Account */}
@@ -255,60 +179,38 @@ export default function Profile() {
             <div>
               <SettingRow icon={Mail} title={t("Email")} value={user?.email} />
               <SettingRow icon={Globe} title={t("Language")} value={language === "es" ? "Español" : "English"} />
-                            <div className="flex items-center justify-between gap-3 py-3" style={{ borderTop: "1px solid var(--border-cream)" }}>
+              <div className="flex items-center justify-between gap-3 py-3" style={{ borderTop: "1px solid var(--border-cream)" }}>
                 <div className="flex items-center gap-3">
-                  <Bell className="w-4 h-4" style={{ color: "var(--accent-text)" }} />
+                  <Bell className="w-4 h-4 shrink-0" style={{ color: "var(--accent-text)" }} />
                   <div>
                     <span className="text-sm font-medium block" style={{ color: "var(--text)" }}>{t("Notifications")}</span>
-                    <span className="text-[11px] block" style={{ color: "var(--text-faint)" }}>{t("Bell alerts for overdue accounts and low stock.")}</span>
+                    <span className="text-[11px] block" style={{ color: "var(--text-muted)" }}>{t("Bell alerts for overdue accounts and low stock.")}</span>
                   </div>
                 </div>
-              <button
-  type="button"
-  role="switch"
-  aria-checked={notificationsOn}
-  aria-label={t("Notifications")}
-  disabled={toggleNotifications.isPending || !settingsQuery.data}
-  onClick={() => toggleNotifications.mutate(!notificationsOn)}
-  className="relative w-11 h-6 rounded-full flex-shrink-0 transition-colors disabled:opacity-60"
-  style={{
-    backgroundColor: notificationsOn
-      ? "#B91C1C"
-      : "var(--border-cream)",
-  }}
->
-  <span
-    className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform"
-    style={{
-      transform: notificationsOn
-        ? "translateX(20px)"
-        : "translateX(0px)",
-    }}
-  />
-</button>
+              <Switch checked={notificationsOn} onChange={(value) => toggleNotifications.mutate(value)} label={t("Notifications")} disabled={toggleNotifications.isPending || !settingsQuery.data} />
               </div>
               {toggleNotifications.isError && (
-                <p role="alert" className="text-sm mt-2" style={{ color: "var(--bad-text)" }}>{t("Could not save:")} {toggleNotifications.error.message}</p>
+                <p role="alert" className="text-sm mt-2" style={{ color: "var(--bad-text)" }}>{t("Could not save:")} {t(toggleNotifications.error.message)}</p>
               )}
               <div className="flex items-center justify-between gap-3 py-3" style={{ borderTop: "1px solid var(--border-cream)" }}>
                 <div className="flex items-center gap-3">
-                  <Compass className="w-4 h-4" style={{ color: "var(--accent-text)" }} />
+                  <Compass className="w-4 h-4 shrink-0" style={{ color: "var(--accent-text)" }} />
                   <div>
                     <span className="text-sm font-medium block" style={{ color: "var(--text)" }}>
-                      {language === "es" ? "Recorrido guiado" : "Guided tour"}
+                      {t("Guided tour")}
                     </span>
-                    <span className="text-[11px] block" style={{ color: "var(--text-faint)" }}>
-                      {language === "es" ? "Una guía paso a paso por cada sección de FIA'O." : "A step-by-step walkthrough of every screen."}
+                    <span className="text-[11px] block" style={{ color: "var(--text-muted)" }}>
+                      {t("A step-by-step walkthrough of every screen.")}
                     </span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => tour.start("all")}
-                  className="px-4 py-2 rounded-full text-sm font-semibold"
+                  className="min-h-11 px-4 rounded-full text-sm font-semibold"
                   style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}
                 >
-                  {language === "es" ? "Iniciar recorrido" : "Start tour"}
+                  {t("Start tour")}
                 </button>
               </div>
             </div>
@@ -320,13 +222,13 @@ export default function Profile() {
               <h2 className="font-bold text-lg" style={{ color: "var(--text)" }}>{t("Close session")}</h2>
               <p className="text-sm" style={{ color: "var(--text-muted)" }}>{t("Sign out of your account on this device.")}</p>
             </div>
-            <button onClick={() => logout(true)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold" style={{ backgroundColor: "#B91C1C", color: "#FFFFFF" }}>
+            <button onClick={logout} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold" style={{ backgroundColor: "#B91C1C", color: "#FFFFFF" }}>
               <LogOut className="w-4 h-4" /> {t("Log out")}
             </button>
           </div>
 
           <div className="mt-6">
-            <Link to="/dashboard" className="text-white/80 text-sm font-medium hover:text-white">
+            <Link to="/dashboard" className="text-white text-sm font-medium">
               {t("← Back to dashboard")}
             </Link>
           </div>
@@ -338,28 +240,14 @@ export default function Profile() {
   );
 }
 
-/** @param {{ icon: React.ElementType; label: string; name: string; value: string | number; onChange: (event: React.ChangeEvent<HTMLInputElement>) => void; hint?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] }} props */
-function Field({ icon: Icon, label, name, value, onChange, hint, inputMode }) {
-  return (
-    <label className="block">
-      <span className="text-xs font-semibold mb-1.5 block" style={{ color: "var(--text-muted)" }}>{label}</span>
-      <div className="flex items-center gap-2 rounded-xl px-3 py-2.5" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
-        <Icon className="w-4 h-4 flex-shrink-0" style={{ color: "var(--accent-text)" }} />
-        <input name={name} value={value} onChange={onChange} inputMode={inputMode} className="min-w-0 w-full flex-1 bg-transparent outline-none text-sm" style={{ color: "var(--text)" }} />
-      </div>
-      {hint && <span className="text-[11px] mt-1 block" style={{ color: "var(--text-faint)" }}>{hint}</span>}
-    </label>
-  );
-}
-
 function SettingRow({ icon: Icon, title, value }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 py-3" style={{ borderTop: "1px solid var(--border-cream)" }}>
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3" style={{ borderTop: "1px solid var(--border-cream)" }}>
       <div className="flex min-w-0 items-center gap-3">
         <Icon className="w-4 h-4 shrink-0" style={{ color: "var(--accent-text)" }} />
         <span className="text-sm font-medium" style={{ color: "var(--text)" }}>{title}</span>
       </div>
-      <span className="min-w-0 max-w-[58%] break-all text-right text-sm" style={{ color: "var(--text-muted)" }}>{value}</span>
+      <span className="ml-auto min-w-0 max-w-full text-right text-sm [overflow-wrap:anywhere]" style={{ color: "var(--text-muted)" }}>{value}</span>
     </div>
   );
 }

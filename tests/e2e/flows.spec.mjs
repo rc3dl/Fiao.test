@@ -1,0 +1,165 @@
+// Recorridos completos en el navegador: lo que hace el tendero cada día, y lo que pasa cuando falla la red.
+import { calls, expect, fail, signIn, test } from "./helpers.mjs";
+
+const CREDIT = "/rest/v1/credit_entries";
+const history = (page) => page.locator("[data-tour=credit-history]");
+const form = (page) => page.locator("form[data-tour=credit-new]");
+const cardDebt = (page) => page.locator("[data-tour=credit-card]");
+
+async function openCustomer(page, name) {
+  await page.goto("/credit");
+  await page.locator("#customer").selectOption({ label: name });
+  await expect(cardDebt(page)).toContainText(name);
+}
+
+test("configurar una cuenta nueva y registrar el primer cliente", async ({ page }) => {
+  await signIn(page, "nuevo");
+  await page.locator("[name=full_name]").fill("Persona Nueva");
+  await page.locator("[name=store_name]").fill("Tienda Nueva");
+  await page.getByRole("button", { name: "Guardar y continuar" }).click();
+  await page.waitForURL("**/dashboard");
+  await page.goto("/clients");
+  // En una cuenta nueva el tutorial se abre solo: se cierra como lo haría la persona.
+  await page.locator("[data-tour-overlay]").waitFor({ timeout: 4000 }).then(() => page.keyboard.press("Escape")).catch(() => {});
+  await page.locator("[data-tour=clients-new]").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("input").first().fill("Primer Cliente");
+  await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("[data-tour=clients-main]")).toContainText("Primer Cliente");
+});
+
+test("fiado y abono: el saldo cambia y un doble clic no lo duplica", async ({ page }) => {
+  await signIn(page);
+  await openCustomer(page, "Cliente Demo Seis");
+  const before = await calls(`POST ${CREDIT}`);
+  await page.locator("#fiado-amount").fill("12,50");
+  await form(page).locator("button[type=submit]").dblclick();
+  await expect(cardDebt(page)).toContainText("12.50");
+  expect((await calls(`POST ${CREDIT}`)) - before).toBe(1);
+
+  await page.locator("#pay-amount").fill("2.50");
+  await page.getByRole("button", { name: "Registrar pago" }).click();
+  await expect(cardDebt(page)).toContainText("10.00");
+  await expect(history(page).locator("li")).toHaveCount(2);
+});
+
+test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/products");
+  await page.locator("[data-tour=products-tab-fiado]").click();
+  await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).dblclick();
+  await page.locator("#sale-customer").selectOption({ label: "Cliente Demo Seis" });
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("[data-tour=products-content]")).toContainText("38 lb");
+  await openCustomer(page, "Cliente Demo Seis");
+  await expect(cardDebt(page)).toContainText("2.50");
+});
+
+test.describe("con fallos de red", () => {
+  test.use({ failOnConsoleError: false });
+
+  test("si se pierde la respuesta, el fiado se guarda una sola vez", async ({ page }) => {
+    await signIn(page);
+    await openCustomer(page, "Cliente Demo Seis");
+
+    // 1. El servidor guarda pero su respuesta no llega: la app lo comprueba y lo da por registrado.
+    await fail({ match: `POST ${CREDIT}`, action: "lose-response", times: -1 });
+    await page.locator("#fiado-amount").fill("5");
+    await form(page).locator("button[type=submit]").click();
+    await expect(cardDebt(page)).toContainText("5.00");
+
+    // 2. Tampoco se puede comprobar: se avisa, no se borra lo escrito y repetir no lo duplica.
+    await fail({ match: `POST ${CREDIT}`, action: "lose-response", times: -1 }, { match: `GET ${CREDIT}.*[?&]id=eq`, action: "drop", times: -1 });
+    await page.locator("#fiado-amount").fill("7");
+    await form(page).locator("button[type=submit]").click();
+    await expect(form(page).getByRole("alert")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("#fiado-amount")).toHaveValue("7");
+    await fail();
+    await form(page).locator("button[type=submit]").click();
+    await expect(page.locator("#fiado-amount")).toHaveValue("");
+
+    await page.reload();
+    await page.locator("#customer").selectOption({ label: "Cliente Demo Seis" });
+    await expect(history(page).locator("li")).toHaveCount(2);
+    await expect(cardDebt(page)).toContainText("12.00");
+  });
+
+  test("un fallo del servidor no muestra una lista vacía ni cierra la sesión", async ({ page }) => {
+    await signIn(page);
+    await fail({ match: "GET /rest/v1/client", action: "status", status: 500, times: -1 });
+    await page.goto("/clients");
+    await expect(page.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Aún no tienes clientes")).toHaveCount(0);
+    await fail();
+    await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+    await expect(page.locator("[data-tour=clients-main]")).toContainText("Cliente Demo Uno");
+
+    await fail({ match: "GET /rest/v1/profiles", action: "status", status: 500, times: -1 });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "No pudimos abrir tu cuenta" })).toBeVisible({ timeout: 20_000 });
+    await fail();
+    await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+    await expect(page.locator("[data-tour=clients-main]")).toContainText("Cliente Demo Uno");
+  });
+});
+
+test("una pantalla privada pide iniciar sesión y luego vuelve a ella", async ({ page }) => {
+  const email = await signIn(page);
+  await page.goto("/profile");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/reports?period=all");
+  await page.waitForURL("**/login**");
+  await page.locator("input[type=email]").fill(email);
+  await page.locator("input[type=password]").fill("demo-pass-123");
+  await page.locator("form button[type=submit]").click();
+  await page.waitForURL("**/reports?period=all");
+});
+
+test("las ventanas atrapan el foco, se cierran con Esc y lo devuelven", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/clients");
+  const opener = page.locator("[data-tour=clients-new]");
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => Boolean(document.activeElement?.closest("[role=dialog]")))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("el primer Tab ofrece saltar el menú e ir al contenido", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/reports");
+  await expect(page.getByRole("table", { name: "Actividad de fiados y pagos" })).toBeAttached(); // el gráfico, en texto
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("button", { name: "Saltar al contenido" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
+
+test("un enlace directo a una sección de la portada baja hasta ella, y con sesión el pie no lleva a secciones que no existen", async ({ page }) => {
+  await page.goto("/#preguntas");
+  await expect(page.locator("#preguntas")).toBeInViewport();
+  await signIn(page);
+  await expect(page.locator('footer a[href="/credit"]')).toBeVisible(); // la pantalla ya cargó
+  const links = await page.locator("footer a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  expect(links.filter((href) => href.includes("#") || href.startsWith("/login"))).toEqual([]);
+});
+
+test("en inglés no quedan textos en español en las pantallas internas", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: /^ESP/ }).first().click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  for (const path of ["/dashboard", "/clients", "/credit", "/products", "/reports", "/profile", "/contact"]) {
+    await page.goto(path);
+    await page.locator("main h1").first().waitFor();
+    await page.waitForLoadState("networkidle").catch(() => {});
+    const text = await page.locator("main").innerText();
+    expect(text, path).not.toMatch(/[¿¡]|\b(Guardar|Clientes|Deuda|Vence|Buscar|Registrar|Cargando|Pendiente|Vencido)\b/);
+  }
+});

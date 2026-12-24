@@ -1,32 +1,25 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { TrendingUp, Banknote, AlertTriangle, ArrowRight, ShoppingCart, Users } from "lucide-react";
-import { money, initials, relativeDay } from "@/lib/credit";
+import QueryNotice from "@/components/shared/QueryNotice";
+import { money, initials, pendingFor, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
 const inner = { backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" };
 
 // Dashboard pensado para el teléfono (solo Android). Usa exactamente los mismos datos que la versión web.
-export default function MobileDashboard({ name, isLoading, isError, error, refetch, overview, debtors, entries, names, lowStock, clients, today }) {
-  const { t, language } = useLanguage();
-  const locale = language === "es" ? "es-PA" : "en-GB";
-  const waiting = isLoading || isError;
+export default function MobileDashboard({ name, query, overview, debtors, entries, names, lowStock, clients, today }) {
+  const { t, locale } = useLanguage();
+  const waiting = !query.data;
 
   return (
     <div className="px-4 pt-3 pb-4">
       <h1 className="text-white font-extrabold fiao-rise" style={{ fontFamily: "Poppins" }}>
-        {name ? t(`Welcome back, ${name} 👋`) : t("Welcome back 👋")}
+        {name ? t("Welcome back, {name} 👋", { name }) : t("Welcome back 👋")}
       </h1>
 
-      {isError && (
-        <div role="alert" className="mt-4 rounded-3xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--bad-bg)" }}>
-          <p className="text-sm font-semibold" style={{ color: "var(--bad-text)" }}>{t("Could not load your numbers:")} {t(error.message)}</p>
-          <button onClick={() => refetch()} className="px-4 rounded-full text-sm font-bold text-white flex-shrink-0" style={{ backgroundColor: "#B91C1C" }}>
-            {t("Try again")}
-          </button>
-        </div>
-      )}
+      <QueryNotice query={query} failed="Could not load your numbers:" className="mt-4" />
 
       {/* Resumen: la deuda pendiente manda */}
       <div data-tour="dash-stats" className="mt-4">
@@ -35,17 +28,17 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
             <TrendingUp className="w-3.5 h-3.5" style={{ color: "var(--accent-text)" }} />
             {t("Outstanding Debt")}
           </p>
-          <p className={`mt-2 font-extrabold leading-none ${isLoading ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
+          <p className={`mt-2 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
             <span className="fiao-marker">{waiting ? "—" : money(overview.outstanding)}</span>
           </p>
           {!waiting && overview.overdueCustomers > 0 && (
             <p className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>
-              <AlertTriangle className="w-3.5 h-3.5" /> {t(`${overview.overdueCustomers} overdue`)}
+              <AlertTriangle className="w-3.5 h-3.5" /> {t("{count} overdue", { count: overview.overdueCustomers })}
             </p>
           )}
           <div className="grid grid-cols-2 gap-3 mt-5">
             <div className="rounded-2xl p-3" style={inner}>
-              <Banknote className="w-4 h-4 mb-1.5" style={{ color: "#059669" }} />
+              <Banknote className="w-4 h-4 mb-1.5" style={{ color: "var(--ok-text)" }} />
               <p className="font-bold text-lg leading-tight" style={{ color: "var(--text)" }}>{waiting ? "—" : money(overview.paymentsToday)}</p>
               <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{t("Payments Today")}</p>
             </div>
@@ -63,7 +56,7 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
           <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
             {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
             {lowStock.slice(0, 2).map((p) => p.name).join(", ")}
-            {lowStock.length > 2 ? ` ${t(`and ${lowStock.length - 2} more`)}` : ""}
+            {lowStock.length > 2 ? ` ${t("and {count} more", { count: lowStock.length - 2 })}` : ""}
           </p>
           <ArrowRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--warn-text)" }} />
         </Link>
@@ -80,7 +73,7 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
               </Link>
             </div>
             {debtors.length === 0 ? (
-              <p className="rounded-3xl p-4 text-sm" style={{ ...card, color: "var(--text-faint)" }}>
+              <p className="rounded-3xl p-4 text-sm" style={{ ...card, color: "var(--text-muted)" }}>
                 {clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}
               </p>
             ) : (
@@ -94,8 +87,8 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
                       <p className="text-sm font-bold truncate" style={{ color: "var(--text)" }}>{d.name}</p>
                     </div>
                     <p className="mt-3 text-2xl font-extrabold" style={{ color: "var(--accent-text)", fontFamily: "Poppins" }}>{money(d.balance)}</p>
-                    <p className="text-xs mt-0.5" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-faint)" }}>
-                      {d.overdue > 0 ? t(`Overdue ${money(d.overdue)}`) : d.daysPending > 0 ? t(`Pending for ${d.daysPending} ${d.daysPending === 1 ? "day" : "days"}`) : t("Pending since today")}
+                    <p className="text-xs mt-0.5" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>
+                      {pendingFor(d, t)}
                     </p>
                   </Link>
                 ))}
@@ -112,7 +105,7 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
               </Link>
             </div>
             {entries.length === 0 ? (
-              <p className="text-sm" style={{ color: "var(--text-faint)" }}>{t("No activity yet.")}</p>
+              <p className="text-sm" style={{ color: "var(--text-muted)" }}>{t("No activity yet.")}</p>
             ) : (
               <ul className="space-y-2">
                 {entries.slice(0, 5).map((a) => {
@@ -125,7 +118,7 @@ export default function MobileDashboard({ name, isLoading, isError, error, refet
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>{names[a.client_id] || t("Client")}</p>
-                        <p className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+                        <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                           {paid ? t("Paid") : t("New debt")} · {t(relativeDay(a.created_at, today, locale))}
                         </p>
                       </div>

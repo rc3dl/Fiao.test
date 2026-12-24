@@ -1,11 +1,17 @@
+import "@/lib/authLink"; // primero: lee el enlace de recuperación antes de que supabase-js limpie la dirección
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_CONFIGURED } from "@/lib/env";
+import { readStoredSession } from "@/lib/network";
+import { createSupabaseFetch } from "@/lib/supabaseFetch";
 
 if (!SUPABASE_CONFIGURED) {
   console.error("Faltan VITE_SUPABASE_URL o VITE_SUPABASE_ANON_KEY: copia .env.example a .env.local y vuelve a compilar.");
 }
 
-export const supabase = createClient(
-  SUPABASE_URL || "https://placeholder.supabase.co",
-  SUPABASE_ANON_KEY || "placeholder-anon-key"
-);
+const anonKey = SUPABASE_ANON_KEY || "placeholder-anon-key";
+
+export const supabase = createClient(SUPABASE_URL || "https://placeholder.supabase.co", anonKey, {
+  global: { fetch: createSupabaseFetch({ anonKey, hasStoredSession: () => Boolean(readStoredSession()) }) },
+  // Los reintentos los decide la app (TanStack Query en las lecturas, la cola en Android): así se sabe antes que no hay red.
+  db: { retry: false },
+});

@@ -1,11 +1,14 @@
 # Estado del proyecto y compatibilidad de Supabase
 
 **Documento de referencia del repositorio Fiao.test.**  
-Actualizado: 14 de noviembre de 2026.
+Actualizado: 24 de diciembre de 2026 (migración 004).
 
-## 1. Repositorio principal
+## 1. Papel de cada repositorio
 
-A partir de esta transición, `rc3dl/Fiao.test` es el repositorio que continuará el desarrollo y sustituirá al repositorio anterior `rc3dl/Fia-O`. El código de Fiao.test es la línea principal de desarrollo; no se deben mezclar archivos antiguos por rutina ni tratar ambos repositorios como versiones equivalentes.
+- **`rc3dl/Fia-O`** es el repositorio original y oficial.
+- **`rc3dl/Fiao.test`** (este) sirve para probar los cambios y comprobar que todo funciona. No sustituye a `Fia-O`.
+
+El 24 de diciembre de 2026, antes de las mejoras de la auditoría, los dos tenían el mismo código y el mismo SQL, salvo el mapa de tiendas de la portada, que solo está aquí. Todavía no se ha definido cómo pasan los cambios de este repositorio a `Fia-O`.
 
 Antes de publicar una versión, se deben ejecutar las comprobaciones disponibles en el proyecto (pruebas, lint, typecheck y build) y revisar sus resultados. Que las pruebas hayan pasado anteriormente no garantiza que sigan pasando después de cambios nuevos.
 
@@ -19,19 +22,22 @@ Aplicar, en este orden, sobre una base de datos existente:
 
 1. `supabase/migrations/001_idempotent_fiado_sale.sql`
 2. `supabase/migrations/003_sync_and_archive_guards.sql`
+3. `supabase/migrations/004_grants_and_sync_errors.sql`
 
 La primera actualiza la RPC `register_fiado_sale` para recibir una clave de solicitud y evitar duplicar una venta cuando se reintenta. La segunda instala las protecciones de sincronización e historial, adapta `apply_sync_op` a la RPC idempotente y agrega las protecciones de archivo descritas en la migración.
 
-La firma nueva no es compatible con el cliente antiguo de `rc3dl/Fia-O`, que llamaba a `register_fiado_sale` con cuatro argumentos. Por tanto, después de aplicar estas migraciones, no se debe seguir usando una versión antigua de FIA'O que dependa de esa firma.
+La tercera (004) no cambia firmas ni datos: un fallo técnico temporal deja la operación en la cola en vez de darla por rechazada, los permisos de cada tabla quedan escritos de forma explícita, no se admiten movimientos con fecha futura, la vista `client_balances` calcula lo vencido con la misma regla que la app (el saldo no cambia) y se crean `app_releases` y su bucket si faltan. Puede aplicarse antes o después de publicar la web y su cabecera explica cómo revertirla. **A 24 de diciembre de 2026 solo se ha probado en una base local en memoria; no se ha aplicado en ningún proyecto de Supabase.**
+
+El código actual de `Fia-O` ya usa la firma nueva (desde el 14 de noviembre de 2026), así que estas migraciones son compatibles con él. Dejan de poder vender las versiones **anteriores a esa fecha**, por ejemplo un APK antiguo, porque llamaban a `register_fiado_sale` con cuatro argumentos.
 
 ### Procedimiento de transición recomendado
 
-1. Confirmar que se va a desplegar Fiao.test como versión principal.
+1. Confirmar qué versión de la web y de la app usa la base de datos y que ninguna es anterior al 14 de noviembre de 2026.
 2. Hacer una copia de seguridad de la base de datos y revisar el estado actual de las migraciones.
 3. Confirmar que la versión nueva de la aplicación y su cliente de ventas fiadas están listos para usar la RPC idempotente.
 4. Aplicar las migraciones pendientes en el orden indicado, una sola vez y después de revisar su contenido.
-5. Desplegar Fiao.test y realizar pruebas reales controladas: iniciar sesión, registrar un producto, registrar una venta fiada desde inventario, comprobar que baja el stock una sola vez y verificar el historial/sincronización.
-6. No volver a desplegar el cliente antiguo contra esa misma base de datos.
+5. Publicar la versión nueva y realizar pruebas reales controladas: iniciar sesión, registrar un producto, registrar una venta fiada desde inventario, comprobar que baja el stock una sola vez y verificar el historial/sincronización.
+6. No volver a usar una versión anterior al 14 de noviembre contra esa misma base de datos.
 
 No ejecutar todo `supabase/schema.sql` sobre una base de datos que ya contiene datos. Ese archivo completo es para crear un proyecto nuevo; en una base existente se aplican únicamente las migraciones pendientes y revisadas.
 
@@ -39,9 +45,9 @@ No ejecutar todo `supabase/schema.sql` sobre una base de datos que ya contiene d
 
 Los archivos SQL versionados en `supabase/migrations/` son la referencia reproducible del esquema que necesita el código. El estado real del proyecto Supabase puede contener objetos creados manualmente o migraciones que no estén versionadas todavía.
 
-En la revisión del 14 de noviembre de 2026, el proyecto Supabase usado por FIA'O ya tenía la tabla `public.app_releases`, su política de lectura de publicaciones y el bucket público `app-releases`. Sin embargo, la revisión del repositorio no encontró una migración versionada que reprodujera esa configuración. Esto significa que una base nueva no debe darse por preparada para actualizaciones Android solo porque el entorno existente ya tenga esos objetos.
+En la revisión del 14 de noviembre de 2026, el proyecto Supabase usado por FIA'O ya tenía la tabla `public.app_releases`, su política de lectura de publicaciones y el bucket público `app-releases`. Desde la migración 004 esa configuración está versionada (sección 15 de `schema.sql` para proyectos nuevos). La migración solo crea lo que falte: compara antes las políticas reales con las del archivo.
 
-Antes de crear un proyecto Supabase nuevo o reconstruir el entorno, hay que incorporar y revisar una migración reproducible para `app_releases`, sus políticas RLS y la configuración del bucket. No volver a crear ni modificar esos objetos a ciegas en el proyecto existente.
+Qué migraciones tiene aplicadas hoy el proyecto real sigue sin comprobarse desde el repositorio: requiere una lectura autorizada en el panel de Supabase.
 
 ## 4. Reglas para evitar incompatibilidades
 
@@ -53,8 +59,8 @@ Antes de crear un proyecto Supabase nuevo o reconstruir el entorno, hay que inco
 - No guardar claves `service_role`, contraseñas, tokens ni archivos de firma Android en Git.
 - Registrar en este documento cualquier cambio que altere la compatibilidad entre el cliente y Supabase.
 
-## 5. Qué significa que Fiao.test sustituya al repositorio anterior
+## 5. Publicar no actualiza las apps instaladas
 
-La sustitución es una decisión de desarrollo y despliegue, no una migración automática de datos. Los datos continúan en Supabase. Lo que debe cambiar es el código publicado y, cuando corresponda, el esquema de base de datos que ese código necesita.
+Los datos están en Supabase, no en los repositorios. Al publicar solo cambia el código y, cuando corresponda, el esquema que ese código necesita.
 
-Si todavía hay instalaciones antiguas de Android en uso, deben actualizarse mediante una versión compatible antes de retirar el cliente anterior. No se debe asumir que cambiar GitHub Pages o el repositorio actualiza automáticamente los APK ya instalados.
+Si todavía hay instalaciones antiguas de Android en uso, deben actualizarse a una versión compatible antes de aplicar las migraciones. No se debe asumir que cambiar GitHub Pages o el repositorio actualiza automáticamente los APK ya instalados.

@@ -1,5 +1,7 @@
 # Integración del tutorial interactivo de FIA'O
 
+> Documento histórico: describe cómo se incorporó el tutorial. El estado actual está en `README.md` y `AGENTS.md`.
+
 Esta versión integra `tutorial-fiao.zip` sobre la versión principal `Fia-O-main(1).zip`.
 
 ## Qué se conservó y qué se corrigió

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useDialog } from "@/lib/useDialog";
 
 // Hoja de confirmación (reemplaza a window.confirm dentro de la app Android).
 export default function ConfirmSheet() {
@@ -17,6 +18,8 @@ export default function ConfirmSheet() {
     setReq(null);
   };
 
+  const box = useDialog({ open: Boolean(req), onClose: () => answer(false) });
+
   // El botón "volver" del teléfono cancela la confirmación.
   useEffect(() => {
     if (!req) return undefined;
@@ -33,9 +36,9 @@ export default function ConfirmSheet() {
 
   return (
     <div className="fiao-sheet-backdrop" style={{ zIndex: 80 }} onClick={() => answer(false)}>
-      <div role="alertdialog" aria-modal="true" className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="fiao-confirm-text" className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
         <span className="fiao-grab" aria-hidden="true" />
-        <p className="text-[15px] font-semibold leading-snug mb-5" style={{ color: "var(--text)" }}>{req.message}</p>
+        <p id="fiao-confirm-text" className="text-[15px] font-semibold leading-snug mb-5" style={{ color: "var(--text)" }}>{req.message}</p>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => answer(false)} className="fiao-btn fiao-btn-ghost">{t("Cancel")}</button>
           <button

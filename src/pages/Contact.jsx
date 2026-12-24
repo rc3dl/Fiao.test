@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Note from "@/components/shared/Note";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { sendContactMessage } from "@/api/contactApi";
@@ -33,11 +34,12 @@ export const FAQS = [
 ];
 
 function FaqItem({ item }) {
-    const { t } = useLanguage();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-2xl overflow-hidden" style={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" }}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         className="w-full flex items-center justify-between px-5 py-4 text-left"
@@ -59,7 +61,7 @@ function FaqItem({ item }) {
 const fieldStyle = { backgroundColor: "var(--surface)", borderColor: "var(--border-cream)", color: "var(--text)" };
 
 export default function Contact() {
-    const { t } = useLanguage();
+  const { t } = useLanguage();
   const { user } = useAuth();
   // Nombre y correo ya vienen de tu cuenta; solo cambian si la persona los edita.
   const [draft, setDraft] = useState(/** @type {{ name?: string; email?: string }} */ ({}));
@@ -73,7 +75,7 @@ export default function Contact() {
     mutationFn: sendContactMessage,
     onSuccess: (_, vars) => {
       setMessage("");
-      setNote({ type: "ok", text: `Thanks! We got your message and we'll reply to ${vars.email}.` });
+      setNote({ type: "ok", text: "Thanks! We got your message and we'll reply to {email}.", vars: { email: vars.email } });
     },
     onError: (e) => setNote({ type: "error", text: e.message }),
   });
@@ -99,7 +101,7 @@ export default function Contact() {
             <h1 className="font-bold text-3xl sm:text-4xl mb-3" style={{ color: "#FFFFFF", fontFamily: "Poppins" }}>
               {t("Have questions? We are here to help")}
             </h1>
-            <p className="text-white/80 max-w-xl mx-auto">
+            <p className="text-white max-w-xl mx-auto">
               {t("Check out the FAQs below or send us a message and we'll get back to you by email.")}
             </p>
           </div>
@@ -124,7 +126,7 @@ export default function Contact() {
                     onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setNote(null); }}
                     placeholder={t("Your name")}
                     maxLength={CONTACT_LIMITS.name}
-                    className="w-full rounded-xl px-4 py-3 text-sm border outline-none"
+                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border"
                     style={fieldStyle}
                   />
                 </div>
@@ -137,7 +139,7 @@ export default function Contact() {
                     onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
                     placeholder="you@example.com"
                     maxLength={CONTACT_LIMITS.email}
-                    className="w-full rounded-xl px-4 py-3 text-sm border outline-none"
+                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border"
                     style={fieldStyle}
                   />
                 </div>
@@ -150,23 +152,15 @@ export default function Contact() {
                     placeholder={t("Tell us how we can help you")}
                     rows={5}
                     maxLength={CONTACT_LIMITS.messageMax}
-                    className="w-full rounded-xl px-4 py-3 text-sm border outline-none resize-none"
+                    className="w-full rounded-xl px-4 py-3 text-base sm:text-sm border resize-none"
                     style={fieldStyle}
                   />
-                  <p className="text-[11px] mt-1 text-right" style={{ color: left < 100 ? "var(--bad-text)" : "var(--text-faint)" }}>
+                  <p className="text-[11px] mt-1 text-right" style={{ color: left < 100 ? "var(--bad-text)" : "var(--text-muted)" }}>
                     {left} {t("characters left")}
                   </p>
                 </div>
 
-                {note && (
-                  <p
-                    role={note.type === "ok" ? "status" : "alert"}
-                    className="text-sm rounded-xl px-4 py-3"
-                    style={{ backgroundColor: note.type === "ok" ? "var(--ok-bg)" : "var(--bad-bg)", color: note.type === "ok" ? "var(--ok-text)" : "var(--bad-text)" }}
-                  >
-                    {t(note.text)}
-                  </p>
-                )}
+                <Note note={note} className="" />
 
                 <button
                   type="submit"

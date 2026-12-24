@@ -163,13 +163,6 @@ export function isProfileComplete(user) {
   );
 }
 
-// Valores por defecto de las reglas de crédito para quien aún no las ha guardado.
-export const DEFAULT_RULES_FORM = {
-  default_credit_limit: "100",
-  default_due_days: "15",
-  auto_block: true,
-};
-
 // Valida todo el formulario inicial. Devuelve { error } o { values } listos para guardar de una vez.
 export function validateSetup(info, rules) {
   if (!String(info.full_name ?? "").trim()) {
