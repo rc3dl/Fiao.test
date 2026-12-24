@@ -1,52 +1,51 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/authClient";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Lock, Loader2, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Lock } from "lucide-react";
+import { authClient } from "@/api/authClient";
 import AuthLayout from "@/components/AuthLayout";
+import { PasswordField } from "@/components/auth/AuthField";
+import AuthMessage from "@/components/auth/AuthMessage";
+import SubmitButton from "@/components/auth/SubmitButton";
+import LoadingScreen from "@/components/LoadingScreen";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { AUTH_LINK, recovery } from "@/lib/authLink";
+import { PASSWORD_HINT, checkNewPassword } from "@/lib/password";
 import { withBase } from "@/lib/withBase";
-import PasswordInput from "@/components/PasswordInput";
-export default function ResetPassword() {
-    const { t } = useLanguage();
-    const [ready, setReady] = useState(null);
-   useEffect(() => {
-     base44.auth.hasSession().then(setReady).catch(() => setReady(false)); // si falla, se muestra "enlace no válido" en vez del spinner eterno
-   }, []);
 
+export default function ResetPassword() {
+  const { t } = useLanguage();
+  const [ready, setReady] = useState(null);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Hace falta haber llegado por el enlace del correo. Tener otra sesión abierta no basta:
+  // con un enlace caducado se cambiaría la contraseña de esa otra cuenta.
+  useEffect(() => {
+    if (!recovery.active()) return setReady(false);
+    authClient.hasSession().then(setReady).catch(() => setReady(false));
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
+    const problem = checkNewPassword(newPassword, confirmPassword);
+    setError(problem);
+    if (problem) return;
     setLoading(true);
     try {
-      await base44.auth.resetPassword({ newPassword });
-     window.location.href = withBase("/login");
+      await authClient.resetPassword({ newPassword });
+      recovery.finish();
+      window.location.href = withBase("/login");
     } catch (err) {
-      setError(err.message || "Failed to reset password");
-    } finally {
+      setError(err.message);
       setLoading(false);
     }
   };
 
-     if (ready === null) {
-     return (
-       <div className="fixed inset-0 flex items-center justify-center">
-         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-       </div>
-     );
-   }
+  if (ready === null) return <LoadingScreen />;
 
-   if (!ready) {
+  if (!ready) {
     return (
       <AuthLayout
         icon={AlertTriangle}
@@ -59,67 +58,19 @@ export default function ResetPassword() {
         }
       >
         <p className="text-sm text-foreground text-center">
-          {t("The link you used appears to be incomplete. Please request a new password reset email.")}
+          {t(AUTH_LINK.error || "The link you used appears to be incomplete. Please request a new password reset email.")}
         </p>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout
-      icon={Lock}
-      title={t("New password")}
-      subtitle={t("Enter your new password below")}
-    >
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-          {t(error)}
-        </div>
-      )}
+    <AuthLayout icon={Lock} title={t("New password")} subtitle={t("Enter your new password below")}>
+      <AuthMessage>{error}</AuthMessage>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="password">{t("New Password")}</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <PasswordInput
-              id="password"
-              
-              autoComplete="new-password"
-              autoFocus
-              placeholder="••••••••"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="pl-10 h-12"
-              required
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="confirm">{t("Confirm Password")}</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <PasswordInput
-              id="confirm"
-              
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="pl-10 h-12"
-              required
-            />
-          </div>
-        </div>
-        <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              {t("Resetting...")}
-            </>
-          ) : (
-            t("Reset password")
-          )}
-        </Button>
+        <PasswordField id="password" label="New Password" autoComplete="new-password" autoFocus value={newPassword} onChange={setNewPassword} hint={PASSWORD_HINT} />
+        <PasswordField id="confirm" label="Confirm Password" autoComplete="new-password" value={confirmPassword} onChange={setConfirmPassword} />
+        <SubmitButton busy={loading} label="Reset password" busyLabel="Resetting..." />
       </form>
     </AuthLayout>
   );

@@ -1,4 +1,5 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { applyTheme, initialTheme, saveTheme } from "@/lib/theme";
 
 /** @typedef {{ theme: string, toggleTheme: () => void, isDark: boolean }} ThemeContextValue */
 
@@ -6,43 +7,23 @@ import { createContext, useState, useContext, useEffect } from 'react';
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState(initialTheme);
 
-  useEffect(() => {
-    const stored = localStorage.getItem('fiao-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = stored || (prefersDark ? 'dark' : 'light');
-    setTheme(initial);
-    applyTheme(initial);
-  }, []);
-
-  const applyTheme = (next) => {
-    const root = document.documentElement;
-    if (next === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  };
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
+  const toggleTheme = useCallback(() => {
+    const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
-    localStorage.setItem('fiao-theme', next);
+    saveTheme(next);
     applyTheme(next);
-  };
+  }, [theme]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, isDark: theme === 'dark' }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const value = useMemo(() => ({ theme, toggleTheme, isDark: theme === "dark" }), [theme, toggleTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 };

@@ -2,16 +2,15 @@
 import { supabase } from "@/api/supabaseClient";
 import { computeClientStats } from "@/lib/credit";
 import { fetchAllPages } from "@/lib/supabasePagination";
+import { currentUser } from "@/api/session";
+import { insertOnce } from "@/api/writes";
+import { unwrap } from "@/lib/apiError";
 import { mutate, newId, readOrLocal } from "@/offline";
-
-function check(error) {
-  if (error) throw new Error(error.message);
-}
 
 // Cuando se registra un fiado o un pago hay que refrescar todas estas pantallas.
 export const LEDGER_KEYS = [["credit"], ["clients"], ["dashboard"], ["reports"]];
 
-   const DEFAULT_SETTINGS = { default_credit_limit: 100, default_due_days: 15, auto_block: true, notifications_enabled: true };
+const DEFAULT_SETTINGS = { default_credit_limit: 100, default_due_days: 15, auto_block: true, notifications_enabled: true };
 
 // Convierte la fila del perfil en los ajustes del negocio (con valores por defecto).
 function settingsFromProfile(data) {
@@ -24,15 +23,14 @@ function settingsFromProfile(data) {
 }
 
 async function fetchSettingsRemote() {
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth?.user) return DEFAULT_SETTINGS;
-  const { data, error } = await supabase
+  // Si no se pueden leer, se avisa. Devolver los valores por defecto haría que se guardaran encima de los reales.
+  const user = await currentUser();
+  const response = await supabase
     .from("profiles")
     .select("default_credit_limit, default_due_days, auto_block, notifications_enabled")
-    .eq("id", auth.user.id)
+    .eq("id", user.id)
     .maybeSingle();
-  check(error);
-  return settingsFromProfile(data);
+  return settingsFromProfile(unwrap(response));
 }
 
 // Ajustes del negocio (límite por defecto, plazo y bloqueo automático).
@@ -83,36 +81,33 @@ export function fetchLedger() {
 }
 
 // Registrar un fiado. La base de datos vuelve a comprobar el límite y pone la fecha límite si falta.
-export async function addFiado({ client_id, amount, description, due_date }) {
+// request_id: clave de idempotencia. La pantalla la repite si el usuario reintenta, para no anotar la deuda dos veces.
+/** @param {{ client_id: string, amount: number, description?: string, due_date?: string, request_id?: string }} fiado */
+export async function addFiado({ client_id, amount, description, due_date, request_id }) {
+  const id = request_id || newId();
   const values = { client_id, amount, description: description?.trim() || null, due_date: due_date || null };
   return mutate(
-    { type: "credit.fiado", table: "credit_entries", record_id: newId(), group: `clients:${client_id}`, payload: values },
-    async () => {
-      const { error } = await supabase.from("credit_entries").insert({ client_id, kind: "fiado", ...values });
-      check(error);
-    }
+    { type: "credit.fiado", table: "credit_entries", record_id: id, group: `clients:${client_id}`, payload: values },
+    () => insertOnce("credit_entries", { id, kind: "fiado", ...values })
   );
 }
 
 // Registrar un pago. La base de datos comprueba que no sea mayor que la deuda.
-export async function addPayment({ client_id, amount, description }) {
+/** @param {{ client_id: string, amount: number, description?: string, request_id?: string }} payment */
+export async function addPayment({ client_id, amount, description, request_id }) {
+  const id = request_id || newId();
   const values = { client_id, amount, description: description?.trim() || null };
   return mutate(
-    { type: "credit.pago", table: "credit_entries", record_id: newId(), group: `clients:${client_id}`, payload: values },
-    async () => {
-      const { error } = await supabase.from("credit_entries").insert({ client_id, kind: "pago", ...values });
-      check(error);
-    }
+    { type: "credit.pago", table: "credit_entries", record_id: id, group: `clients:${client_id}`, payload: values },
+    () => insertOnce("credit_entries", { id, kind: "pago", ...values })
   );
 }
 
 // Guardar un ajuste del negocio en el perfil (en Android entra por la cola, como todo lo demás).
-function saveProfile(values) {
-  return mutate({ type: "profile.update", table: "profiles", record_id: null, group: "profile", payload: values }, async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth?.user) throw new Error("Not authenticated");
-    const { error } = await supabase.from("profiles").upsert({ id: auth.user.id, ...values });
-    check(error);
+async function saveProfile(values) {
+  const { id } = await currentUser();
+  return mutate({ type: "profile.update", table: "profiles", record_id: id, group: `profiles:${id}`, payload: values }, async () => {
+    unwrap(await supabase.from("profiles").upsert({ id, ...values }));
   });
 }
 

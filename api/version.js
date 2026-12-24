@@ -19,6 +19,7 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(`${url}/rest/v1/app_releases?${query}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return res.status(502).json({ error: "Could not read the releases" });
     const [latest] = await response.json();

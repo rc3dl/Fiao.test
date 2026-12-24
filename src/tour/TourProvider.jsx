@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { base44 } from "@/api/authClient";
+import { authClient } from "@/api/authClient";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isProfileComplete } from "@/lib/settings";
 import { TOUR_STEPS } from "@/tour/tourSteps";
@@ -13,7 +13,7 @@ const PAGES_WITH_TOUR = pagesWithTour(TOUR_STEPS);
 // Recuerda que el tutorial ya se mostró: en este dispositivo y en la cuenta (así no sale en otro teléfono ni tras reinstalar)
 function rememberSeen(userId) {
   markTourSeen(userId);
-  base44.auth.markTourSeen().catch(() => {});
+  authClient.markTourSeen().catch(() => {});
 }
 
 const AUTO_START_DELAY = 1200; // da tiempo a que cargue el Dashboard antes de abrir la bienvenida

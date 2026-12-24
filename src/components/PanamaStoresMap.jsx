@@ -7,13 +7,6 @@ const STYLE_URLS = {
   light: "https://tiles.openfreemap.org/styles/positron",
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
-const MAPLIBRE_KEY = "__fiao_maplibre_promise";
-const mapWindow = /** @type {any} */ (window);
-const CDN = {
-  css: "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css",
-  js: "https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js",
-};
-
 // Ubicaciones ilustrativas en distintas provincias; no identifican sucursales reales.
 const STORES = [
   { id: "pa-1", name: "Minisúper Ayacucho", type: "minisuper", area: "Panamá", coordinates: [-79.544739, 9.124134], code: "M", icon: "🛒" },
@@ -49,65 +42,24 @@ const TYPES = [
   { id: "bazar", es: "Bazar", en: "Variety stores" },
 ];
 
-function loadMapLibre() {
-  if (mapWindow.maplibregl) return Promise.resolve(mapWindow.maplibregl);
-  if (window[MAPLIBRE_KEY]) return window[MAPLIBRE_KEY];
-
-  const loadStylesheet = () => new Promise((resolve, reject) => {
-    let link = /** @type {HTMLLinkElement | null} */ (document.querySelector('link[data-fiao-maplibre]'));
-    if (link?.sheet) return resolve();
-    const isNew = !link;
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = CDN.css;
-      link.dataset.fiaoMaplibre = "true";
-      link.crossOrigin = "anonymous";
-    }
-    link.addEventListener("load", resolve, { once: true });
-    link.addEventListener("error", () => {
-      link.remove();
-      reject(new Error("No se pudo cargar el CSS de MapLibre"));
-    }, { once: true });
-    if (isNew) document.head.appendChild(link);
+// Espera a que el elemento esté cerca de la pantalla.
+const whenNear = (element) =>
+  new Promise((resolve) => {
+    if (!("IntersectionObserver" in window)) return resolve(undefined);
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        resolve(undefined);
+      },
+      { rootMargin: "400px" }
+    );
+    watcher.observe(element);
   });
 
-  const loadScript = () => new Promise((resolve, reject) => {
-    if (mapWindow.maplibregl) return resolve();
-    let script = /** @type {HTMLScriptElement | null} */ (document.querySelector('script[data-fiao-maplibre]'));
-    if (script?.dataset.fiaoMaplibreLoaded === "true") {
-      return reject(new Error("MapLibre no se inicializó correctamente"));
-    }
-    const isNew = !script;
-    if (!script) {
-      script = document.createElement("script");
-      script.src = CDN.js;
-      script.async = true;
-      script.dataset.fiaoMaplibre = "true";
-      script.crossOrigin = "anonymous";
-    }
-    script.addEventListener("load", () => {
-      script.dataset.fiaoMaplibreLoaded = "true";
-      if (mapWindow.maplibregl) resolve();
-      else reject(new Error("El archivo de MapLibre cargó sin exponer su API"));
-    }, { once: true });
-    script.addEventListener("error", () => {
-      script.remove();
-      reject(new Error("No se pudo cargar MapLibre"));
-    }, { once: true });
-    if (isNew) document.head.appendChild(script);
-  });
+// MapLibre pesa bastante: se descarga (de nuestro propio sitio) solo cuando el mapa va a verse.
+const loadMapLibre = () => Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]).then(([lib]) => lib.default ?? lib);
 
-  const pending = Promise.all([loadStylesheet(), loadScript()]).then(() => {
-    if (!mapWindow.maplibregl) throw new Error("MapLibre no está disponible");
-    return mapWindow.maplibregl;
-  });
-  window[MAPLIBRE_KEY] = pending;
-  pending.catch(() => {
-    if (window[MAPLIBRE_KEY] === pending) delete window[MAPLIBRE_KEY];
-  });
-  return pending;
-}
 function geoJson(items) {
   return {
     type: "FeatureCollection",
@@ -128,6 +80,7 @@ function PanamaStoresMapContent() {
   const es = language === "es";
   const mapElement = useRef(null);
   const mapRef = useRef(null);
+  const libraryRef = useRef(null);
   const filteredRef = useRef(STORES);
   const selectedRef = useRef(null);
   const mode3dRef = useRef(true);
@@ -152,8 +105,8 @@ function PanamaStoresMapContent() {
 
   const showAll = (animate = true) => {
     const map = mapRef.current;
-    if (!map || !map.loaded() || !filteredRef.current.length || !mapWindow.maplibregl) return;
-    const bounds = new mapWindow.maplibregl.LngLatBounds();
+    if (!map || !map.loaded() || !filteredRef.current.length || !libraryRef.current) return;
+    const bounds = new libraryRef.current.LngLatBounds();
     filteredRef.current.forEach((item) => bounds.extend(item.coordinates));
     map.fitBounds(bounds, {
       padding: window.innerWidth < 720 ? 42 : 72,
@@ -183,8 +136,9 @@ function PanamaStoresMapContent() {
     let layerEventsAttached = false;
     let currentDark = document.documentElement.classList.contains("dark");
 
-    loadMapLibre().then((maplibregl) => {
-      if (cancelled || !mapElement.current) return;
+    whenNear(mapElement.current).then(() => (cancelled ? null : loadMapLibre())).then((maplibregl) => {
+      if (cancelled || !maplibregl || !mapElement.current) return;
+      libraryRef.current = maplibregl;
       map = new maplibregl.Map({
         container: mapElement.current,
         style: currentDark ? STYLE_URLS.dark : STYLE_URLS.light,
@@ -193,7 +147,7 @@ function PanamaStoresMapContent() {
         pitch: mode3dRef.current ? 35 : 0,
         maxPitch: 62,
         minZoom: 4.5,
-        attributionControl: true,
+        attributionControl: {},
       });
       mapRef.current = map;
 
@@ -297,11 +251,9 @@ function PanamaStoresMapContent() {
           map.on("click", "fiao-store-clusters", (event) => {
             const feature = event.features?.[0];
             if (!feature) return;
-            map.getSource("fiao-stores")?.getClusterExpansionZoom(feature.properties.cluster_id, (error, zoom) => {
-              if (!error && Number.isFinite(zoom)) {
-                map.easeTo({ center: feature.geometry.coordinates, zoom: zoom + 0.2, duration: 600 });
-              }
-            });
+            map.getSource("fiao-stores")?.getClusterExpansionZoom(feature.properties.cluster_id)
+              .then((zoom) => map.easeTo({ center: feature.geometry.coordinates, zoom: zoom + 0.2, duration: 600 }))
+              .catch(() => {});
           });
           const selectFromFeature = (event) => {
             const id = event.features?.[0]?.properties?.id;
@@ -343,7 +295,7 @@ function PanamaStoresMapContent() {
         setReady(layersReady);
         setFailed(!layersReady);
         const bounds = new maplibregl.LngLatBounds();
-        STORES.forEach((item) => bounds.extend(item.coordinates));
+        STORES.forEach((item) => bounds.extend(/** @type {[number, number]} */ (item.coordinates)));
         map.fitBounds(bounds, { padding: window.innerWidth < 720 ? 36 : 65, maxZoom: 5.7, duration: 0 });
       });
 
@@ -417,7 +369,7 @@ function PanamaStoresMapContent() {
               <button type="button" onClick={() => showAll()} aria-label={es ? "Ver todos" : "Show all"}><MapPin size={16} /></button>
             </div>
           </div>
-          <div className="fiao-panama-map-canvas" ref={mapElement} aria-label={es ? "Mapa interactivo de comercios de ejemplo en Panamá" : "Interactive map of sample shops in Panama"}>
+          <div className="fiao-panama-map-canvas" ref={mapElement} role="group" aria-label={es ? "Mapa interactivo de comercios de ejemplo en Panamá" : "Interactive map of sample shops in Panama"}>
             {!ready && !failed && <div className="fiao-panama-map-loading">{es ? "Cargando mapa…" : "Loading map…"}</div>}
             {failed && !ready && <div className="fiao-panama-map-loading">{es ? "No se pudo cargar el mapa. Puedes explorar la lista de comercios." : "The map could not load. You can still browse the shop list."}</div>}
           </div>
@@ -431,16 +383,16 @@ function PanamaStoresMapContent() {
           </div>
           <label className="fiao-panama-map-search">
             <Search size={16} />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={es ? "Buscar tienda o zona…" : "Search shop or area…"} />
+            <input type="search" aria-label={es ? "Buscar tienda o zona" : "Search shop or area"} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={es ? "Buscar tienda o zona…" : "Search shop or area…"} />
             {search && <button type="button" onClick={() => setSearch("")} aria-label={es ? "Limpiar búsqueda" : "Clear search"}><X size={14} /></button>}
           </label>
           <div className="fiao-panama-map-filters">
-            <button type="button" className={type === "all" ? "is-active" : ""} onClick={() => setType("all")}>{es ? "Todos" : "All"}</button>
-            {TYPES.map((item) => <button type="button" key={item.id} className={type === item.id ? "is-active" : ""} onClick={() => setType(item.id)}>{es ? item.es : item.en}</button>)}
+            <button type="button" className={type === "all" ? "is-active" : ""} aria-pressed={type === "all"} onClick={() => setType("all")}>{es ? "Todos" : "All"}</button>
+            {TYPES.map((item) => <button type="button" key={item.id} className={type === item.id ? "is-active" : ""} aria-pressed={type === item.id} onClick={() => setType(item.id)}>{es ? item.es : item.en}</button>)}
           </div>
           <div className="fiao-panama-map-results" aria-live="polite">
             {filtered.length ? filtered.map((item) => (
-              <button type="button" key={item.id} className={"fiao-panama-map-row " + (selected?.id === item.id ? "is-selected" : "")} onClick={() => chooseStore(item)}>
+              <button type="button" key={item.id} className={"fiao-panama-map-row " + (selected?.id === item.id ? "is-selected" : "")} aria-pressed={selected?.id === item.id} onClick={() => chooseStore(item)}>
                 <span className="fiao-panama-map-row-icon" aria-hidden="true">{item.icon}</span>
                 <span><strong>{item.name}</strong><small>{item.area}</small><em>{typeName(item.type)}</em></span>
                 <MapPin size={16} />

@@ -5,8 +5,9 @@ import { fetchAllPages } from "@/lib/supabasePagination";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/env";
 import { IS_NATIVE } from "@/native/useIsNative";
 import { queryClientInstance } from "@/lib/query-client";
-import { isNetworkError } from "@/lib/network";
-import { createEngine, NetworkError } from "@/offline/engine";
+import { isNetworkError, isTransientError, readStoredSession } from "@/lib/network";
+import { isMissingFunction } from "@/lib/apiError";
+import { createEngine, NetworkError, TransientError } from "@/offline/engine";
 import { defaultDueDate } from "@/lib/businessDate";
 import { applyPending } from "@/offline/overlay";
 import { createIdbStorage, getMirror, putMirror, wipeMirror } from "@/offline/idb";
@@ -31,7 +32,10 @@ export const subscribeSync = (fn) => {
 };
 export const getSyncSnapshot = () => published;
 
-let current = null; // { userId, engine, storage, mirrorAt, pulling, timer, cleanup }
+let current = null; // { userId, engine, storage, mirrorAt, pulling, pullAgain, timer, cleanup }
+
+// ¿La sesión guardada es la de esta cuenta? Un envío o una descarga nunca debe mezclarse con la cuenta siguiente.
+const sessionIsOf = (userId) => readStoredSession()?.user?.id === userId;
 
 export const getEngine = () => current?.engine ?? null;
 export const hasUnsynced = () => Boolean(current?.engine.hasUnsynced());
@@ -48,8 +52,17 @@ function deviceId() {
 
 // ---------- servidor: apply_sync_op (o modo de compatibilidad si todavía no existe) ----------
 let rpcMode = "unknown"; // "rpc" | "legacy"
-const MISSING_FUNCTION = /could not find the function|pgrst202|42883|schema cache/i;
-const SESSION_PROBLEM = /jwt|token|not authenticated|pgrst301/i;
+const SESSION_PROBLEM = /jwt|not authenticated|pgrst30/i;
+
+// Qué significa el fallo de un envío. "Rechazada" solo es la respuesta de una regla; lo demás se reintenta.
+//   sin red ............... NetworkError   -> se para el envío y se espera conexión
+//   servidor caído (5xx) .. TransientError -> esa operación espera su turno y las demás siguen
+//   sesión sin renovar .... NetworkError   -> se reintenta cuando la sesión vuelva
+function throwIfRetryable(error, status) {
+  if (isNetworkError(error)) throw new NetworkError(error.message);
+  if (SESSION_PROBLEM.test(`${error.code} ${error.message}`) || status === 401) throw new NetworkError("session");
+  if (isTransientError(error, status)) throw new TransientError(error.message);
+}
 
 const wire = (op) => ({
   id: op.id,
@@ -63,77 +76,97 @@ const wire = (op) => ({
 });
 
 async function applyRemote(op) {
+  if (!sessionIsOf(op.user_id)) throw new NetworkError("session");
   if (rpcMode !== "legacy") {
-    const { data, error } = await supabase.rpc("apply_sync_op", { p_op: wire(op) });
+    const { data, error, status } = await supabase.rpc("apply_sync_op", { p_op: wire(op) });
     if (!error) {
       rpcMode = "rpc";
-      return data;
+      return data.status === "duplicate" ? { ...data, version: await versionIfMine(op) } : data;
     }
-    if (isNetworkError(error)) throw new NetworkError(error.message);
-    if (MISSING_FUNCTION.test(`${error.code} ${error.message}`)) rpcMode = "legacy";
-    else if (SESSION_PROBLEM.test(`${error.code} ${error.message}`)) throw new NetworkError("session"); // se reintenta luego
-    else return { status: "rejected", message: error.message };
+    if (isMissingFunction(error)) rpcMode = "legacy";
+    else {
+      throwIfRetryable(error, status);
+      return { status: "rejected", message: error.message };
+    }
   }
   return applyLegacy(op);
+}
+
+// "duplicate" = ya se había aplicado, pero la respuesta se perdió y con ella la versión nueva del registro.
+// Solo se toma la versión actual si el registro sigue como lo dejó esta operación; si no, otro equipo lo cambió.
+async function versionIfMine(op) {
+  if (!op.type.endsWith(".update") || !["clients", "products"].includes(op.table)) return null;
+  const { data } = await supabase.from(op.table).select("*").eq("id", op.record_id).maybeSingle();
+  if (!data) return null;
+  const same = (a, b) => String(a ?? "") === String(b ?? "") || (a != null && b != null && Number(a) === Number(b));
+  return Object.entries(op.payload).every(([key, value]) => same(data[key], value)) ? data.updated_at : null;
 }
 
 // Modo de compatibilidad: sin la función nueva en Supabase. Funciona, pero sin historial central ni conflictos.
 async function applyLegacy(op) {
   const p = op.payload || {};
-  const done = async (query) => {
-    const { error } = await query;
-    if (!error) return { status: "applied" };
-    if (isNetworkError(error)) throw new NetworkError(error.message);
-    if (error.code === "23505") return { status: "duplicate" }; // ya existía (mismo id)
+  const done = async (query, { table = op.table, creates = false } = {}) => {
+    const { data, error, status } = await query;
+    if (!error) {
+      // Editar algo que ya no existe no es un éxito.
+      if (Array.isArray(data) && data.length === 0) return { status: "rejected", message: "This record no longer exists. Refresh the page." };
+      return { status: "applied" };
+    }
+    throwIfRetryable(error, status);
+    if (creates) {
+      // Reintento de algo que sí llegó: la fila ya existe con este mismo id (los triggers protestan antes que la clave repetida).
+      const found = await supabase.from(table).select("id").eq("id", op.record_id).maybeSingle();
+      if (found.error) throwIfRetryable(found.error, found.status);
+      if (found.data) return { status: "duplicate" };
+    }
     return { status: "rejected", message: error.message };
   };
+  const update = (table, values) => done(supabase.from(table).update(values).eq("id", op.record_id).select("id"));
+  const create = (table, row) => done(supabase.from(table).insert({ id: op.record_id, ...row }), { table, creates: true });
   const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
   switch (op.type) {
     case "client.create":
-      return done(supabase.from("clients").insert({ id: op.record_id, name: p.name, phone: p.phone ?? null, credit_limit: p.credit_limit ?? null }));
+      return create("clients", { name: p.name, phone: p.phone ?? null, credit_limit: p.credit_limit ?? null });
     case "client.update":
-      return done(supabase.from("clients").update(pick(p, ["name", "phone", "credit_limit"])).eq("id", op.record_id));
+      return update("clients", pick(p, ["name", "phone", "credit_limit"]));
     case "client.archive":
-      return done(supabase.from("clients").update({ archived: true }).eq("id", op.record_id));
+      return update("clients", { archived: true });
     case "product.create":
-      return done(supabase.from("products").insert({ id: op.record_id, ...p }));
+      return create("products", p);
     case "product.update":
-      return done(supabase.from("products").update(p).eq("id", op.record_id));
+      return update("products", p);
     case "product.archive":
-      return done(supabase.from("products").update({ archived: true }).eq("id", op.record_id));
+      return update("products", { archived: true });
     case "credit.fiado":
     case "credit.pago": {
       const fiado = op.type === "credit.fiado";
       // El vencimiento por defecto se calcula con la fecha ORIGINAL de la operación (Panamá), no con la de la sincronización.
       let due = fiado ? p.due_date || null : null;
-      if (fiado && !due) due = defaultDueDate(op.occurred_at, await defaultDueDays());
-      return done(
-        supabase.from("credit_entries").insert({
-          id: op.record_id,
-          client_id: p.client_id,
-          kind: fiado ? "fiado" : "pago",
-          amount: p.amount,
-          description: p.description ?? null,
-          due_date: due,
-          created_at: op.occurred_at, // conserva la hora real del movimiento (igual que apply_sync_op)
-        })
-      );
+      if (fiado && !due) due = defaultDueDate(op.occurred_at, await defaultDueDays(op.user_id));
+      return create("credit_entries", {
+        client_id: p.client_id,
+        kind: fiado ? "fiado" : "pago",
+        amount: p.amount,
+        description: p.description ?? null,
+        due_date: due,
+        created_at: op.occurred_at, // conserva la hora real del movimiento (igual que apply_sync_op)
+      });
     }
     case "sale.fiado":
       return done(callFiadoSale(op, p));
     case "reminder.log":
-      return done(supabase.from("reminders").insert({ id: op.record_id, client_id: p.client_id, message: p.message, channel: "whatsapp" }));
+      return create("reminders", { client_id: p.client_id, message: p.message, channel: "whatsapp" });
     case "profile.update":
-      return done(supabase.from("profiles").upsert({ id: op.record_id, ...p }));
+      return done(supabase.from("profiles").upsert({ id: op.record_id, ...p })); // record_id = id del usuario
     default:
       return { status: "rejected", message: `Unknown operation: ${op.type}` };
   }
 }
 
 // Días de plazo del comercio (perfil). Si no se pueden leer, 15 como en el servidor.
-async function defaultDueDays() {
-  const { data, error } = await supabase.from("profiles").select("default_due_days").eq("id", current?.userId).maybeSingle();
-  if (error && isNetworkError(error)) throw new NetworkError(error.message);
+async function defaultDueDays(userId) {
+  const { data, error, status } = await supabase.from("profiles").select("default_due_days").eq("id", userId).maybeSingle();
+  if (error) throwIfRetryable(error, status);
   return Number(data?.default_due_days ?? 15);
 }
 
@@ -149,12 +182,24 @@ async function callFiadoSale(op, p) {
 }
 
 // ---------- copia local de los datos ----------
-export async function pullAll() {
+// fresh = true: hace falta una copia que empiece DESPUÉS de ahora (acaba de aplicarse un cambio).
+// Si ya hay una descarga en marcha, se encadena otra: la que está en curso puede no incluirlo.
+export async function pullAll({ fresh = false } = {}) {
   const c = current;
   if (!c || !c.engine.isOnline()) return false;
-  if (c.pulling) return c.pulling;
+  if (c.pulling) {
+    if (!fresh) return c.pulling;
+    c.pullAgain ??= c.pulling.then(() => {
+      c.pullAgain = null;
+      return current === c ? pullAll() : false;
+    });
+    return c.pullAgain;
+  }
   c.pulling = (async () => {
     try {
+      if (!sessionIsOf(c.userId)) return false;
+      // La copia se fecha al EMPEZAR: lo que se aplique mientras baja se sigue mostrando encima.
+      const startedAt = new Date().toISOString();
       const [clients, products, entries, profileResult] = await Promise.all([
         fetchAllPages((from, to) => supabase.from("clients").select("*").order("id").range(from, to)),
         fetchAllPages((from, to) => supabase.from("products").select("*").order("id").range(from, to)),
@@ -166,13 +211,14 @@ export async function pullAll() {
         return false;
       }
       const profile = profileResult.data;
+      if (current !== c || !sessionIsOf(c.userId)) return false; // se cerró la sesión o cambió la cuenta durante la descarga
       await Promise.all([
         putMirror(c.userId, "clients", clients),
         putMirror(c.userId, "products", products),
         putMirror(c.userId, "credit_entries", entries),
         putMirror(c.userId, "profiles", profile ? [profile] : []),
       ]);
-      c.mirrorAt = new Date().toISOString();
+      c.mirrorAt = startedAt;
       await c.storage.setMeta("mirrorAt", c.mirrorAt);
       publish({ pulledAt: c.mirrorAt, ready: true });
       return true;
@@ -193,6 +239,8 @@ function overlayOps(c) {
     .ops.filter((o) => (["pending", "syncing", "conflict"].includes(o.status)) || (o.status === "applied" && c.mirrorAt && o.synced_at > c.mirrorAt))
     .sort((a, b) => a.seq - b.seq);
 }
+
+const isOpen = (o) => o.status !== "applied";
 
 // Datos tal como se verían con todos los cambios pendientes aplicados. null si todavía no hay copia local.
 export async function localData() {
@@ -225,13 +273,21 @@ export async function readOrLocal(remote, local) {
     const data = await localData();
     if (data) return local(data);
   }
+  // Queda algo por enviar o por revisar: se muestra lo del servidor CON esos cambios encima.
+  // Sin esto, un cobro pendiente desaparecía de la pantalla y se podía registrar otra vez.
+  if (engine.isOnline() && overlayOps(c).some(isOpen)) {
+    await pullAll();
+    const data = await localData();
+    if (data) return local(data);
+  }
+
   try {
     const result = await remote();
     if (Date.now() - Date.parse(c.mirrorAt || 0) > 60_000) pullAll();
     return result;
   } catch (error) {
-    if (!isNetworkError(error)) throw error;
-    engine.setOnline(false);
+    if (!isTransientError(error)) throw error;
+    if (isNetworkError(error)) engine.setOnline(false); // un 5xx no es falta de señal: se sigue en línea
     const data = await localData();
     if (!data) throw error;
     return local(data);
@@ -247,7 +303,7 @@ export async function mutate(spec, legacy) {
   const result = await c.engine.submit({
     ...spec,
     before,
-    base_version: before?.updated_at ?? null, // el motor lo ignora si hay conexión al guardar
+    base_version: before?.updated_at ?? null, // versión que se estaba viendo: sirve para detectar cambios de otro equipo
   });
   if (result.status === "conflict") {
     throw new Error("This record was changed on another device. Review it in Sync.");
@@ -276,7 +332,8 @@ async function tick() {
     return;
   }
   if (c.engine.hasUnsynced()) await c.engine.flush();
-  else if (Date.now() - Date.parse(c.mirrorAt || 0) > PULL_EVERY_MS) pullAll();
+  // La copia se renueva aunque haya operaciones bloqueadas esperando a que alguien las revise.
+  if (Date.now() - Date.parse(c.mirrorAt || 0) > PULL_EVERY_MS) pullAll();
 }
 
 // Sincronizar ahora (botón del panel de sincronización)
@@ -320,6 +377,7 @@ export function startOffline(userId) {
 
 async function doStart(userId, generation) {
   stopCurrentOffline();
+  rpcMode = "unknown"; // la migración pudo aplicarse desde la última vez
   const isStale = () => generation !== lifecycleGeneration;
 
   let storage;
@@ -339,10 +397,10 @@ async function doStart(userId, generation) {
     userId,
     deviceId: deviceId(),
     isOnline: () => navigator.onLine !== false,
+    // No se espera a la descarga: guardar con conexión tarda lo que tarda el envío.
     onApplied: async () => {
       if (current?.engine !== engine) return;
-      await pullAll();
-      queryClientInstance.invalidateQueries();
+      pullAll({ fresh: true }).then((ok) => ok && queryClientInstance.invalidateQueries());
     },
   });
   const mirrorAt = await storage.getMeta("mirrorAt");
@@ -366,6 +424,7 @@ async function doStart(userId, generation) {
     storage,
     mirrorAt,
     pulling: null,
+    pullAgain: null,
     timer: setInterval(tick, TICK_MS),
     cleanup: () => {
       unsubscribe();
@@ -403,11 +462,11 @@ export async function wipeOnLogout(userId = current?.userId ?? starting?.userId)
     starting = null;
   }
 
+  // Se mira el disco y no solo el motor: recién creado, el motor todavía no ha leído la cola y parecería vacía.
   let keepOps = c?.engine.hasUnresolved() ?? false;
-  if (!c) {
+  if (!keepOps) {
     try {
-      const storage = createIdbStorage(userId);
-      const ops = await storage.list();
+      const ops = await createIdbStorage(userId).list();
       keepOps = ops.some((op) => ["pending", "syncing", "conflict", "rejected"].includes(op.status));
     } catch {
       // Si no se puede inspeccionar la cola, se conservan sus registros por seguridad.

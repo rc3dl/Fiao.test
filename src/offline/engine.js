@@ -14,6 +14,14 @@ export class NetworkError extends Error {
   }
 }
 
+// El servidor respondió, pero no pudo atender (5xx, saturado, en mantenimiento). La operación sigue pendiente.
+export class TransientError extends Error {
+  constructor(message = "Server unavailable") {
+    super(message);
+    this.name = "TransientError";
+  }
+}
+
 export class RejectedError extends Error {
   constructor(message) {
     super(message);
@@ -52,7 +60,7 @@ export function createMemoryStorage() {
 
 export function createEngine({
   storage,
-  remote, // { apply(op) -> { status, message?, row? }  (lanza NetworkError si no hay conexión) }
+  remote, // { apply(op) -> { status, message?, row?, version? } } (lanza NetworkError sin conexión, TransientError si el servidor falla)
   uuid,
   userId,
   deviceId,
@@ -75,6 +83,30 @@ export function createEngine({
     seq = ops.reduce((m, o) => Math.max(m, o.seq), 0);
     lastSyncAt = await storage.getMeta("lastSyncAt");
     snapshot = null;
+  }
+
+  // Guarda el estado nuevo de una operación que ya está en la cola. Si el teléfono no puede escribir, no se pierde nada:
+  // al reabrir la app se vuelve a enviar con el mismo id y el servidor responde "duplicate".
+  async function persist(op) {
+    try {
+      await storage.put(op);
+    } catch (error) {
+      console.error("Could not update the offline queue:", error);
+    }
+  }
+
+  // Dos ediciones seguidas del mismo registro se hicieron sobre la misma versión. Cuando el servidor aplica la primera,
+  // esa pasa a ser la versión base de las siguientes: si no, chocarían consigo mismas y parecería un conflicto ajeno.
+  async function rebase(applied, version) {
+    if (!version) return;
+    applied.version = version;
+    const next = ops.filter(
+      (o) => o.status === "pending" && o.seq > applied.seq && o.table === applied.table && o.record_id === applied.record_id && o.base_version
+    );
+    for (const op of next) {
+      op.base_version = version;
+      await persist(op);
+    }
   }
 
   const unresolved = () => (ops || []).filter((o) => OPEN.includes(o.status));
@@ -125,13 +157,16 @@ export function createEngine({
       emit();
       let res;
       try {
-        res = await remote.apply({ ...op, force: op.force });
+        // Con conexión se edita sobre lo que se está viendo: el primer envío no compara versiones.
+        // Si no llega y se reintenta más tarde, sí: entretanto pudo cambiar en otro equipo.
+        const base_version = op.online_at_submit && op.attempts === 0 ? null : op.base_version;
+        res = await remote.apply({ ...op, base_version });
       } catch (err) {
         op.status = "pending";
         op.attempts += 1;
         op.last_error = err.message;
         op.next_try_at = now() + backoffMs(op.attempts);
-        await storage.put(op);
+        await persist(op);
         changed = true;
         if (err instanceof NetworkError || err.name === "NetworkError") {
           online = false;
@@ -151,6 +186,7 @@ export function createEngine({
         op.server = null;
         lastSyncAt = op.synced_at;
         applied.push(op);
+        await rebase(op, res.version);
       } else if (res.status === "conflict") {
         op.status = "conflict";
         op.server = res.row ?? null;
@@ -161,7 +197,7 @@ export function createEngine({
         op.last_error = res.message || "rejected";
         blocked.add(op.group);
       }
-      await storage.put(op);
+      await persist(op);
     }
 
     if (applied.length) {
@@ -219,13 +255,19 @@ export function createEngine({
       online_at_submit: online,
       occurred_at: new Date(now()).toISOString(),
     };
-    // Con conexión se edita sobre lo que se está viendo (sin comprobar versión); sin conexión se recuerda la versión base.
-    if (op.online_at_submit) op.base_version = null;
+    // Primero al disco y después a la cola: si el teléfono no puede guardarla, la persona ve el error y NO se envía a escondidas.
+    try {
+      await storage.put(op);
+    } catch (error) {
+      console.error("Could not save the operation:", error);
+      throw new Error("This phone could not save the change. Free up some space and try again.");
+    }
     ops.push(op);
-    await storage.put(op);
     emit();
 
     if (online) await flush({ force: true });
+    // Si ya había un envío terminando, pudo cerrarse sin ver esta operación: se envía ahora.
+    if (online && op.status === "pending" && op.attempts === 0) await flush({ force: true });
 
     const current = ops.find((o) => o.id === op.id) || op;
     if (current.status === "rejected" && op.online_at_submit) {

@@ -1,38 +1,20 @@
-import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import { IS_NATIVE } from '@/native/useIsNative';
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import LoadingScreen from "@/components/LoadingScreen";
+import ConnectionProblem from "@/components/ConnectionProblem";
+import { loginLink } from "@/lib/authReturnTo";
 
-const DefaultFallback = () => IS_NATIVE ? null : (
-  <div className="fixed inset-0 flex items-center justify-center">
-    <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-  </div>
-);
+// Portero de las páginas privadas.
+//   comprobando la sesión -> pantalla de carga
+//   hay sesión pero no se puede comprobar (sin red, servidor caído) -> reintentar, sin cerrarla
+//   sin sesión -> al login, recordando a qué página se quería ir
+export default function ProtectedRoute() {
+  const { isAuthenticated, isLoadingAuth, authError } = useAuth();
+  const location = useLocation();
 
-export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
+  if (isAuthenticated) return <Outlet />;
+  if (isLoadingAuth) return <LoadingScreen />;
+  if (authError) return <ConnectionProblem message={authError.message} />;
 
-  useEffect(() => {
-    if (!authChecked && !isLoadingAuth) {
-      checkUserAuth();
-    }
-  }, [authChecked, isLoadingAuth, checkUserAuth]);
-
-  if (isLoadingAuth || !authChecked) {
-    return fallback;
-  }
-
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    }
-    return unauthenticatedElement;
-  }
-
-  if (!isAuthenticated) {
-    return unauthenticatedElement;
-  }
-
-  return <Outlet />;
+  return <Navigate to={loginLink(`${location.pathname}${location.search}`)} replace />;
 }

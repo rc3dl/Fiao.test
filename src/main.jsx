@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import '@/index.css'
 import { IS_NATIVE } from '@/native/useIsNative'
+import { applyTheme, initialTheme } from '@/lib/theme'
+
+applyTheme(initialTheme())
 
 // Solo en la app Android: activa los estilos móviles antes del primer pintado.
 if (IS_NATIVE) {

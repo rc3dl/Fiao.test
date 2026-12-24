@@ -22,7 +22,7 @@ import Footer from "@/components/Footer";
 import PhoneMockup from "@/components/PhoneMockup";
 import PanamaStoresMap from "@/components/PanamaStoresMap";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { supabase } from "@/api/supabaseClient";
+import { fetchLatestAndroidRelease } from "@/api/releasesApi";
 import { SUPABASE_CONFIGURED, SUPABASE_URL } from "@/lib/env";
 import { isTrustedReleaseUrl } from "@/lib/trustedReleaseUrl";
 
@@ -36,18 +36,7 @@ export default function Home() {
     enabled: SUPABASE_CONFIGURED,
     staleTime: 5 * 60 * 1000,
     retry: 1,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("app_releases")
-        .select("version_name, version_code, apk_url, notes_es, notes_en, created_at")
-        .eq("platform", "android")
-        .eq("published", true)
-        .order("version_code", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: fetchLatestAndroidRelease,
   });
 
   const hasTrustedApk = Boolean(
@@ -326,7 +315,7 @@ export default function Home() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
 
-                  <p className="mt-4 text-[11px] leading-relaxed" style={{ color: "#8A8178" }}>
+                  <p className="mt-4 text-[11px] leading-relaxed" style={{ color: "#6B6357" }}>
                     {es
                       ? "Instala únicamente APK distribuidos mediante enlaces oficiales de FIA'O. Android puede solicitar confirmación antes de instalar."
                       : "Only install APK files distributed through official FIA'O links. Android may ask you to confirm the installation."}

@@ -4,20 +4,29 @@
 // Trabajamos en centavos (enteros) para evitar errores de decimales (0.1 + 0.2).
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 
+// Los formateadores de Intl cuestan mucho de crear y poco de usar: se crean una vez y se reutilizan.
+const MONEY = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const PANAMA_YMD = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" });
+const dayMonthFormats = new Map();
+function dayMonth(date, locale, timeZone) {
+  const key = `${locale}|${timeZone}`;
+  if (!dayMonthFormats.has(key)) dayMonthFormats.set(key, new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone }));
+  return dayMonthFormats.get(key).format(date).toUpperCase();
+}
+
 // 35 -> "B/. 35.00"   |   1450 -> "B/. 1,450.00"
 export function money(value) {
-  const n = Number(value || 0);
-  return `B/. ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `B/. ${MONEY.format(Number(value || 0))}`;
 }
 
 // Fecha de hoy en Panamá, como "2026-10-11".
 export function todayPanama() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" }).format(new Date());
+  return PANAMA_YMD.format(new Date());
 }
 
 // Convierte una fecha-hora de la base de datos a la fecha de Panamá ("2026-10-11").
 export function dateInPanama(timestamp) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" }).format(new Date(timestamp));
+  return PANAMA_YMD.format(new Date(timestamp));
 }
 
 function daysBetween(fromYmd, toYmd) {
@@ -25,31 +34,35 @@ function daysBetween(fromYmd, toYmd) {
   return Math.round(ms / 86400000);
 }
 
+const byDate = (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || String(a.id).localeCompare(String(b.id));
+
+// Reparte los pagos de UN cliente entre sus fiados: cubren primero los más antiguos.
+// Devuelve cada fiado, del más viejo al más nuevo, con lo que falta por pagar en centavos.
+// Es la única copia de esta regla: la usan los saldos, el historial y los informes.
+export function allocatePayments(entries) {
+  let coverage = entries.filter((e) => e.kind === "pago").reduce((sum, e) => sum + toCents(e.amount), 0);
+  return entries
+    .filter((e) => e.kind === "fiado")
+    .sort(byDate)
+    .map((entry) => {
+      const amount = toCents(entry.amount);
+      const covered = Math.min(coverage, amount);
+      coverage -= covered;
+      return { entry, remaining: amount - covered };
+    });
+}
+
 // Calcula la situación de UN cliente a partir de sus movimientos (fiados y pagos).
-// Regla: los pagos cubren primero los fiados más antiguos.
 //   saldo   = fiados - pagos
 //   vencido = lo que queda sin pagar de los fiados cuya fecha límite ya pasó
 //   estado  = Overdue (hay vencido) | Pending (hay saldo) | On Time (saldo en cero)
 export function computeClientStats(entries, today = todayPanama()) {
-  const fiados = entries
-    .filter((e) => e.kind === "fiado")
-    .sort((a, b) => {
-      const diff = Date.parse(a.created_at) - Date.parse(b.created_at);
-      return diff !== 0 ? diff : String(a.id).localeCompare(String(b.id));
-    });
-  let coverage = entries
-    .filter((e) => e.kind === "pago")
-    .reduce((sum, e) => sum + toCents(e.amount), 0);
-
+  const fiados = allocatePayments(entries);
   let balance = 0;
   let overdue = 0;
   let oldestPendingDate = null;
 
-  for (const f of fiados) {
-    const amount = toCents(f.amount);
-    const covered = Math.min(coverage, amount);
-    coverage -= covered;
-    const remaining = amount - covered;
+  for (const { entry: f, remaining } of fiados) {
     if (remaining > 0) {
       balance += remaining;
       if (!oldestPendingDate) oldestPendingDate = dateInPanama(f.created_at);
@@ -110,15 +123,26 @@ export function reminderText({ name, balance, store, language = "es" }) {
 // Reglas para registrar fiados y pagos (se usan en la pantalla Credit)
 // ---------------------------------------------------------------------------
 
-// Convierte lo que escribe el usuario en un número con 2 decimales.
-// Acepta "12.5", "12,50" o "B/. 12.50". Devuelve NaN si no es un número válido.
+// Lee un número escrito a mano, con punto o coma decimal y hasta 2 decimales. Devuelve NaN si no está claro.
+//   "12.5" y "12,50" -> 12.5   |   "1,450.00" y "1.450,00" -> 1450
+//   "1,450" -> NaN: ¿mil cuatrocientos cincuenta o 1.45? Se pregunta en vez de anotar una deuda mil veces menor.
+export function parseDecimal(value) {
+  let text = String(value ?? "").replace(/\s/g, "");
+  if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(text)) text = text.replaceAll(",", "");
+  else if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text)) text = text.replaceAll(".", "");
+  if (!/^(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)) return NaN;
+  return Number(text.replace(",", "."));
+}
+
+// Importe escrito por el usuario: como parseDecimal, admitiendo el símbolo ("B/. 12.50").
 export function parseAmount(value) {
-  const cleaned = String(value ?? "")
-    .replace(/B\/\.?/gi, "")
-    .replace(/\s/g, "")
-    .replace(",", ".");
-  if (cleaned === "" || !/^\d*\.?\d+$|^\d+\.$/.test(cleaned)) return NaN;
-  return Math.round(Number(cleaned) * 100) / 100;
+  return parseDecimal(String(value ?? "").replace(/B\/\.?/gi, ""));
+}
+
+// Aviso para un importe que no se puede leer ("" si está bien). Lo usan los formularios de fiado y de pago.
+export function amountProblem(text) {
+  if (String(text ?? "").trim() === "") return "Enter an amount greater than 0.";
+  return Number.isNaN(parseAmount(text)) ? "Write the amount without a thousands separator, for example 1450.50." : "";
 }
 
 // Límite individual escrito por el usuario. "" -> null (usa el del negocio); NaN si no es válido.
@@ -139,6 +163,7 @@ export function effectiveLimit(client, settings) {
 // ¿Se puede registrar este fiado? Devuelve un mensaje de error, o "" si está bien.
 export function checkFiado({ amount, balance, limit, autoBlock }) {
   if (!(amount > 0)) return "Enter an amount greater than 0.";
+  if (amount > MAX_AMOUNT) return "That amount is too high.";
   if (autoBlock && toCents(balance) + toCents(amount) > toCents(limit)) {
     const room = Math.max(0, toCents(limit) - toCents(balance)) / 100;
     return `Blocked: this credit would pass the limit of ${money(limit)}. Current debt is ${money(balance)} (room left: ${money(room)}).`;
@@ -166,30 +191,18 @@ export function relativeDay(timestamp, today = todayPanama(), locale = "en-GB") 
   const day = dateInPanama(timestamp);
   if (day === today) return "Today";
   if (day === addDays(today, -1)) return "Yesterday";
-  return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone: "America/Panama" })
-    .format(new Date(timestamp))
-    .toUpperCase();
+  return shortDate(timestamp, locale);
 }
 
 // Historial de UN cliente, del más nuevo al más viejo, con el estado de cada fiado:
 //   Paid (ya cubierto) | Pending (debe, aún a tiempo) | Overdue (debe y ya venció)
 // Los pagos se muestran como "Paid". Usa la misma regla: los pagos cubren primero lo más viejo.
 export function annotateEntries(entries, today = todayPanama()) {
-  const ordered = [...entries].sort((a, b) => {
-    const diff = Date.parse(a.created_at) - Date.parse(b.created_at);
-    return diff !== 0 ? diff : String(a.id).localeCompare(String(b.id));
-  });
-  let coverage = ordered.filter((e) => e.kind === "pago").reduce((s, e) => s + toCents(e.amount), 0);
   const status = new Map();
-  for (const e of ordered) {
-    if (e.kind !== "fiado") continue;
-    const amount = toCents(e.amount);
-    const covered = Math.min(coverage, amount);
-    coverage -= covered;
-    const remaining = amount - covered;
+  for (const { entry: e, remaining } of allocatePayments(entries)) {
     status.set(e.id, remaining === 0 ? "Paid" : e.due_date && e.due_date < today ? "Overdue" : "Pending");
   }
-  return ordered.reverse().map((e) => ({ ...e, status: e.kind === "pago" ? "Paid" : status.get(e.id) }));
+  return [...entries].sort(byDate).reverse().map((e) => ({ ...e, status: e.kind === "pago" ? "Paid" : status.get(e.id) }));
 }
 
 // Resumen de todo el negocio (lo usan Credit, Dashboard y Reports).
@@ -208,16 +221,12 @@ export function summarize(clients, entries, today = todayPanama()) {
 
 // "14 JUL" a partir de una fecha-hora de la base de datos (hora de Panamá).
 export function shortDate(timestamp, locale = "en-GB") {
-  return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone: "America/Panama" })
-    .format(new Date(timestamp))
-    .toUpperCase();
+  return dayMonth(new Date(timestamp), locale, "America/Panama");
 }
 
 // "24 OCT" a partir de una fecha sin hora ("2026-10-24"), como la fecha límite de un fiado.
 export function shortYmd(ymd, locale = "en-GB") {
-  return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone: "UTC" })
-    .format(new Date(`${ymd}T00:00:00Z`))
-    .toUpperCase();
+  return dayMonth(new Date(`${ymd}T00:00:00Z`), locale, "UTC");
 }
 
 // Qué porcentaje del límite se ha usado (0 a 100). Se calcula con centavos para no fallar con decimales.
@@ -243,4 +252,19 @@ export function isLowStock(product) {
 // "Graciela Moreno" -> "Graciela"
 export function firstName(fullName) {
   return (fullName || "").trim().split(/\s+/)[0] || "";
+}
+
+// Descripciones que escribe la propia app (se guardan en inglés). Las que escribió la persona no se traducen:
+// un fiado de "Rice" debe seguir diciendo "Rice".
+const APP_DESCRIPTIONS = new Set(["Payment in full", "Partial payment", "Marked as paid", "Payment", "Credit sale"]);
+export function describeEntry(entry, t) {
+  const text = entry.description || (entry.kind === "pago" ? "Payment" : "Credit sale");
+  return APP_DESCRIPTIONS.has(text) ? t(text) : text;
+}
+
+// Aviso de antigüedad de una deuda, con su plural.
+export function pendingFor(client, t) {
+  if (client.overdue > 0) return t("Overdue {amount}", { amount: money(client.overdue) });
+  if (!(client.daysPending > 0)) return t("Pending since today");
+  return t(client.daysPending === 1 ? "Pending for 1 day" : "Pending for {days} days", { days: client.daysPending });
 }

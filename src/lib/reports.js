@@ -1,6 +1,6 @@
 // Todos los cálculos de la pantalla Reports. Aquí no hay pantalla: solo reglas y números,
 // así se pueden probar aparte y se usan igual para la vista, el Excel y el PDF.
-import { addDays, dateInPanama, todayPanama, annotateEntries, money, shortYmd } from "./credit.js";
+import { addDays, allocatePayments, annotateEntries, dateInPanama, describeEntry, money, shortYmd, todayPanama } from "./credit.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 
@@ -98,20 +98,6 @@ export function percentages(values) {
   return floors;
 }
 
-// Qué parte de cada fiado sigue sin pagar. Los pagos cubren primero lo más viejo (igual que en toda la web).
-function fiadoRemaining(list) {
-  const byTime = (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || String(a.id).localeCompare(String(b.id));
-  let coverage = list.filter((e) => e.kind === "pago").reduce((s, e) => s + toCents(e.amount), 0);
-  const out = new Map();
-  for (const f of list.filter((e) => e.kind === "fiado").sort(byTime)) {
-    const amount = toCents(f.amount);
-    const covered = Math.min(coverage, amount);
-    coverage -= covered;
-    out.set(f.id, amount - covered);
-  }
-  return out;
-}
-
 // Deuda total (en centavos) hasta el final de un día.
 function balanceAt(entries, ymd) {
   let cents = 0;
@@ -162,7 +148,7 @@ export function buildReport({ clients, entries, names = {}, from, to, filter = "
   const remaining = new Map();
   const status = new Map();
   for (const list of byClient.values()) {
-    for (const [id, rem] of fiadoRemaining(list)) remaining.set(id, rem);
+    for (const { entry, remaining: rem } of allocatePayments(list)) remaining.set(entry.id, rem);
     for (const row of annotateEntries(list, today)) status.set(row.id, row.status);
   }
 
@@ -255,6 +241,15 @@ export function pageWindow(page, pages, max = 5) {
   return Array.from({ length: Math.min(max, pages) }, (_, i) => start + i);
 }
 
+// Descripciones que pone la app, en español (el archivo no usa el diccionario de la pantalla).
+const ES_DESCRIPTIONS = {
+  "Payment in full": "Pago total",
+  "Partial payment": "Abono parcial",
+  "Marked as paid": "Marcado como pagado",
+  Payment: "Pago",
+  "Credit sale": "Venta fiada",
+};
+
 // Los datos del reporte listos para Excel o PDF.
 export function reportTables(report, { filterLabel: customers = "All customers", language = "en" } = {}) {
   const es = language === "es";
@@ -283,10 +278,11 @@ export function reportTables(report, { filterLabel: customers = "All customers",
     rows: report.rows.map((r) => {
       const payment = r.kind === "pago";
       const type = es ? (payment ? "Abono" : "Fiado") : (payment ? "Payment" : "Credit");
+      const description = describeEntry(r, (text) => (es ? ES_DESCRIPTIONS[text] || text : text));
       const status = es ? ({ Paid: "Pagado", Pending: "Pendiente", Overdue: "Vencido" }[r.status] || r.status) : r.status;
       return {
-        cells: [r.date, r.name, r.description, type, payment ? -r.amount : r.amount, status],
-        text: [r.date, r.name, r.description, type, (payment ? "- " : "") + money(r.amount), status],
+        cells: [r.date, r.name, description, type, payment ? -r.amount : r.amount, status],
+        text: [r.date, r.name, description, type, (payment ? "- " : "") + money(r.amount), status],
       };
     }),
   };

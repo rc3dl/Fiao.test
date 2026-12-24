@@ -2,8 +2,8 @@
 import { supabase } from "@/api/supabaseClient";
 import { mutate } from "@/offline";
 import { mergeProfileCache } from "@/lib/profileCache";
-import { IS_NATIVE } from "@/native/useIsNative";
-import { readStoredSession } from "@/lib/network";
+import { currentUser } from "@/api/session";
+import { unwrap } from "@/lib/apiError";
 
 const SETUP_FIELDS = [
   "full_name",
@@ -17,9 +17,7 @@ const SETUP_FIELDS = [
 ];
 
 export async function completeSetup(values) {
-  const { data } = await supabase.auth.getSession();
-  const user = data?.session?.user || (IS_NATIVE ? readStoredSession()?.user : null);
-  if (!user) throw new Error("Not authenticated");
+  const user = await currentUser();
 
   const payload = Object.fromEntries(
     SETUP_FIELDS.filter((key) => key in values).map((key) => [key, values[key]])
@@ -35,8 +33,7 @@ export async function completeSetup(values) {
       payload,
     },
     async () => {
-      const { error } = await supabase.from("profiles").upsert(row);
-      if (error) throw new Error(error.message);
+      unwrap(await supabase.from("profiles").upsert(row));
     }
   );
   mergeProfileCache(localStorage, user.id, payload);

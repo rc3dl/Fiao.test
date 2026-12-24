@@ -1,8 +1,10 @@
-import React, { useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { WifiOff, RefreshCw, AlertTriangle, Download, CheckCircle2, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSyncState } from "@/offline/useSyncState";
-import { getEngine, syncNow } from "@/offline";
+import { getEngine, localData, syncNow } from "@/offline";
+import { confirmAction } from "@/native/confirm";
+import { useDialog } from "@/lib/useDialog";
 import { queryClientInstance } from "@/lib/query-client";
 import { money } from "@/lib/credit";
 import { describeOp, conflictLines, timeAgo } from "@/native/describeOp";
@@ -71,9 +73,20 @@ export function SyncSheet({ open, onClose }) {
   const { t, language } = useLanguage();
   const s = useSyncState();
   const update = useUpdateState();
+  const box = useDialog({ open, onClose });
+  const [data, setData] = useState(null); // copia local: para decir de quién es cada fiado o pago
+  useEffect(() => {
+    if (open) localData().then(setData).catch(() => setData(null));
+  }, [open, s.ops.length]);
   if (!open) return null;
 
   const engine = getEngine();
+  const describe = (op) => describeOp(op, language, money, data);
+  // Descartar borra un fiado o un pago que solo existe en este teléfono: se confirma antes.
+  const discard = async (op) => {
+    const ok = await confirmAction(t("Discard \"{change}\"? It was not saved in the cloud and it cannot be recovered.", { change: describe(op) }), { confirmLabel: t("Discard") });
+    if (ok) act(() => engine.discard(op.id));
+  };
   const act = async (fn) => {
     await fn();
     queryClientInstance.invalidateQueries();
@@ -85,11 +98,11 @@ export function SyncSheet({ open, onClose }) {
 
   return (
     <div className="fiao-sheet-backdrop" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t("Sync")} className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Sync")} className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
         <span className="fiao-grab" aria-hidden="true" />
         <div className="flex items-center justify-between mb-3">
           <h2 className="fiao-sheet-title" style={{ marginBottom: 0 }}>{t("Sync")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("Close")} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--surface)" }}>
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="w-11 h-11 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--surface)" }}>
             <X className="w-4 h-4" style={{ color: "var(--text)" }} />
           </button>
         </div>
@@ -110,7 +123,7 @@ export function SyncSheet({ open, onClose }) {
         {attention.length > 0 && (
           <Section title={t("Needs your attention")}>
             {attention.map((op) => (
-              <Row key={op.id} title={describeOp(op, language, money)} subtitle={op.status === "conflict" ? t("Changed on another device") : op.last_error}>
+              <Row key={op.id} title={describe(op)} subtitle={op.status === "conflict" ? t("Changed on another device") : t(op.last_error || "")}>
                 {op.status === "conflict" && (
                   <ul className="mt-2 space-y-1">
                     {conflictLines(op).map((line) => (
@@ -128,7 +141,7 @@ export function SyncSheet({ open, onClose }) {
                     </>
                   ) : (
                     <>
-                      <button type="button" className="fiao-btn fiao-btn-ghost px-2" onClick={() => act(() => engine.discard(op.id))}>{t("Discard")}</button>
+                      <button type="button" className="fiao-btn fiao-btn-ghost px-2" onClick={() => discard(op)}>{t("Discard")}</button>
                       <button type="button" className="fiao-btn px-2" style={{ backgroundColor: "#B91C1C", color: "#fff" }} onClick={() => act(() => engine.retry(op.id))}>{t("Retry")}</button>
                     </>
                   )}
@@ -150,14 +163,14 @@ export function SyncSheet({ open, onClose }) {
               <CheckCircle2 className="w-4 h-4" style={{ color: "var(--ok-text)" }} /> {t("Nothing waiting to be sent.")}
             </p>
           ) : (
-            pending.map((op) => <Row key={op.id} title={describeOp(op, language, money)} subtitle={t("Saved on this phone")} />)
+            pending.map((op) => <Row key={op.id} title={describe(op)} subtitle={t("Saved on this phone")} />)
           )}
         </Section>
 
         {recent.length > 0 && (
           <Section title={t("Recent changes")}>
             {recent.map((op) => (
-              <Row key={op.id} title={describeOp(op, language, money)} subtitle={`${t("Sent")} ${timeAgo(op.synced_at, language)}`} />
+              <Row key={op.id} title={describe(op)} subtitle={`${t("Sent")} ${timeAgo(op.synced_at, language)}`} />
             ))}
           </Section>
         )}

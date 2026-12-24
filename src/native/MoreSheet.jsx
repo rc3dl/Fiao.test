@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTour } from "@/tour/TourProvider";
 import { getTourUi } from "@/tour/tourTranslations";
+import { useDialog } from "@/lib/useDialog";
 
 const SECTIONS = [
   { path: "/reports", icon: BarChart3, label: "nav.reports" },
@@ -18,6 +19,7 @@ export default function MoreSheet({ open, onClose }) {
   const { isDark, toggleTheme } = useTheme();
   const { canStart, pageTourAvailable, start } = useTour();
   const ui = getTourUi(language);
+  const box = useDialog({ open, onClose });
 
   if (!open) return null;
 
@@ -29,7 +31,7 @@ export default function MoreSheet({ open, onClose }) {
 
   return (
     <div className="fiao-sheet-backdrop" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t("More")} className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("More")} className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
         <span className="fiao-grab" aria-hidden="true" />
         <h2 className="fiao-sheet-title">{t("More")}</h2>
 

@@ -1,25 +1,18 @@
-// Shared by the auth pages (Login, Register, and any page that resumes a flow
-// after sign-in, e.g. the MCP OAuth consent page). Keep the redirect
-// validation in one place — it is security-sensitive and easy to drift.
+// Página a la que se vuelve después de entrar (?returnTo=). Lo usan Login, Register y ProtectedRoute.
+// La validación vive en un solo lugar porque de ella depende que nadie redirija a otra web.
 
-// Resolve ?returnTo= to a safe same-origin path, else "/dashboard".
+// Devuelve una ruta interna segura, o "/dashboard".
 //
-// The same-origin check alone is not enough: a value like /.//evil.com or
-// /\evil.com parses same-origin but normalizes to a protocol-relative
-// //evil.com when assigned to location.href — an open redirect. So require the
-// resolved path to be exactly one leading slash (no "//" prefix, no backslash).
+// No basta con comprobar el origen: "/.//evil.com" o "/\\evil.com" parecen internas, pero al asignarlas
+// a location.href se convierten en "//evil.com". Por eso se exige una sola barra inicial y ninguna invertida.
 export function safeReturnTo() {
   const raw = new URLSearchParams(window.location.search).get("returnTo");
   if (!raw) return "/dashboard";
   try {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return "/dashboard";
-    // Only access_token/clear_access_token are still URL-read by app-params.js, but the
-    // whole bootstrap set stays stripped: one going back to a URL read must not silently
-    // become injectable again. Normal app-flow params (e.g. the OAuth consent ctx) are kept.
-    for (const p of ["access_token", "clear_access_token", "app_id", "app_base_url", "functions_version", "from_url"]) {
-      url.searchParams.delete(p);
-    }
+    // Un enlace nunca debe poder colar una credencial en la página de destino.
+    for (const p of ["access_token", "refresh_token"]) url.searchParams.delete(p);
     const path = url.pathname + url.search;
     if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/dashboard";
     return path;
@@ -27,3 +20,10 @@ export function safeReturnTo() {
     return "/dashboard";
   }
 }
+
+const withReturn = (page, returnTo) =>
+  returnTo === "/dashboard" ? page : `${page}?returnTo=${encodeURIComponent(returnTo)}`;
+
+// Enlaces entre las pantallas de acceso que conservan la página pedida.
+export const loginLink = (returnTo) => withReturn("/login", returnTo);
+export const registerLink = (returnTo) => withReturn("/register", returnTo);

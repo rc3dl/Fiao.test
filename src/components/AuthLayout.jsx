@@ -3,11 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Moon, Sun } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import LanguageButton from "@/components/shared/LanguageButton";
 import { withBase } from "@/lib/withBase";
 import { IS_NATIVE } from "@/native/useIsNative";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer = null, children }) {
-  const { t, language, toggleLanguage } = useLanguage();
+  const { t, language } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const es = language === "es";
@@ -16,7 +17,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
   // Android conserva su composición nativa y su panel inferior; solo cambian los métodos de acceso.
   if (IS_NATIVE) {
     return (
-      <div className="fiao-auth">
+      <div className="fiao-auth" role="main">
         <div className="fiao-auth-hero">
           {pathname !== "/login" && (
             <Link to="/login" className="fiao-auth-back" aria-label={t("common.back")}>
@@ -63,7 +64,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
           </div>
 
           <div className="auth-sidebar-content relative max-w-sm">
-            <span className="auth-sidebar-kicker text-xs font-bold uppercase tracking-[0.2em] text-[#F9D103]">
+            <span className="auth-sidebar-kicker text-xs font-bold uppercase tracking-[0.2em] text-[#FFE45C]">
               {es ? "Tu negocio, más organizado" : "A more organized business"}
             </span>
             <h2 className="auth-sidebar-heading mt-4 text-4xl font-bold leading-tight" style={{ fontFamily: "Poppins" }}>
@@ -84,7 +85,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
             </ul>
           </div>
 
-          <p className="relative text-xs text-white/55">© {year} FIA'O</p>
+          <p className="relative text-xs text-white/80">© {year} FIA'O</p>
         </aside>
 
         <main className="auth-main flex min-h-0 items-center px-5 py-7 sm:px-10 sm:py-10 lg:px-12">
@@ -98,7 +99,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="auth-theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-full border transition"
+                  className="auth-theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border transition"
                   aria-label={es ? (isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro") : (isDark ? "Switch to light theme" : "Switch to dark theme")}
                   title={es ? (isDark ? "Tema claro" : "Tema oscuro") : (isDark ? "Light theme" : "Dark theme")}
                 >
@@ -106,14 +107,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
                     ? <Sun className="h-4 w-4" aria-hidden="true" />
                     : <Moon className="h-4 w-4" aria-hidden="true" />}
                 </button>
-                <button
-                  type="button"
-                  onClick={toggleLanguage}
-                  className="auth-language-toggle rounded-full border px-3 py-1.5 text-xs font-bold transition"
-                  aria-label={es ? "Cambiar idioma" : "Change language"}
-                >
-                  {es ? "ESP" : "ENG"}
-                </button>
+                <LanguageButton className="auth-language-toggle min-h-11 min-w-11 rounded-full border px-3 text-xs font-bold transition" />
               </div>
             </div>
 

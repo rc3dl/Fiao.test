@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { checkForUpdate, downloadUpdate } from "@/native/updates";
 import { useUpdateState } from "@/native/SyncStatus";
+import { useDialog } from "@/lib/useDialog";
 
 const DISMISSED_KEY = "fiao:update-dismissed";
 
@@ -22,21 +23,24 @@ export default function UpdateGate({ enabled, online }) {
   const latest = update.latest;
   const show = update.status === "available" && latest && (update.mandatory || Number(latest.version_code) > dismissed);
 
-  if (!show) return null;
-  const notes = language === "es" ? latest.notes_es : latest.notes_en;
   const later = () => {
+    if (update.mandatory) return; // la obligatoria no se puede cerrar
     localStorage.setItem(DISMISSED_KEY, String(latest.version_code));
     setDismissed(Number(latest.version_code));
   };
+  const box = useDialog({ open: Boolean(show), onClose: later });
+
+  if (!show) return null;
+  const notes = language === "es" ? latest.notes_es : latest.notes_en;
 
   return (
-    <div className="fiao-sheet-backdrop" data-update-mandatory={update.mandatory ? "" : undefined} style={{ zIndex: update.mandatory ? 95 : 70 }} onClick={update.mandatory ? undefined : later}>
-      <div role="alertdialog" aria-modal="true" className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
+    <div className="fiao-sheet-backdrop" data-update-mandatory={update.mandatory ? "" : undefined} style={{ zIndex: update.mandatory ? 95 : 70 }} onClick={later}>
+      <div ref={box} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="fiao-update-title" className="fiao-sheet" onClick={(e) => e.stopPropagation()}>
         <span className="fiao-grab" aria-hidden="true" />
         <div className="flex items-center gap-3 mb-3">
           <span className="fiao-tile-icon"><Download className="w-5 h-5 text-white" /></span>
           <div>
-            <h2 className="fiao-sheet-title" style={{ marginBottom: 0 }}>{update.mandatory ? t("Required update") : t("New version available")}</h2>
+            <h2 id="fiao-update-title" className="fiao-sheet-title" style={{ marginBottom: 0 }}>{update.mandatory ? t("Required update") : t("New version available")}</h2>
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>{t("Version")} {latest.version_name}</p>
           </div>
         </div>
@@ -48,10 +52,8 @@ export default function UpdateGate({ enabled, online }) {
         )}
         {update.downloadStarted && <p className="text-xs mb-3" style={{ color: "var(--ok-text)" }}>{t("The download started. When it finishes, open it to install. Your data is kept.")}</p>}
         {update.downloadError && (
-          <p role="alert" className="text-xs mb-3" style={{ color: "var(--danger-text, #B91C1C)" }}>
-            {language === "es"
-              ? "El enlace del APK no pertenece al almacenamiento autorizado de FIA'O. No se abrió la descarga."
-              : "The APK link is not from FIA'O's approved storage. The download was not opened."}
+          <p role="alert" className="text-xs mb-3" style={{ color: "var(--bad-text)" }}>
+            {t("The APK link is not from FIA'O's approved storage. The download was not opened.")}
           </p>
         )}
         <div className={`grid gap-3 ${update.mandatory ? "" : "grid-cols-2"}`}>

@@ -293,6 +293,8 @@ export default function TourOverlay({ step, index, total, pathname, language = "
   // Medir el alto de la tarjeta para colocarla bien.
   // La tarjeta flotante y la pegada abajo tienen el MISMO ancho, así que su alto es el mismo
   // y la decisión no puede ir y volver sin parar entre una y otra.
+  // Se mide en cada dibujo a propósito (el texto cambia con el paso y el idioma) y solo se guarda si cambió.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const el = cardRef.current;
     if (!el) return;
@@ -313,6 +315,8 @@ export default function TourOverlay({ step, index, total, pathname, language = "
     const free = bottom - top;
     const delta = h <= free ? t - (top + (free - h) / 2) : t - top;
     if (Math.abs(delta) > 2) window.scrollBy(0, delta);
+    // Solo importan la posición y el alto: con view.rect entero se repetiría en cada medida.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docked, view.status, view.rect?.top, view.rect?.height, view.pinned, cardHeight, vp.h]);
 
   // Teclado: flechas, Escape y Tab dentro de la tarjeta

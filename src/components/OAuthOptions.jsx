@@ -65,21 +65,15 @@ export default function OAuthOptions({ onSelect, loadingProvider = null }) {
               type="button"
               onClick={() => onSelect(provider.id)}
               disabled={disabled}
-              aria-label={actionLabel + " " + provider.name}
               aria-busy={busy}
-              className="oauth-provider-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold opacity-100 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-60"
+              className="oauth-provider-button inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold opacity-100 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ProviderMark provider={provider} />}
-              <span>{provider.name}</span>
+              <span><span className="sr-only">{actionLabel} </span>{provider.name}</span>
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-        {es
-          ? "Cada método debe estar habilitado en la configuración de autenticación de Supabase."
-          : "Each method must be enabled in your Supabase Authentication settings."}
-      </p>
     </section>
   );
 }

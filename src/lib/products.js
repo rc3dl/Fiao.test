@@ -1,5 +1,5 @@
 // Reglas de productos y de la venta fiada. Todo el cálculo vive aquí (y se prueba aparte).
-import { parseAmount, checkFiado, MAX_AMOUNT } from "./credit.js";
+import { parseAmount, parseDecimal, checkFiado, MAX_AMOUNT } from "./credit.js";
 
 export const UNITS = ["unit", "lb", "kg", "bottle", "pack", "box", "bag", "liter"];
 export const DEFAULT_CATEGORIES = ["Pantry", "Bakery", "Beverages", "Dairy", "Snacks", "Cleaning", "Other"];
@@ -16,17 +16,17 @@ export function formatQty(n) {
   return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
 }
 
-// "25 lb", "12 unit"
+// Nombre de la unidad según la cantidad (texto para t()): 1 "bottle", 3 "bottles"; lb y kg no cambian.
+const PLURALS = { unit: "units", bottle: "bottles", pack: "packs", box: "boxes", bag: "bags", liter: "liters" };
+export const unitName = (qty, unit) => (Number(qty) === 1 ? unit : PLURALS[unit] ?? unit);
+
+// "25 lb", "12 units"
 export function stockLabel(product) {
-  return `${formatQty(product.stock)} ${product.unit}`;
+  return `${formatQty(product.stock)} ${unitName(product.stock, product.unit)}`;
 }
 
-// Cantidad escrita por el usuario ("2", "2.5", "2,5"). Devuelve NaN si no es un número válido (0 se acepta).
-export function parseQty(value) {
-  const cleaned = String(value ?? "").replace(/\s/g, "").replace(",", ".");
-  if (cleaned === "" || !/^\d*\.?\d+$|^\d+\.$/.test(cleaned)) return NaN;
-  return Math.round(Number(cleaned) * 100) / 100;
-}
+// Cantidad escrita por el usuario ("2", "2.5", "2,5"). Devuelve NaN si no es un número claro (0 se acepta).
+export const parseQty = parseDecimal;
 
 // Valida el formulario de producto. Devuelve { error } o { values } listos para guardar.
 export function validateProduct(form) {
@@ -41,6 +41,7 @@ export function validateProduct(form) {
   if (Number.isNaN(min_stock)) return { error: "Minimum stock must be a number (0 or more)." };
   if (!UNITS.includes(form.unit)) return { error: "Choose a unit." };
   if (price > MAX_AMOUNT) return { error: "That price is too high." };
+  if (stock > MAX_AMOUNT || min_stock > MAX_AMOUNT) return { error: "That quantity is too high." };
   if (!allowsFraction(form.unit) && (!Number.isInteger(stock) || !Number.isInteger(min_stock))) {
     return { error: "This unit only allows whole numbers (no decimals) for stock." };
   }
@@ -59,15 +60,25 @@ export function validateProduct(form) {
   };
 }
 
+// Total de una línea en céntimos, redondeado igual que numeric en Postgres (la mitad, hacia arriba).
+// Se multiplica en enteros: 0.15 × 4.1 da 0.62 aquí y en el servidor; con decimales de JavaScript daría 0.61.
+export const lineCents = (price, qty) => Math.round((toCents(price) * Math.round(Number(qty) * 100)) / 100);
+
 // Carrito: { idDelProducto: "2.5" }  ->  líneas con su total, ignorando cantidades vacías o en cero.
 export function cartLines(cart, products) {
   const lines = [];
   for (const product of products) {
     const qty = parseQty(cart[product.id]);
     if (!(qty > 0)) continue;
-    lines.push({ product, qty, lineTotal: Math.round(toCents(product.price) * qty) / 100 });
+    lines.push({ product, qty, lineTotal: lineCents(product.price, qty) / 100 });
   }
   return lines;
+}
+
+// Una cantidad que no se entiende no se puede ignorar en silencio: la venta saldría incompleta.
+export function cartProblem(cart, products) {
+  const wrong = products.find((p) => String(cart[p.id] ?? "").trim() !== "" && Number.isNaN(parseQty(cart[p.id])));
+  return wrong ? `The quantity of ${wrong.name} is not valid. Use up to 2 decimals.` : "";
 }
 
 export function cartTotal(lines) {
