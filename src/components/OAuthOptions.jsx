@@ -53,7 +53,7 @@ export default function OAuthOptions({ onSelect, loadingProvider = null }) {
   return (
     <section className="mb-5" aria-label={es ? "Métodos de acceso" : "Sign-in methods"}>
       <p className="mb-3 text-center text-xs font-semibold text-muted-foreground">
-        {es ? "También puedes continuar con" : "You can also continue with"}
+        {es ? "Continúa con" : "Continue with"}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
         {PROVIDERS.map((provider) => {

@@ -143,6 +143,12 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 @media (min-width: 1024px) {
   .fiao-account { gap: 20px; grid-template: "account forms" auto "history forms" 1fr / minmax(0, 1.45fr) minmax(0, 1fr); }
 }
+/* Bloques que se despliegan: ubicación de la tienda y preguntas de Contacto */
+.fiao-details > summary { list-style: none; }
+.fiao-details > summary::-webkit-details-marker { display: none; }
+.fiao-details > summary svg { transition: transform 200ms var(--ease-out, ease-out); }
+.fiao-details[open] > summary svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .fiao-details > summary svg { transition: none; } }
 /* Venta desde el inventario: a quién, qué se lleva y el total, en ese orden también en el teléfono */
 .fiao-sale { display: grid; gap: 20px; grid-template: "who" "items" "ticket" / minmax(0, 1fr); align-items: start; }
 .fiao-sale-bar {

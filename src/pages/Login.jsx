@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { LogIn } from "lucide-react";
 import { authClient } from "@/api/authClient";
 import AuthLayout from "@/components/AuthLayout";
 import { EmailField, PasswordField } from "@/components/auth/AuthField";
@@ -39,7 +38,6 @@ export default function Login() {
 
   return (
     <AuthLayout
-      icon={LogIn}
       title={t("Welcome back")}
       subtitle={t("Log in to your account")}
       footer={

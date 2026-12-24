@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Note from "@/components/shared/Note";
 import PageHeading from "@/components/shared/PageHeading";
 import { cardStyle, fieldClass, fieldStyle, labelClass, muted, redButton } from "@/components/shared/styles";
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { sendContactMessage } from "@/api/contactApi";
 import { validateContact, CONTACT_LIMITS } from "@/lib/contact";
@@ -34,31 +34,6 @@ export const FAQS = [
     a: "FIA'O flags overdue accounts on your Dashboard, in the bell and in Reports, and helps you send reminders. With Automatic Blocking on, it also stops new credit for customers who would go over their limit.",
   },
 ];
-
-function FaqItem({ item }) {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="rounded-2xl overflow-hidden" style={cardStyle}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="w-full flex items-center justify-between px-5 py-4 text-left"
-      >
-        <span className="font-semibold text-sm sm:text-base" style={{ color: "var(--text)" }}>{t(item.q)}</span>
-        <span className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ml-3" style={{ backgroundColor: "var(--warn-bg)" }}>
-          <Plus className={`w-4 h-4 transition-transform ${open ? "rotate-45" : ""}`} style={{ color: "var(--accent-text)" }} />
-        </span>
-      </button>
-      {open && (
-        <div className="px-5 pb-4">
-          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{t(item.a)}</p>
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function Contact() {
   const { t } = useLanguage();
@@ -95,20 +70,29 @@ export default function Contact() {
       <Navbar />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
           {/* Header */}
-          <PageHeading title={t("Have questions? We are here to help")} lead={t("Check out the FAQs below or send us a message and we'll get back to you by email.")} />
+          <PageHeading title={t("Contact")} lead={t("Here are the usual questions. If yours isn't there, write to us and we'll reply by email.")} />
 
           <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
             {/* FAQ */}
-            <div data-tour="contact-faq" className="space-y-3">
-              {FAQS.map((f) => (
-                <FaqItem key={f.q} item={f} />
-              ))}
-            </div>
+            <section data-tour="contact-faq" className="min-w-0 rounded-[28px] px-5 py-3 sm:px-7" style={cardStyle}>
+              <h2 className="sr-only">{t("Frequently asked questions")}</h2>
+              <div className="fiao-ruled">
+                {FAQS.map((item) => (
+                  <details key={item.q} className="fiao-details">
+                    <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-3 font-semibold" style={{ color: "var(--text)" }}>
+                      {t(item.q)}
+                      <ChevronDown className="h-5 w-5 flex-shrink-0" style={{ color: "var(--accent-text)" }} aria-hidden="true" />
+                    </summary>
+                    <p className="pb-4 text-sm leading-relaxed" style={muted}>{t(item.a)}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
 
             {/* Contact form */}
-            <div data-tour="contact-form" className="rounded-2xl p-5 sm:p-7" style={cardStyle}>
+            <div data-tour="contact-form" className="min-w-0 rounded-[28px] p-5 sm:p-7" style={cardStyle}>
               <h2 className="font-bold text-xl mb-5" style={{ color: "var(--text)" }}>{t("Send us a message")}</h2>
               <form onSubmit={submit} className="space-y-4" noValidate>
                 <div>

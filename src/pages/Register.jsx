@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Mail, UserPlus } from "lucide-react";
 import { authClient } from "@/api/authClient";
 import AuthLayout from "@/components/AuthLayout";
 import { EmailField, PasswordField } from "@/components/auth/AuthField";
@@ -51,7 +50,6 @@ export default function Register() {
 
   return (
     <AuthLayout
-      icon={UserPlus}
       title={t("Create your account")}
       subtitle={t("Sign up to get started")}
       footer={
@@ -116,7 +114,7 @@ function VerifyEmail({ email }) {
   };
 
   return (
-    <AuthLayout icon={Mail} title={t("Verify your email")} subtitle={t("We sent a code to {email}", { email })}>
+    <AuthLayout title={t("Verify your email")} subtitle={t("We sent a code to {email}", { email })}>
       <AuthMessage>{error}</AuthMessage>
       <AuthMessage tone="ok">{notice}</AuthMessage>
       <form

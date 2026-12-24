@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { authClient } from "@/api/authClient";
 import AuthLayout from "@/components/AuthLayout";
 import { EmailField } from "@/components/auth/AuthField";
@@ -32,7 +32,6 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      icon={Mail}
       title={t("Reset password")}
       subtitle={t("We'll send you a link to reset it")}
       footer={

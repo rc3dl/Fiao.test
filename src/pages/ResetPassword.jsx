@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Lock } from "lucide-react";
 import { authClient } from "@/api/authClient";
 import AuthLayout from "@/components/AuthLayout";
 import { PasswordField } from "@/components/auth/AuthField";
@@ -48,7 +47,6 @@ export default function ResetPassword() {
   if (!ready) {
     return (
       <AuthLayout
-        icon={AlertTriangle}
         title={t("Invalid reset link")}
         subtitle={t("This password reset link is missing or invalid")}
         footer={
@@ -65,7 +63,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthLayout icon={Lock} title={t("New password")} subtitle={t("Enter your new password below")}>
+    <AuthLayout title={t("New password")} subtitle={t("Enter your new password below")}>
       <AuthMessage>{error}</AuthMessage>
       <form onSubmit={handleSubmit} className="space-y-4">
         <PasswordField id="password" label="New Password" autoComplete="new-password" autoFocus value={newPassword} onChange={setNewPassword} hint={PASSWORD_HINT} />

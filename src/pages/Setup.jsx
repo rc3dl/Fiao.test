@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { fetchSettings, LEDGER_KEYS } from "@/api/creditApi";
 import { completeSetup } from "@/api/setupApi";
 import { userToForm, settingsToForm, validateSetup, isProfileComplete, setupReturnPath } from "@/lib/settings";
-import { User, Store, Phone, IdCard, Wallet, ArrowRight } from "lucide-react";
+import { User, Store, Phone, IdCard, ArrowRight } from "lucide-react";
 import { LocationFields, RulesFields } from "@/components/profile/StoreFields";
 import IconField from "@/components/shared/IconField";
 import Note from "@/components/shared/Note";
@@ -61,14 +61,14 @@ export default function Setup() {
     save.mutate(result.values);
   };
 
-  const section = "font-bold text-base mb-4 flex items-center gap-2";
+  const section = "font-bold text-lg mb-4";
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10" style={{ backgroundColor: "var(--page-bg)" }}>
       <div className="w-full max-w-2xl">
         <Logo className="h-9 mx-auto mb-8" />
 
-        <form onSubmit={submit} className="rounded-3xl p-6 sm:p-8" style={{ backgroundColor: "var(--surface)", boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
+        <form onSubmit={submit} className="rounded-[28px] p-5 sm:p-8" style={{ backgroundColor: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
           <h1 className="font-bold text-2xl sm:text-3xl mb-2" style={{ color: "var(--text)", fontFamily: "Poppins" }}>
             {t("Welcome to FIA'O 👋")}
           </h1>
@@ -77,7 +77,7 @@ export default function Setup() {
           </p>
 
           <h2 className={section} style={{ color: "var(--text)" }}>
-            <User className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("About you")}
+            {t("About you")}
           </h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
             <IconField icon={User} label={t("Your name *")} name="full_name" value={info.full_name} onChange={onInfo} placeholder="Graciela Moreno" autoFocus />
@@ -85,7 +85,7 @@ export default function Setup() {
           </div>
 
           <h2 className={section} style={{ color: "var(--text)" }}>
-            <Store className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("Your store")}
+            {t("Your store")}
           </h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
             <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder="Minisúper Doña Chela" hint={t("Your customers will see it in the reminders you send them.")} />
@@ -94,7 +94,7 @@ export default function Setup() {
           </div>
 
           <h2 className={section} style={{ color: "var(--text)" }}>
-            <Wallet className="w-4 h-4" style={{ color: "var(--accent-text)" }} /> {t("Credit rules")}
+            {t("Credit rules")}
           </h2>
           <QueryState query={settingsQuery} loading="Loading your rules..." failed="Could not load your rules:">
             {rules && (
@@ -111,7 +111,7 @@ export default function Setup() {
           <Note note={error ? { type: "error", text: error } : null} className="mt-6" />
 
           <button type="submit" disabled={save.isPending || !rules}
-            className="w-full mt-6 inline-flex items-center justify-center gap-2 py-3.5 rounded-full font-bold text-sm text-white disabled:opacity-60"
+            className="w-full mt-6 inline-flex items-center justify-center gap-2 min-h-12 rounded-full font-bold text-[0.9375rem] text-white disabled:opacity-60"
             style={{ backgroundColor: "#B91C1C" }}>
             {save.isPending ? t("Saving...") : t("Save and continue")} {!save.isPending && <ArrowRight className="w-4 h-4" />}
           </button>

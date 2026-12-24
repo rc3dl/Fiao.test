@@ -7,7 +7,7 @@ import LanguageButton from "@/components/shared/LanguageButton";
 import Logo from "@/components/shared/Logo";
 import { IS_NATIVE } from "@/native/useIsNative";
 
-export default function AuthLayout({ icon: Icon, title, subtitle, footer = null, children }) {
+export default function AuthLayout({ title, subtitle, footer = null, children }) {
   const { t, language } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const { pathname } = useLocation();
@@ -28,15 +28,9 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = null,
           <p className="fiao-auth-tagline">{t("Your credit notebook, now digital.")}</p>
         </div>
         <div className="fiao-auth-panel bg-card">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-primary">
-              <Icon className="h-6 w-6 text-primary-foreground" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">{title}</h1>
-              {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
-            </div>
-          </div>
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">{title}</h1>
+          {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
+          <div className="h-6" />
           {children}
           {footer && <div className="auth-footer mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
         </div>
