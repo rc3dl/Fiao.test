@@ -146,8 +146,8 @@ test("un enlace directo a una sección de la portada baja hasta ella, y con sesi
   await page.goto("/#preguntas");
   await expect(page.locator("#preguntas")).toBeInViewport();
   await signIn(page);
+  await expect(page.locator('footer a[href="/credit"]')).toBeVisible(); // la pantalla ya cargó
   const links = await page.locator("footer a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  expect(links).toContain("/credit");
   expect(links.filter((href) => href.includes("#") || href.startsWith("/login"))).toEqual([]);
 });
 

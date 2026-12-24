@@ -26,7 +26,8 @@ if (process.argv.includes("--web")) {
   process.env.VITE_SUPABASE_URL = api.url;
   process.env.VITE_SUPABASE_ANON_KEY = "local-anon-key";
   const { createServer } = await import("vite");
-  const web = await createServer({ server: { port: WEB_PORT, host: "127.0.0.1", strictPort: true, forwardConsole: false } });
+  // base "/": en GitHub Actions la web se publica bajo /<repositorio>/ y las pruebas abren rutas desde la raíz.
+  const web = await createServer({ base: "/", server: { port: WEB_PORT, host: "127.0.0.1", strictPort: true, forwardConsole: false } });
   await web.listen();
   web.printUrls();
 }
