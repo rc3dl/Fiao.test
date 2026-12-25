@@ -11,6 +11,7 @@ import IconField from "@/components/shared/IconField";
 import Note from "@/components/shared/Note";
 import QueryState from "@/components/shared/QueryState";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { clearStoreDraft, readStoreDraft } from "@/lib/storeDraft";
 import Logo from "@/components/shared/Logo";
 
 // Pantalla que aparece después de iniciar sesión cuando todavía falta información del negocio.
@@ -26,7 +27,10 @@ export default function Setup() {
   const [error, setError] = useState("");
   const from = setupReturnPath(location.state?.from);
 
-  const info = infoDraft ?? userToForm(user);
+  // Si ya escribió el nombre de su tienda en la portada, sale puesto. Lo guardado en la cuenta manda.
+  const saved = userToForm(user);
+  const draft = readStoreDraft();
+  const info = infoDraft ?? { ...saved, store_name: saved.store_name || draft.store_name || "", province: saved.province || draft.province || "" };
   // Sin haber leído las reglas guardadas no se puede guardar: se escribirían encima las de fábrica.
   // (Una cuenta nueva sí las recibe: fetchSettings devuelve los valores por defecto cuando no hay perfil.)
   const rules = rulesDraft ?? (settingsQuery.data ? settingsToForm(settingsQuery.data) : null);
@@ -34,6 +38,7 @@ export default function Setup() {
   const save = useMutation({
     mutationFn: completeSetup,
     onSuccess: async (_, values) => {
+      clearStoreDraft();
       LEDGER_KEYS.forEach((key) => queryClient.invalidateQueries({ queryKey: key }));
       await queryClient.invalidateQueries({ queryKey: ["settings"] });
       await refreshUser(values); // con el perfil completo, el <Navigate> de abajo lleva a la página pedida

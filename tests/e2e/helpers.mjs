@@ -27,8 +27,7 @@ export const test = base.extend({
     await fail();
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-    // El mapa de la portada usa mosaicos de internet: sus avisos no son de la app.
-    page.on("console", (m) => m.type() === "error" && !/openfreemap|tiles|fonts\.g|net::ERR/i.test(`${m.text()} ${m.location().url}`) && errors.push(m.text()));
+    page.on("console", (m) => m.type() === "error" && !/fonts\.g|net::ERR/i.test(`${m.text()} ${m.location().url}`) && errors.push(m.text()));
     await use(page);
     if (failOnConsoleError) expect(errors).toEqual([]);
   },

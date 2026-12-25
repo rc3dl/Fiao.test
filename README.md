@@ -73,7 +73,6 @@ These rules live in one place, [`src/lib/credit.js`](src/lib/credit.js), so ever
 | Data fetching | [TanStack Query 5](https://tanstack.com/query) |
 | Charts and icons | [Recharts](https://recharts.org), [lucide-react](https://lucide.dev) |
 | Back end | [Supabase](https://supabase.com): PostgreSQL, Auth and Row Level Security |
-| Map | [MapLibre GL](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org) tiles (public home page only) |
 | Exports | Excel file built in the browser (`src/lib/xlsxWriter.js`, no library) and PDF with [jsPDF](https://github.com/parallax/jsPDF) |
 | Tests | Node test runner, [PGlite](https://pglite.dev) (PostgreSQL in memory), [Playwright](https://playwright.dev) and [axe-core](https://github.com/dequelabs/axe-core) |
 | Hosting | GitHub Pages (`.github/workflows/deploy.yml`) and [Vercel](https://vercel.com) (also serves `api/`) |

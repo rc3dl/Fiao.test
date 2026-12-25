@@ -158,6 +158,20 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 .dark .fiao-sale-bar { background-color: #453A34; }
 html.is-native.has-dock:not([data-kb]) .fiao-sale-bar { --sale-bottom: calc(var(--dock-h) + var(--sab) + 14px); }
 @media (min-width: 1024px) { .fiao-sale { grid-template: "items who" auto "items ticket" 1fr / minmax(0, 1.8fr) minmax(0, 1fr); } }
+/* Portada, «tu tienda»: Panamá es un parche de tela cosido sobre el rojo, y al lado va la tapa de la libreta */
+.fiao-patch { fill: #FFFBEB; stroke: #FFFBEB; stroke-width: 13; stroke-linejoin: round; filter: drop-shadow(0 10px 14px rgba(60, 4, 4, 0.35)); }
+.fiao-patch-stitch { fill: none; stroke: #B91C1C; stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+.fiao-patch-dot { fill: #FFFBEB; stroke: #2D2926; stroke-width: 2; }
+.fiao-sign { position: absolute; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; animation: fiao-pop 0.35s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.fiao-sign-pin { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background-color: #FFFBEB; border: 6px solid #B91C1C; box-shadow: 0 2px 6px rgba(45, 41, 38, 0.4); }
+.fiao-sign-pin::before { content: ""; position: absolute; left: 50%; bottom: 15px; width: 3px; height: 22px; margin-left: -1.5px; background-color: #2D2926; }
+.fiao-sign-board {
+  position: absolute; left: 0; bottom: 30px; width: max-content; max-width: min(20rem, 56vw); padding: 8px 14px; overflow-wrap: anywhere; text-align: center; text-wrap: balance;
+  border-radius: 12px; background-color: #F9D103; color: #2D2926; font-size: clamp(0.8125rem, 0.65rem + 0.7vw, 1.0625rem); font-weight: 800; line-height: 1.25; box-shadow: 0 8px 18px rgba(45, 41, 38, 0.35);
+}
+.fiao-cover { background-color: #2D2926; box-shadow: 0 24px 48px rgba(40, 4, 4, 0.42); }
+.fiao-cover::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 22px; background-color: #14100F; border-right: 2px dashed #F9D103; }
+.fiao-line { display: block; width: 100%; min-height: 44px; background: transparent; color: #2D2926; border: 0; border-bottom: 2px solid #9C8F70; border-radius: 0; }
 /* Teléfono de la portada: la app se dibuja a 412 px de ancho, como en un teléfono, y se reduce */
 .fiao-phone {
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1); --dock-bg: #2D2926; --dock-fg: #F4EAD5; --sat: 0px; --sab: 0px;

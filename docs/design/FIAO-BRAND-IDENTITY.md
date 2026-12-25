@@ -215,7 +215,6 @@ Densidad: amplia en portada y cifra principal; compacta en listas (renglones).
 | Iconos vectoriales Android (`ic_atajo_*`, `ic_ojo*`) | Atajos y widget | Origen **sin comprobar** |
 | Logos de Google, Microsoft y otros | Botones de acceso | Marcas de terceros; seguir sus normas |
 | Recharts 2.15.4 | Gráfico de Informes | MIT |
-| MapLibre GL | Mapa de portada | BSD-3-Clause |
 | Teselas OpenFreeMap (`positron`, `dark`) | Mapa | Servicio externo; atribución activa en el mapa. Condiciones **sin comprobar** |
 | Fotos de producto | Las pone cada comercio por URL | No son activos de FIA'O |
 

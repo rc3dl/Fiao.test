@@ -235,3 +235,23 @@ test.describe("botones de acceso", () => {
     await expect(social(page)).toHaveCount(2);
   });
 });
+
+test("la tienda escrita en el mapa de la portada ya está puesta al configurar la cuenta", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#tu-tienda");
+  const map = section.locator("[data-panama-map]");
+  await section.getByLabel("Nombre de tu tienda").fill("Minisúper La Prueba");
+  await expect(map).toContainText("Minisúper La Prueba");
+  // Tocar el mapa elige la provincia más cercana: el centro del mapa queda junto a la capital de Coclé
+  await map.click();
+  await expect(section.getByLabel("Provincia o comarca")).toHaveValue("Coclé");
+
+  await signIn(page, "nuevo");
+  await expect(page.locator("input[name=store_name]")).toHaveValue("Minisúper La Prueba");
+  await expect(page.locator("input[name=province]")).toHaveValue("Coclé");
+
+  await page.locator("input[name=full_name]").fill("Persona Prueba");
+  await page.locator("form button[type=submit]").click();
+  await page.waitForURL("**/dashboard");
+  expect(await page.evaluate(() => sessionStorage.getItem("fiao:store-draft"))).toBeNull();
+});

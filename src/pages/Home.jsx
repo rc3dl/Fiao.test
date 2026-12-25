@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BellRing, ChevronDown, CloudOff, Download, RefreshCw } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PanamaStoresMap from "@/components/PanamaStoresMap";
 import AppPhone from "@/components/home/AppPhone";
 import DemoPage from "@/components/home/DemoPage";
 import Features from "@/components/home/Features";
+import StoreNotebook from "@/components/home/StoreNotebook";
 import { useDemoLedger } from "@/components/home/useDemoLedger";
 import BrandRing from "@/components/shared/BrandRing";
 import { money } from "@/lib/credit";
@@ -210,8 +210,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="w-full pt-10" style={{ backgroundColor: "#B91C1C" }} aria-label={es ? "Mapa de comercios de Panamá" : "Map of Panamanian businesses"}>
-          <PanamaStoresMap />
+        <section id="tu-tienda" className="w-full scroll-mt-20 overflow-hidden" style={{ backgroundColor: "#B91C1C" }}>
+          <StoreNotebook />
         </section>
 
         <section id="preguntas" className="w-full scroll-mt-20" style={{ backgroundColor: "var(--surface-alt)" }}>
