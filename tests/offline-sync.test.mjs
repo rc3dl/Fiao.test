@@ -237,6 +237,113 @@ test("con una base sin apply_sync_op (modo compatible) tampoco se duplica", asyn
   }
 });
 
+// Guarda en modo compatible con la respuesta perdida, y reabre la app cuando la base ya tiene apply_sync_op.
+async function saveThenUpgrade(match, write) {
+  await authClient.logout();
+  await app.db.exec("alter function public.apply_sync_op(jsonb) rename to apply_sync_op_off");
+  try {
+    await app.signIn(email);
+    await offline.startOffline(owner);
+    const client = await ana();
+    app.fail({ match, action: "lose-response", times: 1 });
+    await write(client);
+    assert.equal(offline.hasUnsynced(), true, "el teléfono no sabe que ya se guardó");
+    offline.stopOffline();
+  } finally {
+    await app.db.exec("alter function public.apply_sync_op_off(jsonb) rename to apply_sync_op");
+  }
+}
+const reopen = async () => {
+  app.fail();
+  await authClient.logout();
+  await app.signIn(email);
+  await offline.startOffline(owner);
+  await offline.syncNow();
+};
+
+test("guardado en modo compatible y reintentado con apply_sync_op: no sale como rechazado", async () => {
+  await credit.addFiado({ client_id: (await ana()).id, amount: 30, request_id: randomUUID() });
+  await offline.syncNow();
+  // Un pago que salda la cuenta: al reintentarlo, el servidor protesta porque ya no hay deuda.
+  await saveThenUpgrade("POST /rest/v1/credit_entries", (client) => credit.addPayment({ client_id: client.id, amount: 30, request_id: randomUUID() }));
+  await reopen();
+  assert.deepEqual(ops().filter((o) => o.status !== "applied"), []);
+  await credit.addFiado({ client_id: (await ana()).id, amount: 5, request_id: randomUUID() });
+  await offline.syncNow();
+  assert.deepEqual((await entries()).map((e) => [e.kind, e.amount]), [["fiado", 30], ["pago", 30], ["fiado", 5]]);
+  assert.equal(offline.hasUnresolved(), false);
+});
+
+test("lo mismo con un fiado cerca del límite, un cliente y un producto", async () => {
+  await saveThenUpgrade("POST /rest/v1/credit_entries", (client) => credit.addFiado({ client_id: client.id, amount: 80, request_id: randomUUID() }));
+  await reopen();
+  await saveThenUpgrade("POST /rest/v1/clients", () => clients.addClient({ name: "Beto" }));
+  await reopen();
+  await saveThenUpgrade("POST /rest/v1/products", () => products.addProduct({ name: "Leche", price: "1", stock: "3", unit: "unit", min_stock: "1" }));
+  await reopen();
+  assert.deepEqual(ops().filter((o) => o.status !== "applied"), []);
+  assert.deepEqual((await entries()).map((e) => e.amount), [80]);
+  assert.equal((await app.rows("select 1 from public.clients where owner_id = $1 and name = 'Beto'", [owner])).length, 1);
+  assert.equal((await app.rows("select 1 from public.products where owner_id = $1 and name = 'Leche'", [owner])).length, 1);
+});
+
+test("lo mismo con un recordatorio", async () => {
+  await saveThenUpgrade("POST /rest/v1/reminders", (client) => clients.logReminder({ client_id: client.id, message: "Hola" }));
+  await reopen();
+  assert.deepEqual(ops().filter((o) => o.status !== "applied"), []);
+  assert.equal((await app.rows("select 1 from public.reminders where owner_id = $1", [owner])).length, 1);
+});
+
+test("si no se puede comprobar si ya estaba guardado, sigue pendiente; nunca rechazado", async () => {
+  for (const [n, fault] of [{ action: "status", status: 403 }, { action: "status", status: 401 }, { action: "status", status: 503 }, { action: "drop" }].entries()) {
+    const amount = 10 + n;
+    await credit.saveAutoBlock(true);
+    await as(app.db, owner, (tx) => tx.query("update public.clients set credit_limit = 1000"));
+    await saveThenUpgrade("POST /rest/v1/credit_entries", (client) => credit.addFiado({ client_id: client.id, amount, request_id: randomUUID() }));
+    await authClient.logout();
+    await app.signIn(email);
+    app.fail({ match: "GET /rest/v1/credit_entries.*id=eq", ...fault, times: -1 });
+    await offline.startOffline(owner);
+    await offline.syncNow();
+    assert.equal(offline.hasUnsynced(), true, JSON.stringify(fault));
+    assert.deepEqual(ops().filter((o) => o.status === "rejected"), []);
+    await reopen();
+    assert.equal(offline.hasUnsynced(), false);
+    assert.equal((await entries()).filter((e) => e.amount === amount).length, 1);
+  }
+});
+
+test("si la sesión cambia mientras se comprueba, no se da por aplicado ni por rechazado", async () => {
+  await saveThenUpgrade("POST /rest/v1/credit_entries", (client) => credit.addFiado({ client_id: client.id, amount: 80, request_id: randomUUID() }));
+  await authClient.logout();
+  await app.signIn(email);
+  app.fail({ match: "GET /rest/v1/credit_entries.*id=eq", action: "wait", ms: 300, times: 1 });
+  const sync = offline.startOffline(owner).then(() => offline.syncNow());
+  await until(() => app.server.faults[0]?.times === 0);
+  const key = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).find((k) => k.endsWith("-auth-token"));
+  const saved = localStorage.getItem(key);
+  localStorage.removeItem(key);
+  await sync;
+  localStorage.setItem(key, saved);
+  assert.equal(offline.hasUnsynced(), true);
+  assert.deepEqual(ops().filter((o) => o.status === "rejected"), []);
+  await reopen();
+  assert.equal(offline.hasUnsynced(), false);
+  assert.deepEqual((await entries()).map((e) => e.amount), [80]);
+});
+
+test("un movimiento distinto con el mismo id sigue siendo un rechazo", async () => {
+  const client = await ana();
+  const id = randomUUID();
+  await as(app.db, owner, (tx) => tx.query("insert into public.credit_entries (id, client_id, kind, amount, due_date) values ($1, $2, 'fiado', 10, current_date)", [id, client.id]));
+  await assert.rejects(credit.addFiado({ client_id: client.id, amount: 11, request_id: id }), /duplicate key/);
+  await clients.addClient({ name: "Beto" });
+  const beto = (await clients.fetchClients()).find((c) => c.name === "Beto");
+  await assert.rejects(credit.addFiado({ client_id: beto.id, amount: 10, request_id: id }), /duplicate key/);
+  await assert.rejects(credit.addPayment({ client_id: client.id, amount: 10, request_id: id }), /duplicate key|higher/);
+  assert.deepEqual((await entries()).map((e) => e.amount), [10]);
+});
+
 test("un tipo que el servidor todavía no conoce no se da por aplicado", async () => {
   await assert.rejects(
     as(app.db, owner, (tx) => tx.query("select public.apply_sync_op($1)", [JSON.stringify({ id: randomUUID(), type: "client.nuevo", payload: {} })])),

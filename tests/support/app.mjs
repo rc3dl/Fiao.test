@@ -79,7 +79,11 @@ export async function startApp({ native = false } = {}) {
     fail: (...faults) => server.faults.splice(0, server.faults.length, ...faults),
     calls: (match) => server.requests.filter((r) => new RegExp(match).test(`${r.method} ${r.path}`)),
     rows: async (sql, params) => (await db.query(sql, params)).rows,
-    stop: () => server.close(),
+    // La caché de TanStack Query deja temporizadores de 5 minutos que mantendrían vivo el proceso.
+    stop: async () => {
+      (await load("lib/query-client")).queryClientInstance.clear();
+      await server.close();
+    },
   };
 }
 

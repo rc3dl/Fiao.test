@@ -81,15 +81,45 @@ async function applyRemote(op) {
     const { data, error, status } = await supabase.rpc("apply_sync_op", { p_op: wire(op) });
     if (!error) {
       rpcMode = "rpc";
+      if (data.status === "rejected" && (await alreadySaved(op))) return { status: "duplicate" };
       return data.status === "duplicate" ? { ...data, version: await versionIfMine(op) } : data;
     }
     if (isMissingFunction(error)) rpcMode = "legacy";
     else {
       throwIfRetryable(error, status);
-      return { status: "rejected", message: error.message };
+      return (await alreadySaved(op)) ? { status: "duplicate" } : { status: "rejected", message: error.message };
     }
   }
   return applyLegacy(op);
+}
+
+// Altas que el modo de compatibilidad pudo guardar sin dejar constancia en audit_log. Si esa respuesta se perdió, el
+// reintento por apply_sync_op choca con una regla y sale "rejected", aunque el movimiento ya esté en la cuenta.
+// Las ventas no hacen falta: register_fiado_sale ya reconoce su clave.
+const CREATED_IN = {
+  "client.create": "clients",
+  "product.create": "products",
+  "credit.fiado": "credit_entries",
+  "credit.pago": "credit_entries",
+  "reminder.log": "reminders",
+};
+const cents = (amount) => Math.round(Number(amount) * 100);
+
+async function alreadySaved(op) {
+  const table = CREATED_IN[op.type];
+  if (!table) return false;
+  const { data, error, status } = await supabase.from(table).select("*").eq("id", op.record_id).maybeSingle();
+  // Con otra cuenta, RLS respondería "no existe" sin error.
+  if (!sessionIsOf(op.user_id)) throw new NetworkError("session");
+  if (error) {
+    throwIfRetryable(error, status);
+    throw new TransientError(error.message); // sin saber si la fila existe no se puede dar por rechazada
+  }
+  if (!data) return false;
+  const p = op.payload || {};
+  if (table === "reminders") return data.client_id === p.client_id;
+  if (table !== "credit_entries") return true; // un cliente o producto pudo editarse después
+  return data.client_id === p.client_id && `credit.${data.kind}` === op.type && cents(data.amount) === cents(p.amount);
 }
 
 // "duplicate" = ya se había aplicado, pero la respuesta se perdió y con ella la versión nueva del registro.
