@@ -51,17 +51,17 @@ export default function Footer() {
                 ? "Una forma más clara de organizar clientes, fiados, pagos e inventario para pequeños negocios."
                 : "A clearer way to organize customers, credit, payments, and inventory for small businesses."}
             </p>
-            <Link to="/login" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#F9D103] transition hover:underline">
+            <Link to="/login" className="mt-2 sm:mt-5 inline-flex items-center gap-1 py-3 sm:py-0 text-sm font-semibold text-[#F9D103] transition hover:underline">
               {es ? "Acceso a tu cuenta" : "Sign in to your account"} <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div>
             <h2 className="text-sm font-semibold text-white">{es ? "Explora" : "Explore"}</h2>
-            <ul className="mt-3 space-y-1.5">
+            <ul className="mt-1 sm:mt-3 sm:space-y-1.5">
               {productLinks.map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to} className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{item.label}</Link>
+                  <Link to={item.to} className="inline-block py-3 sm:py-1 text-sm text-white/85 transition hover:text-white">{item.label}</Link>
                 </li>
               ))}
             </ul>
@@ -69,10 +69,10 @@ export default function Footer() {
 
           <div>
             <h2 className="text-sm font-semibold text-white">{es ? "Información" : "Information"}</h2>
-            <ul className="mt-3 space-y-1.5">
-              <li><Link to={loginLink("/contact")} className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Soporte para usuarios (iniciar sesión)" : "User support (sign in)"}</Link></li>
-              <li><Link to="/privacy" className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Política de privacidad" : "Privacy policy"}</Link></li>
-              <li><Link to="/terms" className="inline-block py-1 text-sm text-white/85 transition hover:text-white">{es ? "Términos y condiciones" : "Terms and conditions"}</Link></li>
+            <ul className="mt-1 sm:mt-3 sm:space-y-1.5">
+              <li><Link to={loginLink("/contact")} className="inline-block py-3 sm:py-1 text-sm text-white/85 transition hover:text-white">{es ? "Soporte para usuarios (iniciar sesión)" : "User support (sign in)"}</Link></li>
+              <li><Link to="/privacy" className="inline-block py-3 sm:py-1 text-sm text-white/85 transition hover:text-white">{es ? "Política de privacidad" : "Privacy policy"}</Link></li>
+              <li><Link to="/terms" className="inline-block py-3 sm:py-1 text-sm text-white/85 transition hover:text-white">{es ? "Términos y condiciones" : "Terms and conditions"}</Link></li>
             </ul>
           </div>
         </div>

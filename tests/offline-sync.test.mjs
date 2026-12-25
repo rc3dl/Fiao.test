@@ -144,6 +144,37 @@ test("si la app se cierra con cambios sin enviar, siguen ahí al volver a abrirl
   assert.equal((await entries()).length, 1);
 });
 
+test("al abrir la app sin red, una lectura que se adelanta a la copia local espera por ella", async () => {
+  const client = await ana();
+  goOffline();
+  await credit.addFiado({ client_id: client.id, amount: 8, request_id: randomUUID() });
+  offline.stopOffline(); // la app se cierra
+  const list = await clients.fetchClients(); // al abrirla, la pantalla lee antes de que nadie arranque la copia local
+  assert.equal(list.find((c) => c.name === "Ana").balance, 8, "se ve la copia del teléfono con lo pendiente, no un error");
+
+  await offline.wipeOnLogout(owner);
+  await authClient.logout().catch(() => {});
+  offline.stopOffline();
+  await assert.rejects(clients.fetchClients(), "sin sesión no hay copia que enseñar");
+});
+
+test("al volver la conexión, la pantalla que se quedó en error se carga sola", async () => {
+  const { queryClientInstance } = await app.load("lib/query-client");
+  const { QueryObserver } = await import("@tanstack/react-query");
+  goOffline();
+  const observer = new QueryObserver(queryClientInstance, {
+    queryKey: ["prueba-reconexion"],
+    retry: false,
+    queryFn: () => (offline.getSyncSnapshot().online ? "datos" : Promise.reject(new Error("sin red y sin copia"))),
+  });
+  const stop = observer.subscribe(() => {});
+  await until(() => observer.getCurrentResult().isError);
+  app.fail();
+  window.dispatchEvent(new Event("online"));
+  await until(() => observer.getCurrentResult().data === "datos");
+  stop();
+});
+
 test("reintentar un rechazo y perder la respuesta: al reabrir la app hay un solo movimiento", async () => {
   const client = await ana();
   goOffline();

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="false"
@@ -30,7 +31,27 @@
                 <data android:scheme="com.fiao.panama" android:host="auth" />
             </intent-filter>
 
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
         </activity>
+
+        <!-- Actualización de la app (Compose): se abre desde la app, nunca desde fuera -->
+        <activity
+            android:name=".actualizar.ActualizarActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/AppTheme.Nativa" />
+        <receiver android:name=".actualizar.ResultadoReceiver" android:exported="false" />
+
+        <!-- Widget de la pantalla de inicio (Glance) -->
+        <receiver
+            android:name=".widget.ResumenWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resumen" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -47,4 +68,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lo añade el plugin de notificaciones; el recordatorio de las 9:00 no necesita alarmas exactas. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Para instalar las actualizaciones que publica FIA'O. Android pide además el visto bueno de la persona, cada vez. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

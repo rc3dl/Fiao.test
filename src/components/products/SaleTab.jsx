@@ -13,6 +13,7 @@ import { addDays, balanceAfter, effectiveLimit, money, shortYmd, todayPanama } f
 import { cartLines, cartProblem, cartTotal, checkSale, formatQty, parseQty, stockLabel } from "@/lib/products";
 import { useSelectedClient } from "@/lib/useSelectedClient";
 import SyncBadge from "@/native/SyncBadge";
+import { confirmHaptic } from "@/native/bridge";
 
 const input = "w-full rounded-xl px-4 py-2.5 text-base sm:text-sm border";
 
@@ -46,6 +47,7 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
     mutationFn: (/** @type {{ shown: { amount: string, name: string }, request: any }} */ { request }) => registerFiadoSale(request),
     onSuccess: (result, { shown }) => {
       draft.reset();
+      confirmHaptic();
       // Sin conexión la venta queda en la cola del teléfono: todavía no está confirmada en la nube.
       setMessage({
         type: "ok",
@@ -196,7 +198,7 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
         {client && total > 0 && <p className="fiao-num -mt-3 mb-5 text-right text-sm" style={muted}><span className="block">{t("Will owe")} <b style={{ color: "var(--text)" }}>{money(balanceAfter(client.balance, String(total), "fiado"))}</b></span></p>}
 
         <label htmlFor="sale-due" className={labelClass} style={muted}>
-          {t("Due date (empty =")} {settings.default_due_days} {t("days,")} {shortYmd(addDays(today, settings.default_due_days), locale)})
+          {t("Due date (empty =")} {settings.default_due_days} {t("days,")} <span className="whitespace-nowrap">{shortYmd(addDays(today, settings.default_due_days), locale)})</span>
         </label>
         <input id="sale-due" type="date" min={today} value={due} onChange={(e) => draft.update({ due: e.target.value })} className={`${input} mb-3`} style={fieldStyle} />
         <label htmlFor="sale-note" className={labelClass} style={muted}>{t("Note (optional)")}</label>

@@ -1,4 +1,7 @@
 apply plugin: 'com.android.application'
+// Kotlin y Compose solo en este módulo: los plugins de Capacitor siguen en Java, como vienen.
+apply plugin: 'com.android.built-in-kotlin'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 // La versión de la app sale de package.json ("1.2.3" -> versionCode 10203), así nunca se olvida subirla.
 // El número de versión debe crecer en cada publicación para que Android permita actualizar sin desinstalar.
@@ -32,9 +35,15 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures {
+        compose = true
+    }
     buildTypes {
         release {
-            minifyEnabled false
+            // R8 quita del APK lo que no se usa (sobre todo de Compose y Glance). Lo que Capacitor llama por reflexión
+            // lo protegen las reglas que traen sus propios paquetes.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -52,6 +61,9 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "androidx.activity:activity-compose:$androidxActivityVersion"
+    implementation "androidx.compose.foundation:foundation:$composeVersion"
+    implementation "androidx.glance:glance-appwidget:$glanceVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

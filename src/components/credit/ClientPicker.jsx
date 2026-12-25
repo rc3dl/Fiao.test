@@ -33,7 +33,7 @@ export default function ClientPicker({ clients, asked, onPick }) {
             <button type="button" data-tour="credit-pick" onClick={() => onPick(c.id)} className="fiao-link flex min-h-16 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left" style={innerCardStyle}>
               <Avatar name={c.name} className="h-10 w-10 text-xs" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold" style={{ color: "var(--text)" }}>{c.name}</span>
+                <span className="line-clamp-2 break-words text-sm font-semibold leading-snug" style={{ color: "var(--text)" }}>{c.name}</span>
                 <span className="block truncate text-xs" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{c.balance > 0 ? pendingFor(c, t) : t("No debt")}</span>
               </span>
               {c.balance > 0 && <span className="fiao-num whitespace-nowrap text-sm font-bold" style={{ color: "var(--text)" }}>{money(c.balance)}</span>}

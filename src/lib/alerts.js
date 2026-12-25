@@ -50,3 +50,9 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
 export function badgeText(count) {
   return count > 9 ? "9+" : String(count);
 }
+
+// Cuántos avisos hay de cada tipo: lo que resume el recordatorio diario de Android.
+export function countAlerts(alerts) {
+  const count = (type) => alerts.filter((a) => a.type === type).length;
+  return { overdue: count("overdue"), stock: count("stock") };
+}

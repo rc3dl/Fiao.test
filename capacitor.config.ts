@@ -14,10 +14,18 @@ const config: CapacitorConfig = {
   },
 
   plugins: {
+    // Barras del sistema visibles sobre el rojo, con iconos claros. 'css' da los márgenes a la página
+    // y encoge el WebView con el teclado, para que nunca tape el campo ni el botón.
     SystemBars: {
-      insetsHandling: 'disable',
+      insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
-      hidden: true,
+      style: 'DARK',
+    },
+
+    // Solo Google usa el SDK del teléfono; Facebook, Apple y Microsoft entran por el navegador (src/api/authClient.js).
+    // Sin esto el APK llevaría el SDK de Facebook sin usarlo, con sus permisos de publicidad.
+    SocialLogin: {
+      providers: { google: true, facebook: false, apple: true, twitter: true },
     },
 
     LocalNotifications: {

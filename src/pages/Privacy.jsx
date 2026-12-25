@@ -42,7 +42,7 @@ export default function Privacy() {
           heading: "WhatsApp y otros servicios externos",
           paragraphs: [
             "Los recordatorios de cobro no se envían automáticamente. Cuando eliges abrir un recordatorio, FIA'O prepara un enlace a WhatsApp con el número y el texto correspondiente. Tú revisas el mensaje y decides si lo envías. Al abrir ese enlace, WhatsApp procesa la información conforme a sus propias condiciones y políticas.",
-            "La autenticación, la base de datos y el almacenamiento de archivos utilizan servicios de Supabase. El inicio de sesión con Google puede estar disponible si se habilita en la configuración. La web también solicita la tipografía Poppins a Google Fonts. Estos proveedores procesan los datos técnicos necesarios para prestar sus servicios y se rigen por sus propias políticas."
+            "La autenticación, la base de datos y el almacenamiento de archivos utilizan servicios de Supabase. El inicio de sesión con Google puede estar disponible si se habilita en la configuración. Estos proveedores procesan los datos técnicos necesarios para prestar sus servicios y se rigen por sus propias políticas."
           ]
         },
         {
@@ -119,7 +119,7 @@ export default function Privacy() {
           heading: "WhatsApp and other third-party services",
           paragraphs: [
             "Payment reminders are not sent automatically. When you choose to open a reminder, FIA'O prepares a WhatsApp link with the relevant number and message text. You review the message and decide whether to send it. Once you open that link, WhatsApp processes the information under its own terms and policies.",
-            "Authentication, the database, and file storage use Supabase services. Google sign-in may be available when enabled in the configuration. The website also requests the Poppins typeface from Google Fonts. These providers process the technical information needed to deliver their services and are subject to their own policies."
+            "Authentication, the database, and file storage use Supabase services. Google sign-in may be available when enabled in the configuration. These providers process the technical information needed to deliver their services and are subject to their own policies."
           ]
         },
         {

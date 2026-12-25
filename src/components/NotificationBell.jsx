@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { fetchDashboard } from "@/api/dashboardApi";
 import { buildAlerts, badgeText } from "@/lib/alerts";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { IS_NATIVE } from "@/native/useIsNative";
 
 const MAX_SHOWN = 8;
+const ReminderOffer = IS_NATIVE ? lazy(() => import("@/native/ReminderOffer")) : null; // solo en la app Android
 
 // La campana del Navbar: avisa de cuentas vencidas y productos que se acaban.
 export default function NotificationBell({ defaultOpen = false }) {
@@ -98,6 +100,7 @@ export default function NotificationBell({ defaultOpen = false }) {
               </>
             )}
           </div>
+          {ReminderOffer && alerts.length > 0 && <Suspense fallback={null}><ReminderOffer alerts={alerts} /></Suspense>}
         </div>
       )}
     </div>

@@ -1,11 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Mail, UserCircle, Globe, Moon, Sun, Compass, ChevronRight, RefreshCw } from "lucide-react";
+import { BarChart3, Mail, UserCircle, Globe, Moon, Sun, Compass, ChevronRight, LayoutGrid, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTour } from "@/tour/TourProvider";
 import { getTourUi } from "@/tour/tourTranslations";
 import { useDialog } from "@/lib/useDialog";
+import { addWidget } from "@/native/bridge";
 
 const SECTIONS = [
   { path: "/reports", icon: BarChart3, label: "nav.reports" },
@@ -24,6 +25,11 @@ export default function MoreSheet({ open, onClose }) {
   if (!open) return null;
 
   const row = "fiao-row";
+  const putWidget = async () => {
+    onClose();
+    const supported = await addWidget().catch(() => false);
+    if (!supported) window.dispatchEvent(new CustomEvent("fiao:toast", { detail: "Hold your finger on the home screen, choose Widgets and look for FIA'O." }));
+  };
   const tour = (scope) => {
     onClose();
     start(scope);
@@ -55,6 +61,11 @@ export default function MoreSheet({ open, onClose }) {
           >
             <RefreshCw className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
             <span className="flex-1 text-left">{t("Sync and updates")}</span>
+            <ChevronRight className="w-4 h-4 opacity-50" />
+          </button>
+          <button type="button" onClick={putWidget} className={row}>
+            <LayoutGrid className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
+            <span className="flex-1 text-left">{t("Put the summary on the home screen")}</span>
             <ChevronRight className="w-4 h-4 opacity-50" />
           </button>
           <button type="button" onClick={toggleLanguage} className={row}>

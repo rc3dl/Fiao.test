@@ -228,7 +228,7 @@ GitHub Pages builds and Android builds stop with a clear message if the two Supa
 
 ## Android app (Capacitor)
 
-The Android app wraps the same React code. Everything that is specific to Android lives in `src/native/` and only runs when `IS_NATIVE` (`src/native/useIsNative.js`) is true, so the web is never affected.
+The Android app wraps the same React code. Everything that is specific to Android lives in `src/native/` and only runs when `IS_NATIVE` (`src/native/useIsNative.js`) is true, so the web is never affected. What the WebView cannot do is Kotlin code in `android/app/src/main/java/com/fiao/panama/`: launch screen, home screen widget, sharing reports, haptics and the update screen (the only one built with Compose). See [the Android architecture](docs/design/ANDROID-ARQUITECTURA.md).
 
 1. Complete `.env.local` (copy `.env.example`). `VITE_APP_URL` is optional but recommended.
 2. `npm install`
@@ -242,9 +242,13 @@ After adding or updating Capacitor plugins, run `npm run android` again.
 - the web address (`VITE_APP_URL`), so the password reset link works;
 - `com.fiao.panama://auth`, so social sign-in providers can return to the app.
 
-**Social sign-in on Android.** OAuth providers open in the system browser rather than inside the WebView, then return through `com.fiao.panama://auth` (declared in `AndroidManifest.xml` and handled in `src/native/native.js`). The same provider buttons and Supabase configuration are used by the web and the APK; no build-time feature flag is required.
+**Social sign-in on Android.** Apart from Google (see above), OAuth providers open in the system browser rather than inside the WebView, then return through `com.fiao.panama://auth` (declared in `AndroidManifest.xml` and handled in `src/native/native.js`). The same provider buttons and Supabase configuration are used by the web and the APK; no build-time feature flag is required.
 
-**Notifications.** The bell stays fixed at the top-right corner of every screen. The app also schedules one local Android notification at 9:00 when there are overdue accounts or low-stock products (the same alerts as the bell, and only if alerts are on in Profile). It is rescheduled every time the app is opened and cancelled on sign-out. It cannot know about changes made while the app stays closed: that would need a server (push notifications with Firebase). Android asks for the notification permission the first time.
+**Notifications.** The bell is in the app's fixed top bar, next to the profile button. The app also schedules one local Android notification at 9:00 when there are overdue accounts or low-stock products (the same alerts as the bell, and only if alerts are on in Profile). It is rescheduled every time the app is opened and cancelled on sign-out. It cannot know about changes made while the app stays closed: that would need a server (push notifications with Firebase). The permission is requested only when the person turns the reminder on from the bell. The time is approximate (Android may delay it up to an hour).
+
+**Widget and icon shortcuts.** The widget shows the store's outstanding and overdue totals, never customer names, and its amounts can be hidden. It is updated when the app changes a figure and cleared on sign-out. Its buttons and the icon shortcuts only open a screen (`com.fiao.panama://app/fiado`, `pago`, `clientes`…, listed in `src/lib/appLink.js`); nothing is recorded outside the app.
+
+**Kotlin checks.** With `JAVA_HOME` pointing to a JDK 21 (Android Studio includes one), run `./gradlew testDebugUnitTest lintDebug` inside `android/`.
 
 **WhatsApp reminder.** The button opens the `wa.me` link, which Android hands to the WhatsApp app with the chat and the message ready to send (same text as the web).
 
@@ -254,7 +258,7 @@ The web is not affected: everything below only runs when `IS_NATIVE` is true. Co
 
 - **Offline reading.** After the first sign-in the app keeps a local copy of customers, products, credits and settings (IndexedDB, separated by user). Without internet the screens read that copy. Signing in again offline uses the session already stored on the phone.
 - **Offline writing.** Creates, edits, archives and profile/setup changes go into the local queue first and are sent when there is a connection (in order, with automatic retries). Credit sales from inventory always carry a stable idempotency key. If the safe sale RPC is missing, FIA'O rejects the sale for review instead of retrying through the old non-idempotent signature. The queue survives closing the app and rebooting.
-- **Status.** A small pill at the top-left shows *offline*, *syncing*, *changes to review* or *update available*. Tapping it (or **More → Sync and updates**) opens the panel: connection, last sync, pending changes, history and updates. Records not yet in the cloud show a *Pending* / *Review* tag.
+- **Status.** A small pill in the top bar, next to the logo, shows *offline*, *syncing*, *changes to review* or *update available*. Tapping it (or **More → Sync and updates**) opens the panel: connection, last sync, pending changes, history and updates. Records not yet in the cloud show a *Pending* / *Review* tag.
 - **Conflicts and rejections.** If a customer or product was changed on another device after you edited it offline, nothing is overwritten: the change waits in the panel and you choose *Keep server version* or *Use my version*. If a credit rule refuses a queued change (limit, payment higher than the debt, stock), it is kept for review with the reason. Edits made while online are applied directly (last write wins).
 - **Central history.** A new Supabase project receives section 14 from `supabase/schema.sql`. On an existing project, apply migration `001_idempotent_fiado_sale.sql` and then `003_sync_and_archive_guards.sql`. The latter serializes duplicate sync requests, updates `apply_sync_op` to call the idempotent sale function, and blocks archiving a customer while a balance is still owed. Then apply `004_grants_and_sync_errors.sql`, which makes a temporary server failure stay in the queue instead of being recorded as a rejection. Without section 14, ordinary legacy writes can still work, but inventory credit sales fail safely unless the idempotent sale RPC is installed.
 - **Security.** Each user's local data is stored under their own id. Signing out clears that user's local mirror and profile cache, while unresolved operations are preserved for that same user. Android's app sandbox and `allowBackup=false` limit access from other apps and backups, but FIA'O does not yet encrypt IndexedDB data at rest. Use a device lock and avoid shared or rooted devices for accounts containing sensitive customer data.
@@ -264,12 +268,12 @@ The web is not affected: everything below only runs when `IS_NATIVE` is true. Co
 
 1. Run section 15 of `supabase/schema.sql` once (table `app_releases` and the public storage bucket `app-releases`).
 2. Raise `version` in `package.json` (for example `1.0.1`). The Android version number is calculated from it (`1.2.3` → `10203`) and must grow with every release. Keep using the **same signing key**, otherwise Android will refuse to update without uninstalling.
-3. Build the APK (`npm run android`, then **Build → Generate Signed Bundle / APK** in Android Studio) and upload it to Supabase → Storage → `app-releases`. The release API and Android app accept only HTTPS APK links from this project's public `app-releases` bucket. Android's package installer checks that an update is signed with the same key as the installed app; FIA'O does not currently calculate an APK SHA-256 checksum before handing the download to Android. Keep the signing key private and backed up.
+3. Build the APK (`npm run android`, then **Build → Generate Signed Bundle / APK** in Android Studio) and upload it to Supabase → Storage → `app-releases`. The release API and Android app accept only HTTPS APK links from this project's public `app-releases` bucket. Before offering to install, the app checks that the APK is FIA'O's, is signed with the same key as the installed app and is newer. Optionally add the file's SHA-256 to the link, `...fiao-1.0.1.apk#sha256=<64 characters>` (PowerShell: `Get-FileHash fiao-1.0.1.apk`), and the download is compared with it too. Keep the signing key private and backed up.
 4. Register the release, either with an `insert` in the SQL Editor or with the Vercel API:
    `POST https://YOUR-PROJECT.vercel.app/api/release` with header `Authorization: Bearer RELEASE_ADMIN_TOKEN` and a JSON body `{ "version_name": "1.0.1", "version_code": 10001, "apk_url": "https://...", "notes_es": "...", "notes_en": "...", "mandatory": false }`.
 5. Vercel environment variables (server only, never `VITE_`): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (for `/api/version`), `SUPABASE_SERVICE_ROLE_KEY` and `RELEASE_ADMIN_TOKEN` (for `/api/release`). In the app set `VITE_UPDATES_URL` to the Vercel address.
 
-The app checks for a new version when it opens and every few hours. An optional update shows the release notes with *Later*; a mandatory one blocks the app until it is installed. *Download and install* tries to hand the APK to Android's downloader (this still has to be verified on a real device): Android asks once for permission to install apps from that source. The installation keeps all data. The app cannot show download progress (a native plugin would be needed).
+The app checks for a new version when it opens and every few hours. An optional update shows the release notes with *Later*; a mandatory one blocks the app until it is installed. *Update* opens a native screen that downloads the APK with progress, resumes if the connection drops, checks the file and hands it to Android, which always asks the person to confirm. The first time, Android also asks for permission to install apps from FIA'O. The installation keeps all data, including changes not uploaded yet.
 
 **Tutorial.** It opens by itself only the first time an account signs in. That is remembered in the account (Supabase Auth user metadata, no table change) and on the device, so it does not come back on another phone or after reinstalling.
 
@@ -342,7 +346,7 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   │   └── query-client.js      # TanStack Query configuration
 │   ├── tour/                # The guided tutorial (steps, overlay, provider, translations)
 │   ├── offline/             # Android app only: local copy, queue of changes and sync engine
-│   ├── native/              # Android app only (Capacitor): bottom bar, splash, back button, mobile screens
+│   ├── native/              # Android app only (Capacitor): bottom bar, back button, mobile screens, Kotlin bridge
 │   ├── pages/               # One file per screen
 │   └── components/          # Navbar, Footer...; shared/ (reused pieces), ui/ (shadcn) and one folder per area
 ├── vercel.json              # Routing rule for Vercel
@@ -418,7 +422,7 @@ Every table has Row Level Security: a merchant only reads and changes rows where
 - Customers do not have accounts and cannot pay inside the app; the merchant records the payment.
 - Product images are added by link; uploading photos is not available yet.
 - The *Digital Catalog* card in Products is a placeholder for a future feature.
-- Notifications appear only inside the app (the bell); there are no push notifications or emails.
+- Notifications are the in-app bell and, on Android, one optional local reminder a day; there are no push notifications or emails.
 - An amount such as `1,450` is ambiguous (1450 or 1.45), so it is rejected with an explanation. Write `1450` or `1,450.00`.
 
 ## Notes for contributors

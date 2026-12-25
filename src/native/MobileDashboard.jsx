@@ -64,7 +64,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
         <>
           {/* A quién cobrar: carrusel con tarjetas */}
           <div data-tour="dash-collect" className="mt-7">
-            <div className="flex items-center justify-between mb-3 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3 px-1">
               <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t("Who to collect")}</h2>
               <Link to="/clients" className="text-sm font-semibold flex items-center gap-1 text-white/90">
                 {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />

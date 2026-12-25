@@ -4,27 +4,29 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fetchDashboard } from "@/api/dashboardApi";
-import { buildAlerts } from "@/lib/alerts";
+import { buildAlerts, countAlerts } from "@/lib/alerts";
 import MobileTopBar from "@/native/MobileTopBar";
 import BottomDock from "@/native/BottomDock";
 import MoreSheet from "@/native/MoreSheet";
 import ConfirmSheet from "@/native/ConfirmSheet";
-import SplashIntro from "@/native/SplashIntro";
 import UpdateGate from "@/native/UpdateGate";
 import { SyncSheet } from "@/native/SyncStatus";
 import { startOffline, stopOffline } from "@/offline";
 import { useSyncState } from "@/offline/useSyncState";
+import { summarize } from "@/lib/credit";
+import { appReady, clearSummary, publishSummary } from "@/native/bridge";
+import { listenGoTo } from "@/native/goTo";
 
 const APP_PATHS = ["/dashboard", "/credit", "/clients", "/products", "/reports", "/contact", "/profile"];
 const DIALOG = '.fixed.inset-0 > [role="dialog"]';
 
 // Todo lo que solo existe en la app Android: barra inferior, panel "Más", confirmaciones,
-// botón volver, teclado y la presentación animada. En la web este componente no se monta.
+// botón volver, teclado, arranque, widget y enlaces que llegan de fuera. En la web este componente no se monta.
 export default function MobileShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { user, isAuthenticated, isLoadingAuth } = useAuth();
+  const { user, isAuthenticated, isLoadingAuth, authError } = useAuth();
   const sync = useSyncState();
   const [moreOpen, setMoreOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -46,6 +48,25 @@ export default function MobileShell() {
     setMoreOpen(false);
     setSyncOpen(false);
   }, [pathname]);
+
+  // El logo de arranque se va cuando la primera pantalla ya existe, ni antes (se vería vacía) ni después.
+  // Con un temporizador: mientras Android muestra el logo, el WebView no dibuja y requestAnimationFrame no llega nunca.
+  useEffect(() => {
+    if (isLoadingAuth) return undefined;
+    let timer = 0;
+    const check = () => {
+      if (document.querySelector('main, [role="main"]')) appReady();
+      else timer = window.setTimeout(check, 30);
+    };
+    check();
+    return () => clearTimeout(timer);
+  }, [isLoadingAuth]);
+
+  // Pantalla pedida desde el widget, los accesos del icono o la notificación. Sin sesión, el portero la recuerda y pide entrar.
+  useEffect(() => {
+    if (isLoadingAuth) return undefined;
+    return listenGoTo((path) => navigate(path));
+  }, [isLoadingAuth, navigate]);
 
   // Copia local, cola de cambios y sincronización: arrancan con la sesión y se detienen al cerrarla
   useEffect(() => {
@@ -106,29 +127,37 @@ export default function MobileShell() {
 
   // Recordatorio diario (notificación de Android) con los mismos avisos de la campana.
   // Se reprograma al abrir la app; al cerrar sesión se cancela.
-  const { data: dash } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard, staleTime: 60_000, enabled: isAuthenticated });
+  const { data: dash, dataUpdatedAt } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard, staleTime: 60_000, enabled: isAuthenticated });
   useEffect(() => {
-    if (isLoadingAuth) return;
+    if (isLoadingAuth || authError) return; // con sesión pero sin poder comprobarla no se borra nada
     if (!isAuthenticated) {
+      clearSummary(); // el widget no conserva cifras de una cuenta cerrada
       import("@/native/notifications").then((m) => m.cancelReminder()).catch(() => {});
       return;
     }
     if (!dash) return;
     const alerts = (dash.settings?.notifications_enabled ?? true) ? buildAlerts(dash, language) : [];
-    const count = (type) => alerts.filter((a) => a.type === type).length;
     import("@/native/notifications")
-      .then((m) => m.syncReminder({ overdue: count("overdue"), stock: count("stock"), language }))
+      .then((m) => m.syncReminder({ ...countAlerts(alerts), language }))
       .catch(() => {});
-  }, [isAuthenticated, isLoadingAuth, dash, language]);
+  }, [isAuthenticated, isLoadingAuth, authError, dash, language]);
 
-  // Errores al volver del inicio de sesión con Google (los avisa src/native/native.js)
+  // El widget recibe solo totales de la tienda, y la hora a la que se leyeron del servidor.
   useEffect(() => {
-    const onAuthError = (e) => {
+    if (!isAuthenticated || !dash) return;
+    const { outstanding, overdue } = summarize(dash.clients, dash.entries);
+    const readAt = sync.online || !sync.pulledAt ? dataUpdatedAt : new Date(sync.pulledAt).getTime();
+    publishSummary({ outstanding: Math.round(outstanding * 100), overdue: Math.round(overdue * 100), pending: sync.pending, at: readAt, language });
+  }, [isAuthenticated, dash, dataUpdatedAt, sync.online, sync.pending, sync.pulledAt, language]);
+
+  // Mensajes cortos que llegan de otras partes de la app: errores al volver del inicio de sesión (native.js), el widget…
+  useEffect(() => {
+    const onToast = (e) => {
       setToast(t(String(e.detail || "")));
       setTimeout(() => setToast(""), 4000);
     };
-    window.addEventListener("fiao:auth-error", onAuthError);
-    return () => window.removeEventListener("fiao:auth-error", onAuthError);
+    window.addEventListener("fiao:toast", onToast);
+    return () => window.removeEventListener("fiao:toast", onToast);
   }, [t]);
 
   // Teclado: se esconde la barra inferior y el campo activo se mantiene a la vista.
@@ -139,20 +168,23 @@ export default function MobileShell() {
     const onIn = (e) => {
       if (!typing(e.target)) return;
       root.setAttribute("data-kb", "");
-      setTimeout(() => e.target.scrollIntoView?.({ block: "center", behavior: "smooth" }), 320);
+      setTimeout(show, 320);
     };
+    // La página encoge cuando el teclado termina de subir, que puede ser después de los 320 ms.
+    const show = () => typing(document.activeElement) && document.activeElement.scrollIntoView({ block: "center", behavior: "smooth" });
     const onOut = () => setTimeout(() => !typing(document.activeElement) && root.removeAttribute("data-kb"), 80);
     document.addEventListener("focusin", onIn);
     document.addEventListener("focusout", onOut);
+    window.addEventListener("resize", show);
     return () => {
       document.removeEventListener("focusin", onIn);
       document.removeEventListener("focusout", onOut);
+      window.removeEventListener("resize", show);
     };
   }, []);
 
   return (
     <>
-      <SplashIntro ready={!isLoadingAuth} />
       {showDock && <MobileTopBar onOpenSync={() => setSyncOpen(true)} />}
       {showDock && <BottomDock moreOpen={moreOpen} onMore={() => setMoreOpen((v) => !v)} />}
       {showDock && <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />}

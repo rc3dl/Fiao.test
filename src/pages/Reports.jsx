@@ -16,6 +16,7 @@ import { exportExcel, exportPdf } from "@/lib/reportExport";
 import { cardStyle as card, fieldStyle } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
+import { shareFile } from "@/native/bridge";
 
 const BREAKDOWN_COLORS = { Paid: "#059669", Pending: "#F9D103", Overdue: "var(--accent-text)" };
 
@@ -85,8 +86,9 @@ export default function Reports() {
     try {
       const tables = reportTables(report, { filterLabel: t(filterLabel(clients, applied.filter)), language });
       const name = `fiao-report-${applied.from}-to-${applied.to}`;
-      if (kind === "excel") exportExcel(tables, `${name}.xlsx`);
-      else await exportPdf(tables, `${name}.pdf`);
+      const save = IS_NATIVE ? shareFile : undefined; // el WebView de Android no descarga: se abre "Compartir"
+      if (kind === "excel") await exportExcel(tables, `${name}.xlsx`, save);
+      else await exportPdf(tables, `${name}.pdf`, save);
     } catch (e) {
       console.error("Report export failed:", e);
       setExportError("Could not create the file. Try again.");

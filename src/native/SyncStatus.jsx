@@ -193,14 +193,13 @@ export function SyncSheet({ open, onClose }) {
             {update.status === "available" && notes && (
               <p className="text-xs mt-2 whitespace-pre-line" style={{ color: "var(--text-muted)" }}><b>{t("What's new")}:</b> {notes}</p>
             )}
-            {update.downloadStarted && <p className="text-xs mt-2" style={{ color: "var(--ok-text)" }}>{t("The download started. When it finishes, open it to install. Your data is kept.")}</p>}
             <button
               type="button"
               disabled={update.status === "checking"}
-              onClick={update.status === "available" ? downloadUpdate : () => checkForUpdate({ force: true })}
+              onClick={update.status === "available" ? () => downloadUpdate(language) : () => checkForUpdate({ force: true })}
               className="fiao-btn fiao-btn-ghost mt-3 w-full px-4 disabled:opacity-60"
             >
-              {update.status === "available" ? t("Download and install") : t("Check for updates")}
+              {update.status === "available" ? t("Update") : t("Check for updates")}
             </button>
           </Row>
         </Section>

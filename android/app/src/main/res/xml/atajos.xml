@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mantener pulsado el icono. Abren la pantalla; nunca registran nada por sí solos. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="fiado" android:enabled="true" android:icon="@drawable/ic_atajo_fiado" android:shortcutShortLabel="@string/atajo_fiado">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.fiao.panama" android:targetClass="com.fiao.panama.MainActivity" android:data="com.fiao.panama://app/fiado" />
+    </shortcut>
+    <shortcut android:shortcutId="pago" android:enabled="true" android:icon="@drawable/ic_atajo_pago" android:shortcutShortLabel="@string/atajo_pago">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.fiao.panama" android:targetClass="com.fiao.panama.MainActivity" android:data="com.fiao.panama://app/pago" />
+    </shortcut>
+    <shortcut android:shortcutId="clientes" android:enabled="true" android:icon="@drawable/ic_atajo_clientes" android:shortcutShortLabel="@string/atajo_clientes">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.fiao.panama" android:targetClass="com.fiao.panama.MainActivity" android:data="com.fiao.panama://app/clientes" />
+    </shortcut>
+</shortcuts>

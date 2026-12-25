@@ -1,98 +1,83 @@
-# Evolución visual de FIA'O — documento de trabajo
+# Evolución visual de FIA'O — qué se hizo y por qué
 
-Estado al 24 de diciembre de 2026: **prototipo de portada y dashboard hecho; falta tu visto bueno para extenderlo**. No es el manual de marca (ese es el último paso del plan).
+Diciembre de 2026. Partida: `8961ed9`. Implementado en web y Android; **la dirección visual sigue pendiente de tu aprobación**.
+
+- Cómo debe verse FIA'O: [manual de identidad](FIAO-BRAND-IDENTITY.md) (provisional).
+- Android: [arquitectura, estado y pruebas](ANDROID-ARQUITECTURA.md).
 
 ## 1. Punto de partida
 
-- `Fiao.test/main` en `8961ed9`, sin cambios pendientes.
-- Dos rediseños anteriores fallaron por lo mismo: quitaron el campo rojo, las píldoras y las tarjetas, y la app quedó genérica (`d292514`, revertido en `444193d`) o apagada (`b527f6a`, la "libreta").
+Dos rediseños anteriores fallaron por lo mismo: quitaron el campo rojo, las píldoras y las tarjetas, y la app quedó genérica (`d292514`, revertido en `444193d`) o apagada (`b527f6a`).
 
 | Rasgo | Decisión |
 |---|---|
-| Fondo rojo `#B91C1C`, crema `#FFFBEB`, amarillo `#F9D103`, carbón `#2D2926`, Poppins | Conservar |
-| Puntada, resaltador, barra en píldora, modo oscuro cálido | Conservar y usar más |
-| La "O" amarilla del logo como recurso gráfico | Ampliar (`BrandRing`) |
-| De los intentos fallidos: menos texto, barra vencido/total, acciones directas, fecha | Recuperar |
-| Página crema o blanca en la app, botones cuadrados, barra lateral | Descartar |
+| Rojo `#B91C1C`, crema `#FFFBEB`, amarillo `#F9D103`, carbón `#2D2926`, Poppins | Conservado |
+| Puntada, resaltador, barra en píldora, modo oscuro cálido | Conservado y más usado |
+| La "O" amarilla del logo como recurso gráfico | Ampliado (`BrandRing`) |
+| De los intentos fallidos: menos texto, barra vencido/total, acciones directas | Recuperado |
+| Página crema o blanca en la app, botones cuadrados, barra lateral | Descartado |
 
-## 2. Diagnóstico
+## 2. Dirección
 
-Crítica independiente de un agente (Impeccable, evaluación A: 24/40) más detector y revisión propia (B).
+**Lo que se toca es tarjeta; lo que se lee es renglón.** Una cifra manda por pantalla y lleva el resaltador. Se enseña el producto real: el teléfono de la portada es el componente `MobileDashboard` con datos de ejemplo.
 
-| Prioridad | Problema | Estado |
-|---|---|---|
-| P1 | El dashboard no tenía "Anotar fiado" ni "Registrar pago" | Resuelto |
-| P1 | "4 vencidos" no decía cuánto dinero era | Resuelto (barra vencido / a tiempo) |
-| P1 | Créditos entra con el primer cliente alfabético ya elegido: riesgo de cargar a otra persona | Resuelto solo al llegar desde el dashboard |
-| P1 | Informes: "Saldos pendientes" excluye lo vencido y contradice al dashboard | Pendiente |
-| P1 | Clientes: "Ver detalle" abre edición, sin historial | Pendiente |
-| P1 | Venta fiada en móvil: total y cliente quedan al final | Pendiente |
-| P1 | No hay forma de anular un movimiento mal anotado (requiere base de datos) | Pendiente, necesita autorización |
-| P2 | Portada: mapa ficticio antes que el producto, teléfono dibujado, seis tarjetas iguales, guía de APK sin APK | Resuelto |
-| P2 | Créditos: fiado y abono compiten; la columna derecha repite el dashboard | Pendiente |
-| P3 | Accesos rápidos que repetían la barra, saludo largo, pie enorme dentro de la app | Resuelto |
-| P3 | "Créditos" en la barra y "Fiados y pagos" en la página | Pendiente de decidir |
+## 3. Problemas encontrados
 
-## 3. Dirección
-
-**Lo que se toca es tarjeta; lo que se lee es renglón.** Lo accionable va en tarjeta blanca o píldora; los movimientos, en renglones con puntada.
-
-- Una cifra manda por pantalla y lleva el resaltador.
-- Se enseña el producto real: el teléfono de la portada es el componente `MobileDashboard` con datos de ejemplo y las reglas de `lib/credit.js`. Si la app cambia, la portada cambia.
-- Superficies de la portada: rojo → blanco → crema → carbón → rojo → crema → rojo.
-- Movimiento solo en CSS, por debajo de 300 ms en la interfaz. La barra no se anima: se usa decenas de veces al día. El renglón nuevo de la demo entra en 700 ms marcado en amarillo, para que se vea qué cambió. Se respeta el movimiento reducido.
-
-| Antes | Después | Por qué |
-|---|---|---|
-| Tarjetas dentro de tarjetas en toda la app | Tarjeta solo si se toca | Se distingue qué es accionable |
-| Píldoras inactivas teñidas de amarillo sobre rojo | Fondo transparente | Quedaban marrones y competían con la activa |
-| Teléfono dibujado a mano | Pantalla real a escala | No envejece ni promete lo que no hay |
-| Seis tarjetas de icono, título y párrafo | Cuatro muestras en superficies distintas | Enseñar antes que explicar |
+| Problema | Estado |
+|---|---|
+| El dashboard no tenía "Anotar fiado" ni "Registrar pago" | Resuelto |
+| "4 vencidos" no decía cuánto dinero era | Resuelto: barra vencido / a tiempo |
+| Fiados abría con un cliente ya elegido: riesgo de cargar a otra persona | Resuelto |
+| Informes: el saldo pendiente contradecía al dashboard | Resuelto |
+| Clientes: "Ver detalle" abría edición, sin historial | Resuelto: una cuenta por cliente |
+| Venta fiada en móvil: total y cliente al final | Resuelto: total siempre a la vista |
+| Portada: mapa ficticio antes que el producto, teléfono dibujado, seis tarjetas iguales | Resuelto |
+| Perfil, Contacto, legales y 404 con relleno y otra forma | Resuelto |
+| 77 traducciones sin uso, muchas del texto genérico antiguo | Quitadas |
+| No se puede anular un movimiento mal anotado | **Pendiente**: exige cambiar la base de datos y tu permiso |
 
 ## 4. Componentes externos
 
-Investigados por código y licencia; las demos no se ejecutaron. **No se añadió ninguna dependencia.**
+Investigados por código y licencia; las demos no se ejecutaron. **No se integró ninguno**: bastó con la técnica.
 
 | Necesidad | Candidatos | Decisión |
 |---|---|---|
-| Composición de la deuda | Tremor CategoryBar (Apache 2.0), shadcn chart (MIT) | Técnica de barra segmentada, propia en `DebtBar` |
-| Renglón nuevo | auto-animate (MIT, ~4 kB), Magic UI animated-list (MIT) | CSS: solo entra un renglón |
-| Cifra que cambia | NumberFlow (MIT, ~6 kB), React Bits Counter (MIT + Commons Clause) | Probar más adelante si se echa en falta |
-| Resaltador a mano | rough-notation (MIT, ~4 kB), Magic UI highlighter | Se mantiene el resaltador de FIA'O |
-| Marco de teléfono | Magic UI android (MIT) | Marco propio: su `foreignObject` escalado puede fallar en Safari |
-| Indicador de navegación | Motion Primitives, React Bits PillNav, Aceternity tabs | Descartados: sin animación en la barra |
+| Composición de la deuda | Tremor CategoryBar (Apache 2.0), shadcn chart (MIT) | Barra segmentada propia en `DebtBar` |
+| Renglón nuevo | auto-animate (MIT), Magic UI animated-list (MIT) | CSS: solo entra un renglón |
+| Cifra que cambia | NumberFlow (MIT), React Bits Counter (MIT + Commons Clause) | Sin animación |
+| Resaltador a mano | rough-notation (MIT), Magic UI highlighter | El de FIA'O |
+| Marco de teléfono | Magic UI android (MIT) | Propio: su `foreignObject` escalado puede fallar en Safari |
+| Indicador de navegación | Motion Primitives, React Bits PillNav, Aceternity tabs | Sin animación en la barra web |
 
-Animate UI y Aceternity se descartan además por depender de `motion` y venir en TSX. Cult UI no se evaluó.
+Animate UI y Aceternity se descartan además por depender de `motion`. Cult UI no se evaluó.
 
-## 5. Android: hallazgos previos
+Dependencia añadida: `@fontsource/poppins` (SIL OFL 1.1), para que la letra no dependa de internet.
 
-Lectura estática de un agente. La auditoría y la decisión de arquitectura (etapa 7) no están hechas.
-
-| Hallazgo | Comprobación |
-|---|---|
-| Con dos fallos seguidos del servidor, un abono puede enviarse antes que su fiado (`src/offline/engine.js:152`) | **Reproducido** con el motor y un servidor simulado |
-| El retorno de Google acepta tokens sueltos en el enlace; un enlace ajeno podría iniciar otra sesión (`src/lib/oauthReturn.js`) | Confirmado leyendo el código; no se probó en un teléfono |
-| El recordatorio "diario" se programa una sola vez (`src/native/notifications.js:59`) | Confirmado leyendo el código |
-| Reintentar borra la operación antes de guardar la nueva (`src/offline/engine.js:290`) | Confirmado leyendo el código |
-| Exportar PDF/Excel puede no descargar dentro del APK; el teclado puede tapar campos | Sin confirmar: requiere un teléfono |
-
-`MobileDashboard` cambió: encabezado con el negocio y la fecha, barra vencido / a tiempo, y tocar a un deudor abre su cobro. Es React dentro del WebView; no se ha probado en un APK.
-
-## 6. Herramientas usadas
+## 5. Herramientas
 
 | Herramienta | Uso real |
 |---|---|
-| Impeccable | Invocada: crítica inicial, detector antes y después. La segunda revisión sobre las capturas la hizo quien implementó, no un agente independiente |
-| Components | Invocada; búsqueda delegada en un agente Sonnet |
-| emil-design-eng | Invocada; aplicada a movimiento y estados |
-| mobile-native, compose-expert | No invocadas todavía (etapas 7 y 8) |
-| android-widget-builder | No aplica: hace widgets para la app de Claude, no para este APK |
+| Impeccable | Crítica inicial independiente (24/40) y detector |
+| Components | Búsqueda de candidatos |
+| emil-design-eng | Movimiento y estados |
+| mobile-native, compose-expert | Auditoría y arquitectura Android |
+| android-widget-builder | No aplica: hace widgets para la app de Claude |
 
-El detector deja un aviso anterior a este trabajo: el rebote de `.fiao-tab` en Android.
+## 6. Crítica y calidad al cerrar
 
-## 7. Qué sigue
+| Revisión | Resultado |
+|---|---|
+| Crítica independiente (heurísticas de Nielsen) | 24/40 al empezar → 31/40 al terminar. La hizo otro agente con otra pasada: orienta, no es una medida exacta |
+| Pruebas unitarias | 139 pasan |
+| Pruebas en navegador (e2e) | 17 pasan |
+| Desborde horizontal | 0 en 1440, 768 y 390, claro y oscuro |
+| Errores de consola, imágenes sin texto, controles sin nombre | 0 |
+| Zoom al 200 % | Sin pérdida de contenido |
+| Movimiento reducido (portada y panel) | Ninguna animación en marcha |
+| Android | Ver [arquitectura](ANDROID-ARQUITECTURA.md#8-pruebas) |
 
-1. Tu visto bueno a la portada y al dashboard.
-2. Extender por grupos: créditos, clientes, productos, informes, perfil y acceso.
-3. Auditoría y arquitectura Android, y después sus entregas.
-4. Pruebas finales y manual de marca.
+Corregido en la última revisión: nombres de cliente cortados al elegir la cuenta, zonas de toque pequeñas en acceso, pie y mapa, interruptor apagado poco visible en oscuro, fecha partida en dos renglones.
+
+Sin comprobar: teléfono real, lector de pantalla, estados de error y vacíos en la última crítica, y contraste dentro de los gráficos.
+
+**Visto y no tocado:** los filtros de Informes ocupan tres filas en el teléfono; en el móvil, la lista de WhatsApp de Clientes repite la lista principal.

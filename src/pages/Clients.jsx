@@ -52,7 +52,7 @@ export default function Clients() {
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
             <div data-tour="clients-main" className="min-w-0 rounded-[28px] p-4 sm:p-6" style={cardStyle}>
               <SearchField data-tour="clients-search" className="mb-4" value={search} onChange={setSearch} label={t("Search client by name or phone...")} />
-              <div data-tour="clients-filters" className="flex flex-wrap gap-2 mb-5">
+              <div data-tour="clients-filters" className="grid grid-cols-2 gap-2 mb-5 sm:flex sm:flex-wrap">
                 {FILTERS.map((f) => (
                   <Chip key={f} active={filter === f} onClick={() => setFilter(f)}
                     count={query.data ? clients.filter((c) => f === "All" || c.status === f).length : undefined}>{t(f)}</Chip>

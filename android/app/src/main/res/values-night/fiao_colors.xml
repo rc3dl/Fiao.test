@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos valores que src/index.css (:root y .dark) -->
 <resources>
-    <color name="fiao_bar">#7A1818</color>
+    <color name="fiao_fondo">#1B1614</color>
+    <color name="fiao_hoja">#27201C</color>
+    <color name="fiao_blanco">#352C27</color>
+    <color name="fiao_texto">#F2E9DA</color>
+    <color name="fiao_texto_suave">#CBBDA6</color>
+    <color name="fiao_acento">#F0897F</color>
+    <color name="fiao_puntada">#54473F</color>
+    <color name="fiao_ok">#86E0B7</color>
+    <color name="fiao_logo">#FFFFFF</color>
 </resources>

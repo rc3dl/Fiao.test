@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import AmountField from "@/components/credit/AmountField";
 import Note from "@/components/shared/Note";
 import { muted, yellowButton } from "@/components/shared/styles";
+import { confirmHaptic } from "@/native/bridge";
 
 const TYPES = [
   { key: "partial", label: "Partial Payment" },
@@ -28,6 +29,7 @@ export default function PaymentForm({ client, onSettled }) {
     mutationFn: addPayment,
     onSuccess: (result) => {
       requestKey.clear();
+      confirmHaptic();
       setAmountText("");
       setType("partial"); // "pago total" no debe quedarse marcado para la próxima vez
       setNote({ type: "ok", text: result?.status === "queued" ? "Payment saved on this phone. It will be confirmed when it syncs." : "Payment registered." });

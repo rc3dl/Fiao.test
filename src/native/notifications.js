@@ -36,14 +36,22 @@ export async function cancelReminder() {
   }
 }
 
+// Al tocar el aviso se abre la lista donde está lo pendiente.
+export function onReminderTap(open) {
+  return LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
+    if (notification.id === REMINDER_ID) open(notification.extra?.to === "products" ? "/products" : "/clients");
+  });
+}
+
+export const canAskReminder = async () => (await LocalNotifications.checkPermissions()).display.startsWith("prompt");
+export const askReminder = async () => (await LocalNotifications.requestPermissions()).display === "granted";
+
 export async function syncReminder({ overdue, stock, language }) {
   try {
     if (!overdue && !stock) return await cancelReminder();
 
-    let permission = await LocalNotifications.checkPermissions();
-    if (permission.display === "prompt" || permission.display === "prompt-with-rationale") {
-      permission = await LocalNotifications.requestPermissions();
-    }
+    // El permiso no se pide aquí, al abrir la app, sino en la campana (ReminderOffer.jsx), donde se entiende para qué es.
+    const permission = await LocalNotifications.checkPermissions();
     if (permission.display !== "granted") return undefined;
 
     const tx = TEXTS[language] || TEXTS.en;
@@ -56,6 +64,8 @@ export async function syncReminder({ overdue, stock, language }) {
           title: tx.title,
           body: [overdue && tx.overdue(overdue), stock && tx.stock(stock)].filter(Boolean).join(" · "),
           channelId: CHANNEL,
+          isExactNotification: false, // no hace falta que suene en punto: así no hace falta el permiso especial de alarmas
+          extra: { to: overdue ? "clients" : "products" },
           schedule: { at: nextRun(), allowWhileIdle: true },
         },
       ],

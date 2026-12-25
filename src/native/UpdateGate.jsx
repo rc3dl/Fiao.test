@@ -50,7 +50,6 @@ export default function UpdateGate({ enabled, online }) {
             <b>{t("What's new")}:</b> {notes}
           </p>
         )}
-        {update.downloadStarted && <p className="text-xs mb-3" style={{ color: "var(--ok-text)" }}>{t("The download started. When it finishes, open it to install. Your data is kept.")}</p>}
         {update.downloadError && (
           <p role="alert" className="text-xs mb-3" style={{ color: "var(--bad-text)" }}>
             {t("The APK link is not from FIA'O's approved storage. The download was not opened.")}
@@ -58,7 +57,7 @@ export default function UpdateGate({ enabled, online }) {
         )}
         <div className={`grid gap-3 ${update.mandatory ? "" : "grid-cols-2"}`}>
           {!update.mandatory && <button type="button" onClick={later} className="fiao-btn fiao-btn-ghost">{t("Later")}</button>}
-          <button type="button" onClick={downloadUpdate} className="fiao-btn" style={{ backgroundColor: "#B91C1C", color: "#fff" }}>{t("Download and install")}</button>
+          <button type="button" onClick={() => downloadUpdate(language)} className="fiao-btn" style={{ backgroundColor: "#F9D103", color: "var(--on-yellow)" }}>{t("Update")}</button>
         </div>
       </div>
     </div>

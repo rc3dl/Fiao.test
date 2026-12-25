@@ -7,6 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import AmountField from "@/components/credit/AmountField";
 import Note from "@/components/shared/Note";
 import { fieldClass, fieldStyle, labelClass, muted, redButton } from "@/components/shared/styles";
+import { confirmHaptic } from "@/native/bridge";
 
 // Anotar un fiado. La pantalla lo monta con key={cliente}: al cambiar de cliente empieza vacío.
 // Se manda siempre el cliente que se ve en este formulario.
@@ -24,6 +25,7 @@ export default function FiadoForm({ client, limit, settings, onSettled }) {
     mutationFn: addFiado,
     onSuccess: (result) => {
       requestKey.clear();
+      confirmHaptic();
       setAmountText("");
       setDescription("");
       setDue("");
@@ -54,7 +56,7 @@ export default function FiadoForm({ client, limit, settings, onSettled }) {
       <input id="fiado-desc" value={description} onChange={(e) => setDescription(e.target.value)} autoComplete="off" enterKeyHint="done" placeholder={t("Rice 5 lb, milk 2")}
         className={`${fieldClass} mb-4`} style={fieldStyle} />
       <label htmlFor="fiado-due" className={labelClass} style={muted}>
-        {t("Due date (empty =")} {settings.default_due_days} {t("days,")} {shortYmd(addDays(today, settings.default_due_days), locale)})
+        {t("Due date (empty =")} {settings.default_due_days} {t("days,")} <span className="whitespace-nowrap">{shortYmd(addDays(today, settings.default_due_days), locale)})</span>
       </label>
       <input id="fiado-due" type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} className={`${fieldClass} mb-5`} style={fieldStyle} />
       <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-full text-[0.9375rem] font-bold disabled:opacity-60" style={redButton}>

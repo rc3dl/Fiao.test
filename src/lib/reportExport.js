@@ -16,7 +16,8 @@ export function downloadBlob(blob, filename) {
 }
 
 // -------------------------------------------------------------------- Excel
-export function exportExcel(tables, filename) {
+// save: cómo se entrega el archivo. En la web se descarga; en Android, Informes pasa el menú "Compartir".
+export function exportExcel(tables, filename, save = downloadBlob) {
   const bytes = buildXlsx([
     {
       name: tables.labels?.summary || "Summary",
@@ -36,7 +37,7 @@ export function exportExcel(tables, filename) {
       ],
     },
   ]);
-  downloadBlob(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+  return save(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
 }
 
 // ---------------------------------------------------------------------- PDF
@@ -126,9 +127,9 @@ export function drawReportPdf(doc, tables) {
   }
 }
 
-export async function exportPdf(tables, filename) {
+export async function exportPdf(tables, filename, save = downloadBlob) {
   const { jsPDF } = await import("jspdf"); // se carga solo cuando se pulsa el botón
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   drawReportPdf(doc, tables);
-  doc.save(filename);
+  await save(doc.output("blob"), filename);
 }

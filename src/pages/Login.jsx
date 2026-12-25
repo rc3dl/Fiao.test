@@ -61,7 +61,7 @@ export default function Login() {
           value={password}
           onChange={setPassword}
           action={
-            <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+            <Link to="/forgot-password" className="relative text-xs text-primary hover:underline after:absolute after:-inset-x-1 after:-top-4 after:-bottom-2">
               {t("Forgot password?")}
             </Link>
           }

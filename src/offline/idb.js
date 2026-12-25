@@ -32,11 +32,16 @@ function openDb() {
   return dbPromise;
 }
 
+// Todo se escribe en el disco antes de darlo por guardado ("strict"); por defecto Chrome avisa antes. Reduce el riesgo de
+// perder un fiado recién anotado si se va la energía de golpe, pero no lo elimina: Chrome puede dar la base por dañada y
+// borrarla entera. La copia para consultar también, porque comparte archivo con la cola.
+const DURABLE = { durability: "strict" };
+
 function run(store, mode, work) {
   return openDb().then(
     (db) =>
       new Promise((resolve, reject) => {
-        const tx = db.transaction(store, mode);
+        const tx = db.transaction(store, mode, DURABLE);
         const request = work(tx.objectStore(store));
         tx.oncomplete = () => resolve(request?.result);
         tx.onerror = () => reject(tx.error);
@@ -73,7 +78,7 @@ export const putMirror = (userId, table, rows) => run(KV, "readwrite", (s) => s.
 export async function wipeMirror(userId, { keepOps = true } = {}) {
   const db = await openDb();
   await new Promise((resolve, reject) => {
-    const tx = db.transaction([KV, OPS], "readwrite");
+    const tx = db.transaction([KV, OPS], "readwrite", DURABLE);
     const kv = tx.objectStore(KV);
     const keys = kv.getAllKeys();
     keys.onsuccess = () => {

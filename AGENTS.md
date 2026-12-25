@@ -6,11 +6,13 @@ FIA'O es una aplicación para pequeños comercios de Panamá: clientes, fiados/c
 
 Empieza por `README.md` (instalación, variables de entorno, despliegue y Android).
 
+Antes de tocar interfaz, estilos, recursos o componentes, lee `docs/design/FIAO-BRAND-IDENTITY.md` (manual provisional, pendiente de aprobación).
+
 ## Arquitectura
 
 - Frontend: React + Vite (JavaScript/JSX), Tailwind, TanStack Query, React Router.
 - Backend: Supabase (autenticación, base de datos, RPC). No es un proyecto Base44.
-- Android: Capacitor 8. Identificador `com.fiao.panama`.
+- Android: Capacitor 8 más algo de Kotlin. Identificador `com.fiao.panama`. Detalle en `docs/design/ANDROID-ARQUITECTURA.md`.
 
 ```
 src/
@@ -18,7 +20,7 @@ src/
   contexts/   sesión, idioma y tema
   lib/        reglas de negocio y utilidades (funciones puras); env.js lee las variables VITE_
   tour/       tutorial guiado (pasos, overlay, provider, traducciones)
-  native/     SOLO Android: barra inferior, splash animado, botón atrás, pantallas móviles
+  native/     SOLO Android: barra inferior, botón atrás, pantallas móviles, puente con Kotlin
   offline/    SOLO Android: copia local, cola de cambios y motor de sincronización
   components/ una carpeta por área; shared/ son las piezas comunes y ui/ el kit de shadcn
   pages/      una pantalla por archivo
@@ -30,12 +32,15 @@ src/
 - No cambies la versión web para resolver algo propio de Android.
 - Google no permite iniciar sesión dentro de un WebView. En Android, Google usa el selector de cuentas del sistema (`src/native/googleAuth.js`) y los demás proveedores abren el navegador del sistema y regresan por `com.fiao.panama://auth` (`authClient.loginWithProvider` y `src/native/native.js`). Ese enlace debe estar en las Redirect URLs de Supabase.
 - Notificaciones en Android: la campana está en la barra superior y `src/native/notifications.js` programa un recordatorio local diario (9:00) con los mismos avisos. WhatsApp se abre con `src/native/openExternal.js`.
-- En Android la barra superior (`src/native/MobileTopBar.jsx`: logo, indicador de sincronización, avisos y perfil) va pegada arriba, y la navegación es la barra inferior (`src/native/BottomDock.jsx`). La barra de navegación del sistema se oculta y reaparece al deslizar (`src/native/native.js`).
+- En Android la barra superior (`src/native/MobileTopBar.jsx`: logo, indicador de sincronización, avisos y perfil) va pegada arriba, y la navegación es la barra inferior (`src/native/BottomDock.jsx`). Las barras del sistema quedan visibles (`SystemBars` en `capacitor.config.ts`).
+- El código Kotlin está en `android/app/src/main/java/com/fiao/panama/`: arranque, widget, compartir archivos, vibración y actualización. El único puente propio es el plugin `Fiao` (`puente/FiaoPlugin.kt`) ↔ `src/native/bridge.js`: no pases por él tokens ni datos de clientes.
+- La versión de publicación se reduce con R8: un recurso que se pide por nombre va en `android/app/src/main/res/raw/keep.xml`.
 
 ## Datos, sin conexión y sincronización (solo Android)
 
 - Todas las lecturas pasan por `readOrLocal(remote, local)` y todas las escrituras por `mutate(spec, legacy)` (`src/offline/index.js`). En la web llaman directo a Supabase (`legacy` / `remote`); en Android usan la copia local y la cola.
 - Una escritura nueva debe: tener un `type` conocido, un `record_id` generado en la app (`newId()`), un `group` (el registro del que depende) y su rama equivalente en `apply_sync_op` (`supabase/schema.sql`, sección 14) y en `applyLegacy` y `overlay.js`.
+- La cola en IndexedDB es la única fuente de cambios pendientes (no la copies en Kotlin ni en otro almacén). Se escribe con durabilidad `"strict"` (`src/offline/idb.js`): no la quites.
 - El motor (`src/offline/engine.js`) y `overlay.js` no importan nada de Supabase ni del navegador: se prueban con `npm test`. Si los cambias, añade o ajusta pruebas.
 - Las actualizaciones de la app salen de `api/version.js` y `api/release.js` (Vercel) y de `src/native/updates.js`. La versión de Android sale de `package.json`.
 
@@ -48,6 +53,7 @@ src/
 ## Pruebas
 
 - `npm test`: lógica, SQL real en memoria, sincronización y textos. `npm run test:e2e`: navegador contra un Supabase simulado (`tests/support/`). Ninguna usa un proyecto real ni necesita claves.
+- Kotlin: con `JAVA_HOME` en un JDK 21, `./gradlew testDebugUnitTest lintDebug` dentro de `android/`.
 - Si cambias `supabase/schema.sql`, añade la migración equivalente y su caso en `tests/database.test.mjs`.
 
 ## Variables de entorno

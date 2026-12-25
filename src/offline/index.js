@@ -262,8 +262,20 @@ async function getRow(table, id) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function readOrLocal(remote, local) {
+  if (!IS_NATIVE) return remote();
+  if (!current) {
+    // Al abrir la app, la pantalla puede leer antes de que arranque la copia local. Con red da igual; sin red hay que
+    // esperarla: si no, la pantalla se queda en error aunque el teléfono tenga los datos.
+    try {
+      return await remote();
+    } catch (error) {
+      const userId = isTransientError(error) && readStoredSession()?.user?.id;
+      if (!userId) throw error;
+      await startOffline(userId);
+      if (!current) throw error;
+    }
+  }
   const c = current;
-  if (!IS_NATIVE || !c) return remote();
   const { engine } = c;
 
   // Primero se envía lo pendiente para no mostrar datos viejos
@@ -413,10 +425,14 @@ async function doStart(userId, generation) {
   window.addEventListener("online", onOnline);
   window.addEventListener("offline", onOffline);
 
+  let wasOnline = engine.isOnline();
   const unsubscribe = engine.subscribe(() => {
-    if (current?.engine === engine) {
-      publish({ ...engine.getSnapshot(), ready: true, pulledAt: current?.mirrorAt ?? mirrorAt });
-    }
+    if (current?.engine !== engine) return;
+    publish({ ...engine.getSnapshot(), ready: true, pulledAt: current?.mirrorAt ?? mirrorAt });
+    const back = !wasOnline && engine.isOnline();
+    wasOnline = engine.isOnline();
+    // Una pantalla que falló sin red no se queda en el error: al volver, se carga sola.
+    if (back) queryClientInstance.invalidateQueries({ predicate: (query) => query.state.status === "error" });
   });
   current = {
     userId,

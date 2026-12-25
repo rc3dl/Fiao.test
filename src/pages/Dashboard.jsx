@@ -103,7 +103,7 @@ export default function Dashboard() {
                         <Link to={`/credit?client=${d.id}&new=pago`} className="fiao-link flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2.5 sm:px-4" style={inner}>
                           <Avatar name={d.name} className="h-10 w-10 text-xs" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-semibold" style={{ color: "var(--text)" }}>{d.name}</span>
+                            <span className="line-clamp-2 break-words font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
                             <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t)}</span>
                           </span>
                           <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>

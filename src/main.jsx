@@ -1,6 +1,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
+// Poppins va dentro de la web y de la app: no se pide a otro servidor y el teléfono la tiene sin conexión.
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
+import '@fontsource/poppins/latin-700.css'
+import '@fontsource/poppins/latin-800.css'
 import '@/index.css'
 import { IS_NATIVE } from '@/native/useIsNative'
 import { applyTheme, initialTheme } from '@/lib/theme'

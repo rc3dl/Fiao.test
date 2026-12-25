@@ -1,6 +1,7 @@
 
 import { supabase } from "@/api/supabaseClient";
 import { SUPABASE_CONFIGURED, APP_URL, NATIVE_REDIRECT } from "@/lib/env";
+import { OAUTH_STARTED_KEY } from "@/lib/oauthReturn";
 import { clearStoredSession, isNetworkError, isTransientError, readStoredSession } from "@/lib/network";
 import { ApiError, OFFLINE_MESSAGE, SERVER_MESSAGE, SESSION_MESSAGE, toApiError, unwrap } from "@/lib/apiError";
 import { currentUser } from "@/api/session";
@@ -237,6 +238,7 @@ export const authClient = {
       });
       fail(oauthError);
       const { Browser } = await import("@capacitor/browser");
+      localStorage.setItem(OAUTH_STARTED_KEY, String(Date.now())); // native.js solo acepta un retorno que se pidió aquí
       await Browser.open({ url: data.url });
       return;
     }

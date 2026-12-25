@@ -1,5 +1,5 @@
-// Actualizaciones de la app Android: consulta la última versión publicada y abre su descarga.
-// La instalación la hace Android (pide permiso para instalar apps de esta fuente la primera vez).
+// Actualizaciones de la app Android: consulta la última versión publicada y abre la pantalla nativa que la descarga,
+// la comprueba y la instala (android/.../actualizar). Android siempre pide confirmación a la persona.
 // La versión nueva debe estar firmada con la misma llave y tener un número de versión mayor: así se actualiza
 // sin desinstalar y se conservan los datos.
 import { App } from "@capacitor/app";
@@ -7,11 +7,11 @@ import { fetchLatestAndroidRelease } from "@/api/releasesApi";
 import { UPDATES_URL, SUPABASE_URL } from "@/lib/env";
 import { isTrustedReleaseUrl } from "@/lib/trustedReleaseUrl";
 import { compareReleases } from "@/lib/versions";
-import { openExternal } from "@/native/openExternal";
+import { openUpdate } from "@/native/bridge";
 
 const EVERY_MS = 6 * 60 * 60 * 1000;
 
-const INITIAL = { status: "idle", installed: null, latest: null, mandatory: false, checkedAt: null, downloadStarted: false, downloadError: null };
+const INITIAL = { status: "idle", installed: null, latest: null, mandatory: false, checkedAt: null, downloadError: null };
 let state = INITIAL;
 const listeners = new Set();
 const set = (patch) => {
@@ -50,16 +50,23 @@ export async function checkForUpdate({ force = false } = {}) {
   return state;
 }
 
-export function downloadUpdate() {
-  const apkUrl = state.latest?.apk_url;
-  if (!apkUrl) return false;
-
-  if (!isTrustedReleaseUrl(apkUrl, SUPABASE_URL)) {
-    set({ downloadStarted: false, downloadError: "untrusted-apk-url" });
-    return false;
+export async function downloadUpdate(language) {
+  const { latest, mandatory } = state;
+  if (!latest?.apk_url) return;
+  try {
+    if (!isTrustedReleaseUrl(latest.apk_url, SUPABASE_URL)) throw new Error("Untrusted APK address");
+    await openUpdate({
+      url: latest.apk_url,
+      versionName: latest.version_name,
+      versionCode: Number(latest.version_code),
+      notes: (language === "es" ? latest.notes_es : latest.notes_en) ?? "",
+      mandatory,
+      language,
+      dark: document.documentElement.classList.contains("dark"),
+    });
+    set({ downloadError: null });
+  } catch (error) {
+    console.error("Could not open the update:", error);
+    set({ downloadError: "untrusted-apk-url" });
   }
-
-  openExternal(apkUrl);
-  set({ downloadStarted: true, downloadError: null });
-  return true;
 }

@@ -122,6 +122,7 @@
   background: #e8e5de;
 }
 .fiao-panama-map-loading {
+  font-family: Poppins, sans-serif;
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -338,11 +339,13 @@
   font-size: 11px;
   line-height: 1.55;
 }
-.fiao-panama-map .maplibregl-ctrl-attrib {
+.fiao-panama-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
   border-radius: 7px 0 0 0;
   background: rgba(255,255,255,.88);
   font-size: 9px;
 }
+/* El fondo es claro en los dos temas: la letra también debe ser oscura en los dos */
+.fiao-panama-map .maplibregl-ctrl-attrib, .fiao-panama-map .maplibregl-ctrl-attrib a { color: #2D2926; }
 @media (max-width: 900px) {
   .fiao-panama-map-heading { align-items: flex-start; }
   .fiao-panama-map-layout { grid-template-columns: minmax(0, 1fr); }
@@ -373,4 +376,13 @@
   color: rgba(255,255,255,.9);
   font-size: 13px;
   text-align: center;
+}
+
+/* Dedo: en el teléfono, controles y filtros de 44 px */
+@media (max-width: 719px) {
+  .fiao-panama-map-toolbar button { min-width: 44px; height: 44px; }
+  .fiao-panama-map-filters button { min-height: 44px; }
+  .fiao-panama-map-search { min-height: 44px; }
+  .fiao-panama-map-search input { min-height: 42px; }
+  .fiao-panama-map-search button { width: 44px; height: 44px; }
 }

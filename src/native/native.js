@@ -1,16 +1,17 @@
 
 // Integración nativa de Android (Capacitor 8). Solo se carga dentro de la app.
-import { SystemBars, SystemBarsStyle, SystemBarType } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { supabase } from "@/api/supabaseClient";
 import { NATIVE_REDIRECT } from "@/lib/env";
 import { withBase } from "@/lib/withBase";
-import { parseNativeAuthReturn } from "@/lib/oauthReturn";
+import { isOAuthExpected, OAUTH_STARTED_KEY, parseNativeAuthReturn } from "@/lib/oauthReturn";
+import { parseAppLink } from "@/lib/appLink";
+import { goTo } from "@/native/goTo";
 
 const authError = (message) =>
   window.dispatchEvent(
-    new CustomEvent("fiao:auth-error", { detail: message })
+    new CustomEvent("fiao:toast", { detail: message })
   );
 
 let lastOAuthUrl = null;
@@ -22,6 +23,8 @@ async function finishNativeOAuth(url) {
   const result = parseNativeAuthReturn(url, NATIVE_REDIRECT);
 
   if (result.kind === "ignore") return;
+  if (!isOAuthExpected(localStorage.getItem(OAUTH_STARTED_KEY))) return;
+  localStorage.removeItem(OAUTH_STARTED_KEY); // sirve una sola vez
 
   lastOAuthUrl = url;
 
@@ -56,49 +59,35 @@ async function finishNativeOAuth(url) {
   }
 }
 
+// Un enlace que abre la app: una pantalla (widget, accesos del icono) o el retorno del inicio de sesión.
+async function openLink(url) {
+  const path = parseAppLink(url);
+  if (path) goTo(path);
+  else await finishNativeOAuth(url);
+}
+
+const LAUNCH_KEY = "fiao:launch-link";
+
 export async function initNative() {
-  // Registrar primero el retorno OAuth para no perder el enlace al reanudar Android.
+  // Registrar primero los enlaces para no perder ninguno al reanudar Android.
   App.addListener("appUrlOpen", ({ url }) => {
-    if (url) finishNativeOAuth(url);
+    if (url) openLink(url);
   });
+
+  // La notificación diaria lleva la pantalla donde se resuelve lo que anuncia.
+  import("@/native/notifications").then((m) => m.onReminderTap(goTo)).catch(() => {});
 
   // También cubre el caso en que Android inicia la actividad desde un enlace profundo.
   try {
     const launch = await App.getLaunchUrl();
-    if (launch?.url) await finishNativeOAuth(launch.url);
+    // Android sigue devolviendo el mismo enlace si la página se recarga (al entrar con Google, por ejemplo): se atiende una vez.
+    if (launch?.url && sessionStorage.getItem(LAUNCH_KEY) !== launch.url) {
+      sessionStorage.setItem(LAUNCH_KEY, launch.url);
+      await openLink(launch.url);
+    }
   } catch {
     /* No hay enlace de inicio: se continúa normalmente. */
   }
-
-  // Ocultar las barras del sistema.
-  const hideSystemBars = async () => {
-    try {
-      await SystemBars.hide({ bar: SystemBarType.StatusBar });
-    } catch {
-      /* se ignora */
-    }
-
-    try {
-      await SystemBars.hide({ bar: SystemBarType.NavigationBar });
-    } catch {
-      /* se ignora */
-    }
-  };
-
-  try {
-    await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
-  } catch {
-    /* se ignora */
-  }
-
-  await hideSystemBars();
-
-  // Volver a ocultarlas cuando Android reactive la aplicación.
-  App.addListener("appStateChange", ({ isActive }) => {
-    if (isActive) {
-      hideSystemBars();
-    }
-  });
 
   // Control del botón atrás de Android.
   App.addListener("backButton", () => {

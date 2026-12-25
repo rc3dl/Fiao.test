@@ -1,7 +1,52 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Fiao</string>
-    <string name="title_activity_main">Fiao</string>
-    <string name="package_name">com.fiao.panama</string>
-    <string name="custom_url_scheme">com.fiao.panama</string>
+    <string name="app_name" translatable="false">Fiao</string>
+    <string name="title_activity_main" translatable="false">Fiao</string>
+    <string name="package_name" translatable="false">com.fiao.panama</string>
+    <string name="custom_url_scheme" translatable="false">com.fiao.panama</string>
+    <string name="widget_nombre">Lo que te deben</string>
+    <string name="widget_descripcion">El total pendiente de tu tienda y accesos para anotar un fiado o un pago.</string>
+    <string name="w_te_deben">Te deben</string>
+    <string name="w_nadie">Nadie te debe</string>
+    <string name="w_vencido">%1$s vencido</string>
+    <string name="w_a_tiempo">Todo a tiempo</string>
+    <string name="w_fiado">Fiado</string>
+    <string name="w_pago">Pago</string>
+    <string name="w_al">Al %1$s</string>
+    <string name="w_sin_subir">%1$d sin subir</string>
+    <string name="w_entrar">Entra a FIA\'O para ver lo que te deben</string>
+    <string name="w_viejo">Abre FIA\'O para actualizar</string>
+    <string name="w_mostrar">Mostrar cifras</string>
+    <string name="w_ocultar">Ocultar cifras</string>
+    <string name="atajo_fiado">Anotar fiado</string>
+    <string name="atajo_pago">Registrar pago</string>
+    <string name="atajo_clientes">Clientes</string>
+    <string name="act_titulo">Versión %1$s</string>
+    <string name="act_datos">Tus cuentas y lo que falte por subir se conservan.</string>
+    <string name="act_descargar">Descargar</string>
+    <string name="act_seguir">Seguir descargando</string>
+    <string name="act_descargando">Descargando</string>
+    <string name="act_cancelar">Cancelar</string>
+    <string name="act_comprobando">Comprobando que el archivo es de FIA\'O</string>
+    <string name="act_instalar">Instalar</string>
+    <string name="act_lista">Descargada y comprobada</string>
+    <string name="act_confirma">Android te va a pedir que confirmes. Al terminar se cierra la app: ábrela otra vez.</string>
+    <string name="act_permiso">Android necesita tu permiso para que FIA\'O instale su propia actualización. Actívalo y vuelve aquí.</string>
+    <string name="act_dar_permiso">Abrir ajustes</string>
+    <string name="act_instalando">Instalando</string>
+    <string name="act_luego">Ahora no</string>
+    <string name="act_navegador">Descargar con el navegador</string>
+    <string name="act_reintentar">Reintentar</string>
+    <string name="act_novedades">Qué cambia</string>
+    <string name="act_volver">Volver</string>
+    <string name="err_red">No se pudo descargar. Revisa la conexión: lo que ya bajó se conserva.</string>
+    <string name="err_espacio">No hay espacio suficiente en el teléfono.</string>
+    <string name="err_archivo">El archivo no se pudo leer. Descárgalo otra vez.</string>
+    <string name="err_huella">El archivo no coincide con el que publicó FIA\'O. No se instalará.</string>
+    <string name="err_paquete">El archivo no es de FIA\'O. No se instalará.</string>
+    <string name="err_firma">El archivo no lleva la firma de FIA\'O. No se instalará.</string>
+    <string name="err_version">El archivo no es más nuevo que tu versión.</string>
+    <string name="err_android">Esta versión necesita un Android más reciente.</string>
+    <string name="err_instalar">Android no pudo instalarla. Prueba otra vez.</string>
+    <string name="err_bloqueada">Este teléfono no permite instalar la actualización.</string>
 </resources>
