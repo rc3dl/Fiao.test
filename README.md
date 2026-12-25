@@ -68,7 +68,7 @@ These rules live in one place, [`src/lib/credit.js`](src/lib/credit.js), so ever
 
 | Area | Technology |
 |---|---|
-| Front end | [React 18](https://react.dev), [Vite](https://vite.dev), [React Router 6](https://reactrouter.com) |
+| Front end | [React 18](https://react.dev), [Vite](https://vite.dev), [React Router 7](https://reactrouter.com) |
 | Styling | [Tailwind CSS 3](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) components (Radix UI), CSS variables for the light/dark theme |
 | Data fetching | [TanStack Query 5](https://tanstack.com/query) |
 | Charts and icons | [Recharts](https://recharts.org), [lucide-react](https://lucide.dev) |
@@ -144,7 +144,7 @@ Create a new project at [supabase.com](https://supabase.com). In **Project Setti
 
 ### 2. Create the database
 
-> **Warning:** pasting the whole `schema.sql` is only for a **new, empty** project. For a database that already exists, do not re-run it: review the real schema and apply the numbered migrations once, in order. For the safe offline-sales and archive protections, apply `001_idempotent_fiado_sale.sql` first then `003_sync_and_archive_guards.sql` and `004_grants_and_sync_errors.sql`. Migration `003_sync_and_archive_guards.sql` also installs the safe whole-unit product guard; `002_whole_units_and_fifo_view.sql` can be used separately when only that guard is needed. These SQL files are prepared in the repository; they are **not** applied automatically to your Supabase project.
+> **Warning:** pasting the whole `schema.sql` is only for a **new, empty** project. For a database that already exists, do not re-run it: review the real schema and apply the numbered migrations once, in order. For the safe offline-sales and archive protections, apply `001_idempotent_fiado_sale.sql` first then `003_sync_and_archive_guards.sql` and `004_grants_and_sync_errors.sql`. Migration `003_sync_and_archive_guards.sql` also installs the safe whole-unit product guard; `002_whole_units_and_fifo_view.sql` is already included in it and can be used separately when only that guard is needed. These SQL files are prepared in the repository; they are **not** applied automatically to your Supabase project.
 
 For a new project, open **SQL Editor → New query**, paste the whole content of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**. It creates all tables, the security policies, and the database rules (see [Database overview](#database-overview)).
 
@@ -242,7 +242,7 @@ After adding or updating Capacitor plugins, run `npm run android` again.
 - the web address (`VITE_APP_URL`), so the password reset link works;
 - `com.fiao.panama://auth`, so social sign-in providers can return to the app.
 
-**Social sign-in on Android.** Apart from Google (see above), OAuth providers open in the system browser rather than inside the WebView, then return through `com.fiao.panama://auth` (declared in `AndroidManifest.xml` and handled in `src/native/native.js`). The same provider buttons and Supabase configuration are used by the web and the APK; no build-time feature flag is required.
+**Social sign-in on Android.** Apart from Google (see above), OAuth providers open in the system browser rather than inside the WebView, then return through `com.fiao.panama://auth` (declared in `AndroidManifest.xml` and handled in `src/native/native.js`). The return carries a single-use PKCE code, never the session: only the phone that started the sign-in can exchange it (`src/native/oauthPkce.js`). The same provider buttons and Supabase configuration are used by the web and the APK; no build-time feature flag is required.
 
 **Notifications.** The bell is in the app's fixed top bar, next to the profile button. The app also schedules one local Android notification at 9:00 when there are overdue accounts or low-stock products (the same alerts as the bell, and only if alerts are on in Profile). It is rescheduled every time the app is opened and cancelled on sign-out. It cannot know about changes made while the app stays closed: that would need a server (push notifications with Firebase). The permission is requested only when the person turns the reminder on from the bell. The time is approximate (Android may delay it up to an hour).
 

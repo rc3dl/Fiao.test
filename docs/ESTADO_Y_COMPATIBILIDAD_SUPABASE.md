@@ -1,7 +1,7 @@
 # Estado del proyecto y compatibilidad de Supabase
 
 **Documento de referencia del repositorio Fiao.test.**  
-Actualizado: 24 de diciembre de 2026 (migración 004).
+Actualizado: 24 de diciembre de 2026 (estado real de la base de datos).
 
 ## 1. Papel de cada repositorio
 
@@ -18,15 +18,22 @@ Fiao.test incorpora sincronización offline y ventas fiadas idempotentes. Estas 
 
 ### Migraciones importantes
 
-Aplicar, en este orden, sobre una base de datos existente:
+Este es el orden, y lo que tiene el proyecto real según la lectura (sin escribir nada) del 24 de diciembre de 2026:
 
-1. `supabase/migrations/001_idempotent_fiado_sale.sql`
-2. `supabase/migrations/003_sync_and_archive_guards.sql`
-3. `supabase/migrations/004_grants_and_sync_errors.sql`
+| Migración | En la base real | Nota |
+|---|---|---|
+| `001_idempotent_fiado_sale.sql` | Aplicada | |
+| `002_whole_units_and_fifo_view.sql` | No | No hace falta aplicarla aparte: la 003 ya la incluye |
+| `003_sync_and_archive_guards.sql` | **No** | Siguiente paso |
+| `004_grants_and_sync_errors.sql` | **No** | Después de la 003 |
 
-La primera actualiza la RPC `register_fiado_sale` para recibir una clave de solicitud y evitar duplicar una venta cuando se reintenta. La segunda instala las protecciones de sincronización e historial, adapta `apply_sync_op` a la RPC idempotente y agrega las protecciones de archivo descritas en la migración.
+Mientras falte la 003, la app Android guarda y envía los cambios en su modo antiguo, sin el historial central de sincronización, y las protecciones de archivo solo están en la app.
 
-La tercera (004) no cambia firmas ni datos: un fallo técnico temporal deja la operación en la cola en vez de darla por rechazada, los permisos de cada tabla quedan escritos de forma explícita, no se admiten movimientos con fecha futura, la vista `client_balances` calcula lo vencido con la misma regla que la app (el saldo no cambia) y se crean `app_releases` y su bucket si faltan. Puede aplicarse antes o después de publicar la web y su cabecera explica cómo revertirla. **A 24 de diciembre de 2026 solo se ha probado en una base local en memoria; no se ha aplicado en ningún proyecto de Supabase.**
+**Aplicar la 003 y la 004 es un cambio crítico sobre datos reales.** Necesita la aprobación expresa del dueño, una copia de seguridad comprobada, un recuento de filas y saldos antes y después, y un ensayo previo.
+
+La 001 actualiza la RPC `register_fiado_sale` para recibir una clave de solicitud y evitar duplicar una venta cuando se reintenta. La 003 instala las protecciones de sincronización e historial, adapta `apply_sync_op` a la RPC idempotente y agrega las protecciones de archivo descritas en la migración.
+
+La 004 no cambia firmas ni datos: un fallo técnico temporal deja la operación en la cola en vez de darla por rechazada, los permisos de cada tabla quedan escritos de forma explícita, no se admiten movimientos con fecha futura, la vista `client_balances` calcula lo vencido con la misma regla que la app (el saldo no cambia) y se crean `app_releases` y su bucket si faltan. Puede aplicarse antes o después de publicar la web y su cabecera explica cómo revertirla. **A 24 de diciembre de 2026 solo se ha probado en una base local en memoria; no se ha aplicado en ningún proyecto de Supabase.**
 
 El código actual de `Fia-O` ya usa la firma nueva (desde el 14 de noviembre de 2026), así que estas migraciones son compatibles con él. Dejan de poder vender las versiones **anteriores a esa fecha**, por ejemplo un APK antiguo, porque llamaban a `register_fiado_sale` con cuatro argumentos.
 
@@ -47,7 +54,7 @@ Los archivos SQL versionados en `supabase/migrations/` son la referencia reprodu
 
 En la revisión del 14 de noviembre de 2026, el proyecto Supabase usado por FIA'O ya tenía la tabla `public.app_releases`, su política de lectura de publicaciones y el bucket público `app-releases`. Desde la migración 004 esa configuración está versionada (sección 15 de `schema.sql` para proyectos nuevos). La migración solo crea lo que falte: compara antes las políticas reales con las del archivo.
 
-Qué migraciones tiene aplicadas hoy el proyecto real sigue sin comprobarse desde el repositorio: requiere una lectura autorizada en el panel de Supabase.
+El estado de la tabla de la sección 2 es una foto de esa fecha: vuelve a leerlo antes de aplicar nada, porque aquí no se actualiza solo.
 
 ## 4. Reglas para evitar incompatibilidades
 
