@@ -4,6 +4,10 @@ import MobileDashboard from "@/native/MobileDashboard";
 import { DEMO_STORE } from "@/components/home/useDemoLedger";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+const DOCK = [
+  { Icon: House, label: "nav.home" }, { Icon: Wallet, label: "nav.credit" }, { Icon: Users, label: "nav.clients" },
+  { Icon: Package, label: "nav.products" }, { Icon: LayoutGrid, label: "More" },
+];
 const LOADED = (data) => ({ data, isError: false, isPending: false });
 
 // El teléfono de la portada muestra la pantalla de inicio de la app de verdad (MobileDashboard), a escala y con datos de ejemplo.
@@ -25,7 +29,7 @@ export default function AppPhone({ demo, label }) {
           />
           <div className="fiao-dock">
             <span className="fiao-dock-mark" />
-            {[[House, "nav.home"], [Wallet, "nav.credit"], [Users, "nav.clients"], [Package, "nav.products"], [LayoutGrid, "More"]].map(([Icon, label], i) => (
+            {DOCK.map(({ Icon, label }, i) => (
               <span key={label} className={`fiao-tab ${i ? "" : "is-active"}`}><Icon className="h-5 w-5" strokeWidth={i ? 2 : 2.5} /><span className="fiao-tab-label">{t(label)}</span></span>
             ))}
           </div>
