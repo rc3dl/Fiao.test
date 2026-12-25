@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { fetchDashboard } from "@/api/dashboardApi";
 import { buildAlerts, countAlerts } from "@/lib/alerts";
 import MobileTopBar from "@/native/MobileTopBar";
@@ -14,7 +15,7 @@ import { SyncSheet } from "@/native/SyncStatus";
 import { startOffline, stopOffline } from "@/offline";
 import { useSyncState } from "@/offline/useSyncState";
 import { summarize } from "@/lib/credit";
-import { appReady, clearSummary, publishSummary } from "@/native/bridge";
+import { appReady, clearSummary, publishSummary, setNativeTheme } from "@/native/bridge";
 import { listenGoTo } from "@/native/goTo";
 
 const APP_PATHS = ["/dashboard", "/credit", "/clients", "/products", "/reports", "/contact", "/profile"];
@@ -27,6 +28,7 @@ export default function MobileShell() {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user, isAuthenticated, isLoadingAuth, authError } = useAuth();
+  const { isDark } = useTheme();
   const sync = useSyncState();
   const [moreOpen, setMoreOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -64,6 +66,8 @@ export default function MobileShell() {
     check();
     return () => clearTimeout(timer);
   }, [isLoadingAuth]);
+
+  useEffect(() => { setNativeTheme(isDark); }, [isDark]);
 
   // Pantalla pedida desde el widget, los accesos del icono o la notificación. Sin sesión, el portero la recuerda y pide entrar.
   useEffect(() => {

@@ -28,8 +28,27 @@ class Portada(private val pantalla: AppCompatActivity, private val web: () -> We
         setBackgroundColor(ContextCompat.getColor(pantalla, R.color.fiao_rojo))
     }
 
-    fun poner() = (pantalla.window.decorView as ViewGroup)
-        .addView(this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    /**
+     * Con un WebView anterior al 140, Capacitor mete márgenes en la ventana y la copia del logo que entrega Android sale
+     * unos píxeles más abajo que el original. Se corrige antes de que se dibuje.
+     */
+    fun poner() {
+        val ventana = pantalla.window.decorView as ViewGroup
+        ventana.addView(this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        ventana.setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
+            override fun onChildViewAdded(padre: View, hija: View) {
+                if (hija.javaClass.name != "android.window.SplashScreenView") return
+                val centrar = {
+                    hija.translationX = (ventana.paddingRight - ventana.paddingLeft) / 2f
+                    hija.translationY = (ventana.paddingBottom - ventana.paddingTop) / 2f
+                }
+                centrar()
+                hija.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> centrar() }
+            }
+
+            override fun onChildViewRemoved(padre: View, hija: View) = Unit
+        })
+    }
 
     /** El centro es el de la ventana entera, como en el arranque del sistema, aunque las barras encojan esta vista. */
     override fun onDraw(canvas: Canvas) {

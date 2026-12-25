@@ -6,6 +6,9 @@ import android.os.SystemClock
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.graphics.drawable.toDrawable
+import com.fiao.panama.marca.TemaGuardado
+import com.fiao.panama.marca.recursosEn
 import com.fiao.panama.puente.FiaoPlugin
 import com.getcapacitor.BridgeActivity
 import ee.forgr.capacitor.social.login.GoogleProvider
@@ -34,6 +37,7 @@ class MainActivity : BridgeActivity(), ModifiedMainActivityForSocialLoginPlugin 
 
         registerPlugin(FiaoPlugin::class.java)
         super.onCreate(savedInstanceState)
+        pintarFondo()
         val portada = Portada(this) { bridge?.webView }.apply { poner() }
         arranque.setOnExitAnimationListener {
             it.remove()
@@ -41,6 +45,14 @@ class MainActivity : BridgeActivity(), ModifiedMainActivityForSocialLoginPlugin 
         }
         // Arriba siempre hay rojo (o casi negro, en oscuro): iconos claros. Abajo decide el sistema.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+    }
+
+    /** Lo que asoma detrás de la página (barras, teclado) sigue el tema elegido en FIA'O, no el del teléfono. */
+    fun pintarFondo() {
+        @Suppress("DEPRECATION")
+        val fondo = recursosEn(null, TemaGuardado.oscuro(this)).getColor(R.color.fiao_fondo)
+        window.setBackgroundDrawable(fondo.toDrawable())
+        bridge?.webView?.setBackgroundColor(fondo)
     }
 
     @Deprecated("Lo exige @capgo/capacitor-social-login")

@@ -8,12 +8,15 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.text.format.DateFormat
+import android.util.TypedValue
 import androidx.compose.runtime.Composable
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,15 +64,20 @@ import com.fiao.panama.marca.localeDe
 import com.fiao.panama.marca.recursosEn
 import java.text.SimpleDateFormat
 import java.util.Date
+import kotlin.math.ceil
 
-/** Tamaños: una línea, tarjeta pequeña, tarjeta con botones y tarjeta alta con la barra de lo vencido. */
+/**
+ * Tamaños: una línea, tarjeta pequeña, tarjeta ancha y baja, con botones, y alta con la barra de lo vencido.
+ * Los botones miden 48 dp: por debajo de 160 no caben con la cifra y el lanzador los cortaba.
+ */
 private val LINEA = DpSize(120.dp, 50.dp)
 private val PEQUENO = DpSize(120.dp, 110.dp)
-private val MEDIANO = DpSize(250.dp, 110.dp)
-private val ALTO = DpSize(250.dp, 180.dp)
+private val ANCHO = DpSize(250.dp, 110.dp)
+private val MEDIANO = DpSize(250.dp, 160.dp)
+private val ALTO = DpSize(250.dp, 200.dp)
 
 class ResumenWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(LINEA, PEQUENO, MEDIANO, ALTO))
+    override val sizeMode = SizeMode.Responsive(setOf(LINEA, PEQUENO, ANCHO, MEDIANO, ALTO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -114,7 +122,8 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
     val size = LocalSize.current
     val textos = context.recursosEn(resumen?.idioma)
     val linea = size.height < PEQUENO.height
-    val ancho = size.width >= MEDIANO.width
+    val ancho = size.width >= ANCHO.width
+    val botones = ancho && size.height >= MEDIANO.height
     val alto = size.height >= ALTO.height
     val margen = if (linea) 12.dp else 18.dp
 
@@ -135,23 +144,25 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
         }
 
         val nadie = resumen.pendiente == 0L
-        // Los tamaños sin pie no tienen dónde decir de cuándo es la cifra: si ya es vieja, lo dice el título.
-        val sinPie = linea || (ancho && !alto)
-        val vieja = sinPie && resumen.viejo(System.currentTimeMillis())
+        // En una línea no cabe el pie que dice de cuándo es la cifra: si ya es vieja, lo dice el título.
+        val vieja = linea && resumen.viejo(System.currentTimeMillis())
         val titulo = if (vieja) textos.getString(R.string.w_debian, fecha(resumen, "dMMM")) else textos.getString(if (nadie) R.string.w_nadie else R.string.w_te_deben)
         val cifra = if (ocultas) "B/. ••••" else balboas(resumen.pendiente)
-        // Una cifra larga baja de tamaño antes que cortarse.
-        val cuerpo = when {
-            linea -> 18.sp
-            ancho -> if (cifra.length > 13) 26.sp else 31.sp
-            else -> if (cifra.length > 12) 15.sp else if (cifra.length > 10) 18.sp else 21.sp
-        }
+        val cuerpo = if (linea) 19f else if (ancho) 31f else 22f
+        val sitio = size.width - margen * 2 - if (ancho && !linea) 48.dp else 0.dp
 
         // En el ancho, el ojo va al lado de la cifra. En el estrecho, sobre ella: así la cifra tiene todo el ancho.
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight()) {
-                Text(titulo, style = TextStyle(color(if (vieja) R.color.fiao_acento else R.color.fiao_texto_suave), if (linea) 11.sp else 13.sp, FontWeight.Medium), maxLines = 1)
-                if (linea || ancho) Text(cifra, style = TextStyle(color(R.color.fiao_texto), cuerpo, FontWeight.Bold), maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (ancho && !linea) {
+                        Image(ImageProvider(R.drawable.logo_fiao), contentDescription = null, modifier = GlanceModifier.width(45.dp).height(13.dp))
+                        Spacer(GlanceModifier.width(8.dp))
+                    }
+                    Text(titulo, style = TextStyle(color(if (vieja) R.color.fiao_acento else R.color.fiao_texto_suave), if (linea) 11.sp else 13.sp, FontWeight.Medium), maxLines = 1)
+                }
+                if (ancho && !linea) Spacer(GlanceModifier.height(4.dp))
+                if (linea || ancho) Cifra(cifra, cuerpo, sitio)
             }
             if (!linea) {
                 val nombre = textos.getString(if (ocultas) R.string.w_mostrar else R.string.w_ocultar)
@@ -161,7 +172,7 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
                 }
             }
         }
-        if (!linea && !ancho) Text(cifra, style = TextStyle(color(R.color.fiao_texto), cuerpo, FontWeight.Bold), maxLines = 1)
+        if (!linea && !ancho) Cifra(cifra, cuerpo, sitio)
 
         if (linea) return@Column
 
@@ -170,13 +181,13 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
             Barra(resumen)
             Spacer(GlanceModifier.height(6.dp))
         }
-        if (!nadie && !ocultas && (alto || !ancho)) {
+        if (!nadie && !ocultas && (alto || !botones)) {
             val vencido = if (resumen.vencido > 0) textos.getString(R.string.w_vencido, balboas(resumen.vencido)) else textos.getString(R.string.w_a_tiempo)
             Text(vencido, style = TextStyle(color(if (resumen.vencido > 0) R.color.fiao_acento else R.color.fiao_ok), 13.sp, FontWeight.Medium), maxLines = 1)
         }
-        if (!sinPie) Text(pie(context, resumen), style = TextStyle(color(R.color.fiao_texto_suave), 11.sp), maxLines = 2)
+        Text(pie(context, resumen), style = TextStyle(color(R.color.fiao_texto_suave), 11.sp), maxLines = if (ancho) 1 else 2)
 
-        if (ancho) {
+        if (botones) {
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth()) {
                 Boton(textos.getString(R.string.w_fiado), R.drawable.widget_boton, R.color.fiao_sobre_amarillo, "fiado", GlanceModifier.defaultWeight())
@@ -185,6 +196,33 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
             }
         }
     }
+}
+
+/**
+ * La cifra con la letra de FIA'O. Glance solo sabe usar la del sistema, así que se dibuja y el lanzador le pone el color.
+ * Crece con el tamaño de letra del teléfono y, si no cabe, encoge antes que cortarse. TalkBack lee el texto.
+ */
+@Composable
+private fun Cifra(texto: String, cuerpo: Float, sitio: Dp) {
+    val context = LocalContext.current
+    val pantalla = context.resources.displayMetrics
+    val pincel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        typeface = ResourcesCompat.getFont(context, R.font.poppins_negrita)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla)
+    }
+    val cabe = sitio.value * pantalla.density
+    val mide = pincel.measureText(texto)
+    if (mide > cabe) pincel.textSize *= cabe / mide
+    // Poppins trae mucho aire arriba y abajo: se recorta a lo que ocupan las cifras, la coma y la barra.
+    val arriba = pincel.textSize * 0.86f
+    val alto = pincel.textSize * 1.12f
+    val mapa = createBitmap(ceil(pincel.measureText(texto)).toInt().coerceAtLeast(1), ceil(alto).toInt())
+    Canvas(mapa).drawText(texto, 0f, arriba, pincel)
+    Image(
+        ImageProvider(mapa), contentDescription = texto, contentScale = ContentScale.FillBounds, colorFilter = ColorFilter.tint(color(R.color.fiao_texto)),
+        modifier = GlanceModifier.width((mapa.width / pantalla.density).dp).height((mapa.height / pantalla.density).dp),
+    )
 }
 
 @Composable

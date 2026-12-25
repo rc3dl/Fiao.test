@@ -15,6 +15,7 @@ import com.fiao.panama.MainActivity
 import com.fiao.panama.actualizar.ActualizarActivity
 import com.fiao.panama.actualizar.Actualizador
 import com.fiao.panama.actualizar.Anuncio
+import com.fiao.panama.marca.TemaGuardado
 import com.fiao.panama.widget.Resumen
 import com.fiao.panama.widget.ResumenGuardado
 import com.fiao.panama.widget.ResumenWidget
@@ -55,6 +56,17 @@ class FiaoPlugin : Plugin() {
                     (activity as? MainActivity)?.lista = true
                 }
             })
+            call.resolve()
+        }
+    }
+
+    /** Tema elegido en la página, para el fondo que queda detrás de ella. */
+    @PluginMethod
+    fun setTheme(call: PluginCall) {
+        val oscuro = call.getBoolean("dark") ?: return call.reject("Invalid theme")
+        TemaGuardado.guardar(context, oscuro)
+        activity.runOnUiThread {
+            (activity as? MainActivity)?.pintarFondo()
             call.resolve()
         }
     }

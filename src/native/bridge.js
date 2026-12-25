@@ -10,6 +10,9 @@ const quiet = (call) => call?.catch((error) => console.error("Native bridge:", e
 // La primera pantalla ya está pintada: Android quita el logo de arranque.
 export const appReady = () => quiet(Fiao?.appReady());
 
+// Tema elegido: Android pinta con él lo que asoma detrás de la página.
+export const setNativeTheme = (dark) => quiet(Fiao?.setTheme({ dark }));
+
 // Vibración corta al quedar guardado un movimiento.
 export const confirmHaptic = () => quiet(Fiao?.confirmHaptic());
 
