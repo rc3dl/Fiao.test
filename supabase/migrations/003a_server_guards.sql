@@ -4,8 +4,8 @@
 -- se aplican igual: vuelven a crear estas piezas en su versión. No crea, cambia ni borra filas o columnas.
 --
 -- Qué queda fuera, y por qué (guardia de riesgo, 25-12-2026):
---   apply_sync_op, audit_log y updated_at: un APK 1.0.7 o anterior daría por rechazado un pago ya guardado al
---     reintentarlo, y la persona podría anotarlo dos veces. Esperan a que los teléfonos tengan la 1.0.8 o posterior.
+--   apply_sync_op, audit_log y updated_at: un APK 1.0.8 o anterior daría por rechazado un pago ya guardado al
+--     reintentarlo, y la persona podría anotarlo dos veces. Esperan a que los teléfonos tengan un APK posterior al 1.0.8 (con el arreglo cf79973).
 --   Rechazar movimientos de clientes archivados y cantidades con decimales: un teléfono viejo puede tener alguno sin enviar.
 --
 -- Volver atrás: supabase/rollback/003a_server_guards.sql (solo mientras no se hayan aplicado la 003 y la 004)

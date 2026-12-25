@@ -25,7 +25,7 @@ Este es el orden, y lo que tiene el proyecto real a 25 de diciembre de 2026:
 | `001_idempotent_fiado_sale.sql` | Aplicada | |
 | `002_whole_units_and_fifo_view.sql` | No | No hace falta aplicarla aparte: la 003 ya la incluye |
 | `003a_server_guards.sql` | **Aplicada el 25-12-2026** | Partes de la 003 y la 004 que no tocan filas ni columnas |
-| `003_sync_and_archive_guards.sql` | **No** | Espera a que los teléfonos tengan la 1.0.8 o posterior |
+| `003_sync_and_archive_guards.sql` | **No** | Espera a un APK posterior al 1.0.8 en todos los teléfonos |
 | `004_grants_and_sync_errors.sql` | **No** | Después de la 003 |
 
 Mientras falte la 003, la app Android guarda y envía los cambios en su modo antiguo, sin el historial central de sincronización, y el servidor sigue aceptando movimientos de clientes archivados.
@@ -35,9 +35,9 @@ Mientras falte la 003, la app Android guarda y envía los cambios en su modo ant
 El dueño autorizó los cambios que no pudieran perder datos y fueran una mejora. El guardia de riesgo los clasificó:
 
 - **003a: aplicada.** El servidor impide archivar un cliente con deuda, ningún movimiento queda con fecha futura, `client_balances` calcula lo vencido como la app, la hora de los mensajes de contacto la pone el servidor y hay seis índices nuevos. Las filas, los saldos, las políticas y los permisos quedaron idénticos (huellas comparadas dentro de la transacción; clientes, productos, movimientos y perfiles, también con otra lectura después). No lleva copia de datos porque no cambia ninguna fila: lo que reemplazó está en `supabase/rollback/003a_server_guards.sql`. No figura en el historial de migraciones de Supabase, porque se ejecutó como SQL.
-- **003 y 004 completas: denegadas por ahora.** Con `apply_sync_op`, un APK 1.0.7 o anterior mostraría como rechazado un pago que sí se guardó, y la persona podría anotarlo dos veces. Además, la 003 rechazaría un movimiento sin enviar de un cliente archivado, y la base tiene dos.
+- **003 y 004 completas: denegadas por ahora.** Con `apply_sync_op`, un APK 1.0.8 o anterior mostraría como rechazado un pago que sí se guardó, y la persona podría anotarlo dos veces. Además, la 003 rechazaría un movimiento sin enviar de un cliente archivado, y la base tiene dos.
 
-Condiciones para la 003 y la 004: cada teléfono en uso con la 1.0.8 o posterior y sin cambios pendientes, conflictos ni rechazos; aplicar las dos en una sola transacción, porque la 003 sola da por definitivo un fallo pasajero; y la copia comprobada que se describe aquí abajo.
+Condiciones para la 003 y la 004: cada teléfono en uso con un APK que incluya `cf79973` y sin cambios pendientes, conflictos ni rechazos (el 1.0.8 publicado se compiló antes de ese arreglo y no sirve; hace falta uno nuevo, con número mayor); aplicar las dos en una sola transacción, porque la 003 sola da por definitivo un fallo pasajero; y la copia comprobada que se describe aquí abajo.
 
 **Aplicar la 003 y la 004 es un cambio crítico sobre datos reales.** Necesita la aprobación expresa del dueño, una copia de seguridad comprobada, un recuento de filas y saldos antes y después, y un ensayo previo.
 
