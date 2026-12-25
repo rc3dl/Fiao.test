@@ -127,6 +127,7 @@ La garantía es la firma: tiene que ser la misma de la app instalada. La huella 
 |---|---|---|
 | Corte de energía con ventas sin subir | Falta un movimiento recién anotado | Volver a anotarlo; ver la sección de la cola |
 | El splash no se va | Logo fijo | Se quita solo a los 8 s |
+| El WebView tarda en pintar tras irse el splash | Sigue el mismo logo (`Portada.kt`) | Se funde al pintarse la página, o a los 1.5 s |
 | Falla el widget | Texto neutro o cifra vieja | Quitar el `receiver` del manifiesto; la app no depende de él |
 | Falla la pantalla de actualización | No abre | «Descargar con el navegador» sigue disponible |
 | La reducción del APK borra algo que se pide por nombre | Falta un icono o un plugin | Añadirlo a `res/raw/keep.xml`, o `minifyEnabled false` |

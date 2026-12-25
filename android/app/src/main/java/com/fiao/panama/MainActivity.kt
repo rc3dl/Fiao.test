@@ -25,12 +25,20 @@ class MainActivity : BridgeActivity(), ModifiedMainActivityForSocialLoginPlugin 
     override fun onCreate(savedInstanceState: Bundle?) {
         val arranque = installSplashScreen()
         val inicio = SystemClock.uptimeMillis()
-        // El logo se queda mientras la app no tenga nada que enseñar, sin tiempos mínimos. El tope solo evita quedarse
-        // atascado si el WebView no llega a cargar.
-        arranque.setKeepOnScreenCondition { !lista && SystemClock.uptimeMillis() - inicio < TOPE_MS }
+        // El logo se queda mientras la app no tenga nada que enseñar; como mínimo, lo que dura su propia animación.
+        // El tope solo evita quedarse atascado si el WebView no llega a cargar.
+        arranque.setKeepOnScreenCondition {
+            val pasado = SystemClock.uptimeMillis() - inicio
+            pasado < ANIMACION_MS || (!lista && pasado < TOPE_MS)
+        }
 
         registerPlugin(FiaoPlugin::class.java)
         super.onCreate(savedInstanceState)
+        val portada = Portada(this) { bridge?.webView }.apply { poner() }
+        arranque.setOnExitAnimationListener {
+            it.remove()
+            portada.despedir()
+        }
         // Arriba siempre hay rojo (o casi negro, en oscuro): iconos claros. Abajo decide el sistema.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
     }
@@ -49,5 +57,8 @@ class MainActivity : BridgeActivity(), ModifiedMainActivityForSocialLoginPlugin 
 
     private companion object {
         const val TOPE_MS = 8_000L
+
+        /** windowSplashScreenAnimationDuration */
+        const val ANIMACION_MS = 520L
     }
 }
