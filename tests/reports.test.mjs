@@ -59,6 +59,13 @@ test("rango de un día, sin actividad y cliente archivado/sin movimientos", () =
   assert.equal(empty.breakdown.reduce((s, b) => s + b.pct, 0), 0);
 });
 
+test("estado de los fiados: lo vencido delante, y cada nombre con su importe y su porcentaje", () => {
+  const list = [e("a", "c1", "fiado", 60, "2026-11-01T15:00:00Z", "2026-11-05"), e("b", "c1", "fiado", 30, "2026-11-02T15:00:00Z", "2026-12-30"), e("c", "c1", "pago", 10, "2026-11-03T15:00:00Z")];
+  const client = { id: "c1", name: "Ana", created_at: "2026-09-01T00:00:00Z", ...computeClientStats(list, TODAY) };
+  const { breakdown } = buildReport({ clients: [client], entries: list, names: { c1: "Ana" }, from: "2026-11-01", to: TODAY, today: TODAY });
+  assert.deepEqual(breakdown, [{ key: "Overdue", amount: 50, pct: 56 }, { key: "Pending", amount: 30, pct: 33 }, { key: "Paid", amount: 10, pct: 11 }]);
+});
+
 test("filtros por cliente y por estado", () => {
   const clients = mkClients();
   assert.equal(allowedClientIds(clients, "all"), null);

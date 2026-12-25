@@ -225,7 +225,7 @@ Densidad: amplia en portada y cifra principal; compacta en listas (renglones).
 | Teselas OpenFreeMap (`positron`, `dark`) | Mapa | Servicio externo; atribución activa en el mapa. Condiciones **sin comprobar** |
 | Fotos de producto | Las pone cada comercio por URL | No son activos de FIA'O |
 
-- Recursos gráficos propios: aro «O», puntada, resaltador, renglones, píldoras, iniciales en círculo rojo (`Avatar.jsx`).
+- Recursos gráficos propios: aro «O», puntada, resaltador, renglones, píldoras, iniciales en círculo arena (`Avatar.jsx`; el rojo queda para lo vencido).
 - Fotografía: se aprueba como requisito buscar imágenes HD auténticas de comercios panameños y personas chino-panameñas en contextos comerciales locales, con representación respetuosa y sin estereotipos. Priorizar fotografía original con autorización; admitir recursos con licencia explícita que permita el uso previsto. No inventar clientes, testimonios, avales ni escenas presentadas como reales. La colección visual disponible todavía debe investigarse y verificarse: esta aprobación no significa que ya existan fotos autorizadas en el repo.
 - Demostraciones: se usa el producto real con datos de ejemplo (`AppPhone.jsx`, `DemoPage.jsx`).
 - Hay emoji 🎉 en textos de estado vacío y en el tutorial. Mantener o quitar: **pendiente**.
