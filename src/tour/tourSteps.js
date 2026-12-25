@@ -86,7 +86,7 @@ export const TOUR_STEPS = [
     placement: "auto",
     title: "Who to collect",
     body:
-      "Customers who owe you, with the **overdue** ones first and then the biggest debts. Click a name to register their payment.",
+      "Customers who owe you, with the **overdue** ones first, then what is due today and in the next days. Click a name to register their payment.",
   },
   {
     id: "dash-activity",
@@ -177,7 +177,7 @@ export const TOUR_STEPS = [
     skipIfMissing: true, // en el teléfono el recordatorio está en la cuenta de cada cliente
     placement: "left",
     title: "Friendly Collections",
-    body: "The customers who most need a nudge: **overdue** first, then the biggest debts. Click one to prepare their reminder.",
+    body: "The customers who most need a nudge: **overdue** first, then whoever is about to be due. Click one to prepare their reminder.",
   },
 
   // ------------------------------------------------------------------- Credit

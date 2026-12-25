@@ -185,7 +185,7 @@ async function applyLegacy(op) {
     case "sale.fiado":
       return done(callFiadoSale(op, p));
     case "reminder.log":
-      return create("reminders", { client_id: p.client_id, message: p.message, channel: "whatsapp" });
+      return create("reminders", { client_id: p.client_id, message: p.message, channel: "whatsapp", sent_at: op.occurred_at }); // la hora en que se abrió, no la del envío
     case "profile.update":
       return done(supabase.from("profiles").upsert({ id: op.record_id, ...p })); // record_id = id del usuario
     default:

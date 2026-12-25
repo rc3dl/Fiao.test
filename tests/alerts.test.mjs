@@ -15,10 +15,10 @@ after(() => server?.close());
 
 test("solo cuentan los clientes vencidos y los productos que la app marcó con pocas existencias", () => {
   const list = alerts.buildAlerts({
-    clients: [{ id: "a", name: "Ana", overdue: 0 }, { id: "b", name: "Beto", overdue: 3.5 }, { id: "c", name: "Caro", overdue: 10 }],
+    clients: [{ id: "a", name: "Ana", overdue: 0 }, { id: "b", name: "Beto", overdue: 3.5 }, { id: "c", name: "Caro", overdue: 10, dueToday: 2 }, { id: "d", name: "Dora", overdue: 0, dueToday: 4 }],
     lowStock: [{ id: "p", name: "Pan", unit: "unit", stock: 0, min_stock: 5 }],
   }, "es");
-  assert.deepEqual(list.map((a) => a.id), ["overdue-c", "overdue-b", "stock-p"], "primero la deuda vencida más grande");
+  assert.deepEqual(list.map((a) => a.id), ["overdue-c", "overdue-b", "today-d", "stock-p"], "primero la deuda vencida más grande; quien ya está vencido no sale dos veces");
   assert.deepEqual(alerts.countAlerts(list), { overdue: 2, stock: 1 });
   assert.deepEqual(alerts.countAlerts([]), { overdue: 0, stock: 0 });
 });

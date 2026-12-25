@@ -83,6 +83,56 @@ test("guardar mi libreta: baja un Excel cuya deuda es la del panel", async ({ pa
   await expect(page.getByText(`Las deudas del archivo suman ${owed}`)).toBeVisible();
 });
 
+test("hoy toca cobrar: lo que vence hoy sale aparte de lo atrasado, y se ve a quién se le abrió WhatsApp", async ({ page }) => {
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await signIn(page);
+  await openCustomer(page, "Cliente Demo Seis");
+  await page.locator("#fiado-amount").fill("7");
+  await page.locator("#fiado-due").fill(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" }).format(new Date()));
+  await form(page).locator("button[type=submit]").click();
+  await expect(cardDebt(page)).toContainText("7.00");
+  await page.getByRole("button", { name: "Recordar por WhatsApp" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Abrir en WhatsApp" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Abriste WhatsApp hoy");
+
+  await page.goto("/dashboard");
+  const panel = page.locator("[data-tour=dash-collect]");
+  await expect(panel.getByRole("heading", { name: "Hoy toca cobrar" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /^Atrasados/ })).toBeVisible();
+  const today = panel.locator("div", { has: page.getByRole("heading", { name: /^Vence hoy/ }) }).last();
+  await expect(today.getByRole("listitem")).toHaveCount(1);
+  await expect(today).toContainText("Cliente Demo Seis");
+  await expect(today).toContainText("Abriste WhatsApp hoy");
+  if (process.env.SHOTS) await panel.screenshot({ path: `${process.env.SHOTS}/panel.png` });
+});
+
+test("hoy toca cobrar: con la app abierta al cambiar el día, lo de hoy pasa a atrasado; y otra cuenta no ve esos recordatorios", async ({ page }) => {
+  await page.clock.install();
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await signIn(page);
+  await openCustomer(page, "Cliente Demo Seis");
+  await page.locator("#fiado-amount").fill("7");
+  await page.locator("#fiado-due").fill(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama" }).format(new Date()));
+  await form(page).locator("button[type=submit]").click();
+  await expect(cardDebt(page)).toContainText("7.00");
+  await page.getByRole("button", { name: "Recordar por WhatsApp" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Abrir en WhatsApp" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Abriste WhatsApp hoy");
+  await page.goto("/dashboard");
+  const panel = page.locator("[data-tour=dash-collect]");
+  await expect(panel.getByRole("heading", { name: /^Vence hoy/ })).toBeVisible();
+  await page.clock.fastForward("24:00:00");
+  await expect(panel.getByRole("heading", { name: /^Vence hoy/ })).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: /^Atrasados/ })).toContainText("5");
+
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await page.waitForURL("**/login");
+  await signIn(page);
+  await expect(panel).toContainText("Cliente Demo Uno");
+  await expect(panel).not.toContainText("Abriste WhatsApp");
+});
+
 test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) => {
   await signIn(page);
   await page.goto("/products");
@@ -122,6 +172,14 @@ test.describe("con fallos de red", () => {
     await page.reload(); // la cuenta abierta va en la dirección: recargar no la pierde
     await expect(history(page).locator("li")).toHaveCount(2);
     await expect(cardDebt(page)).toContainText("12.00");
+  });
+
+  test("si no se pueden leer los recordatorios, el panel lo dice y las cuentas se ven igual", async ({ page }) => {
+    await fail({ match: "GET /rest/v1/reminders", action: "status", status: 500, times: -1 });
+    await signIn(page);
+    const panel = page.locator("[data-tour=dash-collect]");
+    await expect(panel).toContainText("No pudimos ver a quién ya le recordaste.");
+    await expect(panel).toContainText("Cliente Demo Uno");
   });
 
   test("la libreta no se descarga si una parte no se pudo leer", async ({ page }) => {

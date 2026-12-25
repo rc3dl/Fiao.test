@@ -4,18 +4,22 @@ import { TrendingUp, Banknote, ArrowRight, Plus, ShoppingCart, Users } from "luc
 import DebtBar from "@/components/shared/DebtBar";
 import QueryNotice from "@/components/shared/QueryNotice";
 import { yellowButton } from "@/components/shared/styles";
-import { longToday, money, initials, pendingFor, relativeDay } from "@/lib/credit";
+import { collectGroups, collectTitle, longToday, money, initials, pendingFor, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
 const inner = { backgroundColor: "var(--white)", border: "1px solid var(--border-cream)" };
 
+const NO_REMINDERS = { label: (_id) => "", unknown: false }; // la portada enseña datos inventados: no pregunta por recordatorios
+
 // Dashboard pensado para el teléfono (Android). Usa exactamente los mismos datos que la versión web.
 // La portada lo enseña dentro de un teléfono: ahí el saludo no es el título de la página (headingLevel="p").
 /** @param {any} props */
-export default function MobileDashboard({ headingLevel: Heading = "h1", name, query, overview, debtors, entries, names, lowStock, clients, today }) {
+export default function MobileDashboard({ headingLevel: Heading = "h1", name, query, overview, debtors, entries, names, lowStock, clients, today, reminders = NO_REMINDERS }) {
   const { t, locale } = useLanguage();
   const waiting = !query.data;
+  const groups = collectGroups(debtors);
+  const shown = groups.flatMap((g) => g.clients);
 
   return (
     <div className="px-4 pt-3 pb-4">
@@ -76,7 +80,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           {/* A quién cobrar: carrusel con tarjetas */}
           <div data-tour="dash-collect" className="mt-7">
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3 px-1">
-              <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t("Who to collect")}</h2>
+              <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t(collectTitle(groups))}</h2>
               <Link to="/clients" className="fiao-more text-sm font-semibold flex items-center gap-1 text-white/90">
                 {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -87,7 +91,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
               </p>
             ) : (
               <div className="fiao-snap -mx-4 px-4">
-                {debtors.slice(0, 6).map((d) => (
+                {shown.map((d) => (
                   <Link key={d.id} to={`/credit?client=${d.id}&new=pago`} className="fiao-debtor" style={card}>
                     <div className="flex items-center gap-3">
                       <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ backgroundColor: "#B91C1C" }}>
@@ -99,10 +103,15 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
                     <p className="text-xs mt-0.5" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>
                       {pendingFor(d, t)}
                     </p>
+                    {reminders.label(d.id) && <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</p>}
                   </Link>
                 ))}
+                {debtors.length > shown.length && (
+                  <Link to="/credit?new=pago" className="fiao-debtor flex items-center justify-center text-sm font-bold" style={{ ...card, color: "var(--accent-text)" }}>{t("and {count} more", { count: debtors.length - shown.length })}</Link>
+                )}
               </div>
             )}
+            {reminders.unknown && debtors.length > 0 && <p className="mt-2 px-1 text-xs text-white">{t("We could not check who you already reminded.")}</p>}
           </div>
 
           {/* Actividad reciente */}

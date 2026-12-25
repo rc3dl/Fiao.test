@@ -72,7 +72,7 @@ const STEPS_ES = {
   },
   "dash-collect": {
     title: "A quién cobrar",
-    body: "Aquí aparecen los clientes que te deben, primero los que tienen pagos **vencidos** y después quienes tienen las deudas más altas. Pulsa un nombre para registrar su pago.",
+    body: "Aquí aparecen los clientes que te deben, primero los **atrasados**, después lo que vence hoy y en los próximos días. Pulsa un nombre para registrar su pago.",
   },
   "dash-activity": {
     title: "Actividad reciente",
@@ -110,7 +110,7 @@ const STEPS_ES = {
   },
   "clients-collections": {
     title: "Cobros amigables",
-    body: "Aquí aparecen los clientes que más necesitan un recordatorio: primero los **vencidos** y después los que tienen las deudas más altas. Pulsa uno para preparar su mensaje.",
+    body: "Aquí aparecen los clientes que más necesitan un recordatorio: primero los **atrasados** y después los que están por vencer. Pulsa uno para preparar su mensaje.",
   },
   "credit-customer": {
     title: "¿De quién es la cuenta?",

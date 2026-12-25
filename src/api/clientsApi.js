@@ -80,7 +80,20 @@ export async function archiveClient(id) {
   );
 }
 
-// Anota que se mandó un recordatorio (para no repetirlo seguido).
+// Cuándo se abrió por última vez el recordatorio de cada cliente en los últimos 30 días: { [client_id]: fecha }.
+// Solo fechas, nunca el mensaje. No hay copia en el teléfono: sin conexión falla y la pantalla lo dice.
+export async function fetchLastReminders() {
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const rows = await fetchAllPages((from, to) =>
+    supabase.from("reminders").select("id, client_id, sent_at")
+      .gte("sent_at", since).order("sent_at", { ascending: false }).order("id").range(from, to)
+  );
+  const last = {};
+  for (const r of rows) last[r.client_id] ??= r.sent_at; // vienen de la más reciente a la más vieja
+  return last;
+}
+
+// Anota que se abrió WhatsApp con un recordatorio (para no repetirlo seguido).
 export async function logReminder({ client_id, message }) {
   const id = newId();
   return mutate(

@@ -55,18 +55,28 @@ export function allocatePayments(entries) {
 // Calcula la situación de UN cliente a partir de sus movimientos (fiados y pagos).
 //   saldo   = fiados - pagos
 //   vencido = lo que queda sin pagar de los fiados cuya fecha límite ya pasó
+//   vence   = con la fecha límite de lo que falta por pagar: días de atraso, lo que vence hoy y días para la próxima
 //   estado  = Overdue (hay vencido) | Pending (hay saldo) | On Time (saldo en cero)
 export function computeClientStats(entries, today = todayPanama()) {
   const fiados = allocatePayments(entries);
   let balance = 0;
   let overdue = 0;
   let oldestPendingDate = null;
+  let dueToday = 0;
+  let lateSince = null; // la fecha límite más antigua sin pagar, que no siempre es la del primer fiado
+  let nextDue = null;
 
   for (const { entry: f, remaining } of fiados) {
     if (remaining > 0) {
       balance += remaining;
       if (!oldestPendingDate) oldestPendingDate = dateInPanama(f.created_at);
-      if (f.due_date && f.due_date < today) overdue += remaining;
+      if (f.due_date && f.due_date < today) {
+        overdue += remaining;
+        if (!lateSince || f.due_date < lateSince) lateSince = f.due_date;
+      } else if (f.due_date) {
+        if (f.due_date === today) dueToday += remaining;
+        if (!nextDue || f.due_date < nextDue) nextDue = f.due_date;
+      }
     }
   }
 
@@ -78,6 +88,9 @@ export function computeClientStats(entries, today = todayPanama()) {
     status,
     oldestPendingDate,
     daysPending: oldestPendingDate ? Math.max(0, daysBetween(oldestPendingDate, today)) : 0,
+    daysOverdue: lateSince ? daysBetween(lateSince, today) : 0,
+    dueToday: dueToday / 100,
+    daysToDue: nextDue ? daysBetween(today, nextDue) : null,
   };
 }
 
@@ -253,11 +266,41 @@ export function percentUsed(balance, limit) {
   if (l <= 0) return 100;
   return Math.min(100, Math.round((b * 100) / l));
 }
-// Clientes que deben, primero los vencidos y luego los de mayor deuda.
+// Cuándo toca cobrarle a cada quien, en el orden en que se muestran.
+const COLLECT_GROUPS = [
+  { key: "late", title: "Behind on payment", has: (c) => c.overdue > 0 },
+  { key: "today", title: "Due today", has: (c) => c.dueToday > 0 },
+  { key: "week", title: "Next 7 days", has: (c) => c.daysToDue !== null && c.daysToDue <= 7 },
+  { key: "later", title: "Further ahead", has: () => true },
+];
+const groupOf = (client) => COLLECT_GROUPS.findIndex((g) => g.has(client));
+
+// Clientes que deben: primero los atrasados, luego lo que vence hoy, lo más próximo y el resto. En cada grupo, la mayor deuda delante.
 export function rankDebtors(clients) {
+  const group = new Map(clients.map((c) => [c, groupOf(c)]));
   return clients
     .filter((c) => c.balance > 0)
-    .sort((a, b) => Number(b.overdue > 0) - Number(a.overdue > 0) || b.balance - a.balance);
+    .sort((a, b) => group.get(a) - group.get(b) || (group.get(a) === 2 ? a.daysToDue - b.daysToDue : 0) || b.balance - a.balance);
+}
+
+// Los mismos clientes, repartidos en grupos para el panel: unos pocos de cada uno, para que los atrasados no tapen lo que vence hoy.
+export function collectGroups(debtors) {
+  const groups = COLLECT_GROUPS
+    .map((g, i) => ({ key: g.key, title: g.title, all: debtors.filter((c) => groupOf(c) === i) }))
+    .filter((g) => g.all.length > 0);
+  const max = groups.length === 1 ? 5 : 3;
+  return groups.map(({ all, ...g }) => ({ ...g, count: all.length, clients: all.slice(0, max) }));
+}
+
+// Solo se dice que hoy toca cobrar si hay alguien atrasado o que vence hoy.
+export const collectTitle = (groups) => (groups.some((g) => g.key === "late" || g.key === "today") ? "Collect today" : "Who to collect");
+
+// "Abriste WhatsApp hace 3 días". La app sabe que se abrió, no que el mensaje se envió. "" si no consta.
+export function reminderLabel(openedAt, t, today = todayPanama()) {
+  if (!openedAt) return "";
+  const days = Math.max(0, daysBetween(dateInPanama(openedAt), today));
+  if (days === 0) return t("You opened WhatsApp today");
+  return days === 1 ? t("You opened WhatsApp yesterday") : t("You opened WhatsApp {days} days ago", { days });
 }
 
 // ¿Es este el cliente que se busca? Por nombre o por teléfono, sin importar tildes ni guiones.
@@ -286,9 +329,19 @@ export function describeEntry(entry, t) {
   return APP_DESCRIPTIONS.has(text) ? t(text) : text;
 }
 
-// Aviso de antigüedad de una deuda, con su plural.
+// El importe no se parte en dos líneas: "B/." no se queda separado de la cifra.
+const whole = (value) => money(value).replace(" ", "\u00a0");
+
+// Cuándo vence lo que debe un cliente, con su plural.
 export function pendingFor(client, t) {
-  if (client.overdue > 0) return t("Overdue {amount}", { amount: money(client.overdue) });
+  const today = client.dueToday > 0 && t("{amount} due today", { amount: whole(client.dueToday) });
+  if (client.overdue > 0) {
+    const late = t(client.daysOverdue === 1 ? "1 day late · {amount}" : "{days} days late · {amount}", { days: client.daysOverdue, amount: whole(client.overdue) });
+    return today ? `${late} · ${today}` : late;
+  }
+  if (today) return client.dueToday < client.balance ? today : t("Due today");
+  if (client.daysToDue === 1) return t("Due tomorrow");
+  if (client.daysToDue > 1) return t("Due in {days} days", { days: client.daysToDue });
   if (!(client.daysPending > 0)) return t("Pending since today");
   return t(client.daysPending === 1 ? "Pending for 1 day" : "Pending for {days} days", { days: client.daysPending });
 }

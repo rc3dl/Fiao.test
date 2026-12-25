@@ -13,8 +13,9 @@ import PageHeading from "@/components/shared/PageHeading";
 import { cardStyle as card, innerCardStyle as inner, yellowButton } from "@/components/shared/styles";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchDashboard } from "@/api/dashboardApi";
-import { longToday, money, pendingFor, summarize, rankDebtors, todayPanama, firstName } from "@/lib/credit";
+import { collectGroups, collectTitle, longToday, money, pendingFor, summarize, rankDebtors, todayPanama, firstName } from "@/lib/credit";
 import { formatQty } from "@/lib/products";
+import { useLastReminders } from "@/lib/useLastReminders";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
 import MobileDashboard from "@/native/MobileDashboard";
@@ -32,6 +33,8 @@ export default function Dashboard() {
 
   const overview = useMemo(() => summarize(clients, entries, today), [clients, entries, today]);
   const debtors = useMemo(() => rankDebtors(clients), [clients]);
+  const groups = useMemo(() => collectGroups(debtors), [debtors]);
+  const reminders = useLastReminders();
 
   const name = user?.store_name || firstName(user?.full_name);
   const dash = (value) => (ready ? value : "—");
@@ -44,7 +47,7 @@ export default function Dashboard() {
         <main className="flex-1">
           <MobileDashboard
             name={name} query={query}
-            overview={overview} debtors={debtors} entries={entries} names={names}
+            overview={overview} debtors={debtors} entries={entries} names={names} reminders={reminders}
             lowStock={lowStock} clients={clients} today={today}
           />
         </main>
@@ -90,27 +93,39 @@ export default function Dashboard() {
           {ready && (
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
               <section data-tour="dash-collect" className="min-w-0 rounded-[28px] p-5 sm:p-6" style={card}>
-                <PanelTitle to="/clients" link={t("All clients")}>{t("Who to collect")}</PanelTitle>
+                <PanelTitle to="/clients" link={t("All clients")}>{t(collectTitle(groups))}</PanelTitle>
                 {debtors.length === 0 ? (
                   <>
                     <p style={{ color: "var(--text-muted)" }}>{clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}</p>
                     {clients.length === 0 && <Link to="/clients" className="mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" style={yellowButton}>{t("Go to Clients")}</Link>}
                   </>
                 ) : (
-                  <ul className="space-y-2">
-                    {debtors.slice(0, 5).map((d) => (
-                      <li key={d.id}>
-                        <Link to={`/credit?client=${d.id}&new=pago`} className="fiao-link flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2.5 sm:px-4" style={inner}>
-                          <Avatar name={d.name} className="h-10 w-10 text-xs" />
-                          <span className="min-w-0 flex-1">
-                            <span className="line-clamp-2 break-words font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
-                            <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t)}</span>
-                          </span>
-                          <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>
-                        </Link>
-                      </li>
+                  <div className="space-y-4">
+                    {groups.map((g) => (
+                      <div key={g.key}>
+                        <h3 className="mb-2 flex items-center justify-between gap-3 text-sm font-semibold" style={{ color: g.key === "late" ? "var(--bad-text)" : "var(--text-muted)" }}>
+                          {t(g.title)} <span className="fiao-num">{g.count}</span>
+                        </h3>
+                        <ul className="space-y-2">
+                          {g.clients.map((d) => (
+                            <li key={d.id}>
+                              <Link to={`/credit?client=${d.id}&new=pago`} className="fiao-link flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2.5 sm:px-4" style={inner}>
+                                <Avatar name={d.name} className="h-10 w-10 text-xs" />
+                                <span className="min-w-0 flex-1">
+                                  <span className="line-clamp-2 break-words font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
+                                  <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t)}</span>
+                                  {reminders.label(d.id) && <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</span>}
+                                </span>
+                                <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                        {g.count > g.clients.length && <Link to="/credit?new=pago" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold hover:underline" style={{ color: "var(--accent-text)" }}>{t("and {count} more", { count: g.count - g.clients.length })}</Link>}
+                      </div>
                     ))}
-                  </ul>
+                    {reminders.unknown && <p className="text-xs" style={{ color: "var(--text-muted)" }}>{t("We could not check who you already reminded.")}</p>}
+                  </div>
                 )}
               </section>
 

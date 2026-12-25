@@ -12,7 +12,7 @@ const TEXT = {
     "credit.fiado": (n, a) => `Fiado de ${a}${n ? ` a ${n}` : ""}`,
     "credit.pago": (n, a) => `Pago de ${a}${n ? ` de ${n}` : ""}`,
     "sale.fiado": (n, a) => `Venta fiada${a ? ` de ${a}` : ""}${n ? ` a ${n}` : ""}`,
-    "reminder.log": (n) => `Recordatorio enviado${n ? ` a ${n}` : ""}`,
+    "reminder.log": (n) => `WhatsApp abierto para recordar${n ? ` a ${n}` : ""}`,
     "profile.update": () => "Ajustes del negocio",
   },
   en: {
@@ -25,7 +25,7 @@ const TEXT = {
     "credit.fiado": (n, a) => `Credit of ${a}${n ? ` to ${n}` : ""}`,
     "credit.pago": (n, a) => `Payment of ${a}${n ? ` from ${n}` : ""}`,
     "sale.fiado": (n, a) => `Credit sale${a ? ` of ${a}` : ""}${n ? ` to ${n}` : ""}`,
-    "reminder.log": (n) => `Reminder sent${n ? ` to ${n}` : ""}`,
+    "reminder.log": (n) => `WhatsApp opened to remind${n ? ` ${n}` : ""}`,
     "profile.update": () => "Business settings",
   },
 };

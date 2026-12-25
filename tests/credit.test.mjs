@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit } from "../src/lib/credit.js";
+import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, reminderLabel } from "../src/lib/credit.js";
 
 const f = (id, amount, created_at, due_date) => ({ id, kind: "fiado", amount, created_at, due_date });
 const p = (id, amount, created_at) => ({ id, kind: "pago", amount, created_at, due_date: null });
@@ -26,7 +26,7 @@ test("pago que cubre exactamente un fiado; vencido solo lo que queda sin pagar",
 });
 
 test("cliente sin movimientos y saldo en cero", () => {
-  assert.deepEqual(computeClientStats([], TODAY), { balance: 0, overdue: 0, purchases: 0, status: "On Time", oldestPendingDate: null, daysPending: 0 });
+  assert.deepEqual(computeClientStats([], TODAY), { balance: 0, overdue: 0, purchases: 0, status: "On Time", oldestPendingDate: null, daysPending: 0, daysOverdue: 0, dueToday: 0, daysToDue: null });
   assert.equal(computeClientStats([f("a", 5, "2026-11-01T15:00:00Z", "2026-11-20"), p("p", 5, "2026-11-02T15:00:00Z")], TODAY).status, "On Time");
 });
 
@@ -73,6 +73,46 @@ test("límites y pagos: bloqueo exacto en el límite y pago mayor a la deuda", (
   assert.match(checkPayment({ amount: 1, balance: 0 }), /no debt/);
   assert.equal(effectiveLimit({ credit_limit: 0 }, { default_credit_limit: 100 }), 0, "límite 0 es válido y no cae al del negocio");
   assert.equal(effectiveLimit({ credit_limit: null }, { default_credit_limit: 100 }), 100);
+});
+
+const say = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k]).replace("\u00a0", " "));
+const owes = (id, due, amount = 10) => ({ id, name: id, ...computeClientStats([f(id, amount, "2026-10-20T15:00:00Z", due)], TODAY) });
+
+test("hoy toca cobrar: ayer, hoy, mañana, en 7 y en 8 días, y al cambiar de mes", () => {
+  const cases = [["2026-11-13", "late", "1 day late · B/. 10.00"], ["2026-10-31", "late", "14 days late · B/. 10.00"], [TODAY, "today", "Due today"],
+    ["2026-11-15", "week", "Due tomorrow"], ["2026-11-21", "week", "Due in 7 days"], ["2026-11-22", "later", "Due in 8 days"], ["2026-12-01", "later", "Due in 17 days"], [null, "later", "Pending for 25 days"]];
+  for (const [due, key, text] of cases) {
+    const client = owes("a", due);
+    assert.equal(collectGroups([client])[0].key, key, `${due}`);
+    assert.equal(pendingFor(client, say), text);
+  }
+});
+
+test("hoy toca cobrar: cuenta solo lo que falta por pagar, y el atraso desde la fecha límite más antigua", () => {
+  const paid = computeClientStats([f("a", 10, "2026-10-01T15:00:00Z", "2026-10-16"), f("b", 5, "2026-10-20T15:00:00Z", TODAY), p("p", 12, "2026-10-25T15:00:00Z")], TODAY);
+  assert.deepEqual([paid.daysOverdue, paid.dueToday, paid.daysToDue, paid.balance], [0, 3, 0, 3]);
+  const mixed = computeClientStats([f("a", 10, "2026-10-01T15:00:00Z", "2026-11-12"), f("b", 5, "2026-10-02T15:00:00Z", "2026-11-04"), f("c", 1, "2026-10-03T15:00:00Z", TODAY)], TODAY);
+  assert.deepEqual([mixed.daysOverdue, mixed.overdue, mixed.dueToday], [10, 15, 1]);
+  assert.equal(pendingFor(mixed, say), "10 days late · B/. 15.00 · B/. 1.00 due today");
+  assert.equal(pendingFor(computeClientStats([f("a", 4, "2026-11-01T15:00:00Z", TODAY), f("b", 6, "2026-11-02T15:00:00Z", "2026-11-30")], TODAY), say), "B/. 4.00 due today");
+});
+
+test("hoy toca cobrar: orden de los grupos, y muchos atrasados no tapan lo que vence hoy", () => {
+  const list = [owes("lejos", "2026-12-20", 90), owes("jueves", "2026-11-19", 50), owes("lunes", "2026-11-16", 1), owes("hoy", TODAY), owes("nada", TODAY, 0),
+    ...[1, 2, 3, 4].map((n) => owes(`tarde${n}`, "2026-11-01", n))];
+  const ranked = rankDebtors(list);
+  assert.deepEqual(ranked.map((c) => c.id), ["tarde4", "tarde3", "tarde2", "tarde1", "hoy", "lunes", "jueves", "lejos"]);
+  const groups = collectGroups(ranked);
+  assert.deepEqual(groups.map((g) => [g.key, g.count, g.clients.length]), [["late", 4, 3], ["today", 1, 1], ["week", 2, 2], ["later", 1, 1]]);
+  assert.equal(collectTitle(groups), "Collect today");
+  assert.equal(collectTitle(collectGroups([owes("lejos", "2026-12-20")])), "Who to collect");
+});
+
+test("el último recordatorio se cuenta en días de Panamá", () => {
+  assert.equal(reminderLabel(undefined, say, TODAY), "");
+  assert.equal(reminderLabel("2026-11-15T04:30:00Z", say, TODAY), "You opened WhatsApp today", "en Panamá aún es 14");
+  assert.equal(reminderLabel("2026-11-14T04:30:00Z", say, TODAY), "You opened WhatsApp yesterday");
+  assert.equal(reminderLabel("2026-11-11T15:00:00Z", say, TODAY), "You opened WhatsApp 3 days ago");
 });
 
 test("addDays: cambio de mes, año y bisiesto", () => {

@@ -1,4 +1,4 @@
-// Avisos de la campana: qué cuentas están vencidas y qué productos se están acabando.
+// Avisos de la campana: qué cuentas están vencidas, cuáles vencen hoy y qué productos se están acabando.
 import { money } from "@/lib/credit";
 import { stockLabel, formatQty } from "@/lib/products";
 
@@ -11,7 +11,19 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
       id: `overdue-${c.id}`,
       type: "overdue",
       title: language === "es" ? `${c.name} tiene un pago vencido` : `${c.name} is overdue`,
-      detail: language === "es" ? `${money(c.overdue)} vencido desde la fecha de pago` : `${money(c.overdue)} past the due date`,
+      detail: (language === "es" ? `${money(c.overdue)} vencido desde la fecha de pago` : `${money(c.overdue)} past the due date`)
+        + (c.dueToday > 0 ? (language === "es" ? `. Hoy vencen ${money(c.dueToday)} más` : `. ${money(c.dueToday)} more due today`) : ""),
+      to: "/clients",
+    }));
+
+  const dueToday = clients
+    .filter((c) => c.dueToday > 0 && !(c.overdue > 0))
+    .sort((a, b) => b.dueToday - a.dueToday)
+    .map((c) => ({
+      id: `today-${c.id}`,
+      type: "today",
+      title: language === "es" ? `Hoy vence la cuenta de ${c.name}` : `${c.name}'s account is due today`,
+      detail: money(c.dueToday),
       to: "/clients",
     }));
 
@@ -43,7 +55,7 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
       };
     });
 
-  return [...overdue, ...stock];
+  return [...overdue, ...dueToday, ...stock];
 }
 
 // Lo que se escribe en el círculo: 3, 9+ ...

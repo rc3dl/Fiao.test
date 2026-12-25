@@ -4,16 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { fetchDashboard } from "@/api/dashboardApi";
 import { buildAlerts, badgeText } from "@/lib/alerts";
+import { useNewDay } from "@/lib/useNewDay";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IS_NATIVE } from "@/native/useIsNative";
 
 const MAX_SHOWN = 8;
 const ReminderOffer = IS_NATIVE ? lazy(() => import("@/native/ReminderOffer")) : null; // solo en la app Android
 
-// La campana del Navbar: avisa de cuentas vencidas y productos que se acaban.
+// La campana del Navbar: avisa de cuentas vencidas, de lo que vence hoy y de productos que se acaban.
 export default function NotificationBell({ defaultOpen = false }) {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(defaultOpen);
+  useNewDay();
   const ref = useRef(null);
   const { data, isError } = useQuery({ queryKey: ["dashboard"], queryFn: fetchDashboard, staleTime: 60_000 });
 
@@ -33,7 +35,7 @@ export default function NotificationBell({ defaultOpen = false }) {
     };
   }, [open]);
 
-  const dot = { overdue: "var(--bad-text)", stock: "var(--warn-text)" };
+  const dot = { overdue: "var(--bad-text)", today: "var(--accent-text)", stock: "var(--warn-text)" };
 
   return (
     <div data-tour="bell" ref={ref} className="relative">
@@ -100,7 +102,7 @@ export default function NotificationBell({ defaultOpen = false }) {
               </>
             )}
           </div>
-          {ReminderOffer && alerts.length > 0 && <Suspense fallback={null}><ReminderOffer alerts={alerts} /></Suspense>}
+          {ReminderOffer && alerts.some((a) => a.type !== "today") && <Suspense fallback={null}><ReminderOffer alerts={alerts} /></Suspense>}
         </div>
       )}
     </div>

@@ -131,6 +131,20 @@ export const translations = {
       "Save my notebook": "Guardar mi libreta",
       "An Excel file with your customers, what each one owes, every fiado and payment, and your products.": "Un Excel con tus clientes, lo que debe cada uno, todos los fiados y pagos, y tus productos.",
       "It contains names and debts: keep it where only you can see it. It's for reading and keeping, not for loading the account again. If another phone has unsent changes, sync it first: they won't be in the file.": "Lleva nombres y deudas: guárdalo donde solo tú lo veas. Es para leer y conservar, no para volver a cargar la cuenta. Si otro teléfono tiene cambios sin enviar, sincronízalo primero: no saldrán en el archivo.",
+      "Collect today": "Hoy toca cobrar",
+      "Behind on payment": "Atrasados",
+      "Due today": "Vence hoy",
+      "Next 7 days": "Próximos 7 días",
+      "Further ahead": "Más adelante",
+      "1 day late · {amount}": "1 día de atraso · {amount}",
+      "{days} days late · {amount}": "{days} días de atraso · {amount}",
+      "{amount} due today": "Hoy vencen {amount}",
+      "Due tomorrow": "Vence mañana",
+      "Due in {days} days": "Vence en {days} días",
+      "You opened WhatsApp today": "Abriste WhatsApp hoy",
+      "You opened WhatsApp yesterday": "Abriste WhatsApp ayer",
+      "You opened WhatsApp {days} days ago": "Abriste WhatsApp hace {days} días",
+      "We could not check who you already reminded.": "No pudimos ver a quién ya le recordaste.",
       "Include phone numbers": "Incluir teléfonos",
       "Whoever gets the file will see your customers' numbers.": "Quien reciba el archivo verá los números de tus clientes.",
       "The numbers saved for each customer stay out. Any number you typed in a name or a description still shows.": "No salen los números guardados de cada cliente. Los que hayas escrito en un nombre o una descripción sí se ven.",
@@ -434,7 +448,6 @@ Object.assign(translations.en.copy, {
 });
 
 Object.assign(translations.es.copy, {
-  "Overdue {amount}": "Vencido: {amount}",
   "Pending for {days} day": "Pendiente desde hace {days} día",
   "Pending for {days} days": "Pendiente desde hace {days} días",
   "{count} running low": "{count} con pocas existencias",

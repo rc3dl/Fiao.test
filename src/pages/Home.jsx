@@ -39,13 +39,13 @@ export default function Home() {
         ["Crea tu cuenta", "Con el nombre de tu negocio y tus reglas de crédito."],
         ["Agrega a tus clientes", "Solo hace falta el nombre."],
         ["Anota fiados y abonos", "En el momento, desde el teléfono o la computadora."],
-        ["Mira a quién cobrar", "Primero los vencidos, después las deudas más grandes."],
+        ["Mira a quién cobrar", "Primero los atrasados, después lo que vence hoy."],
       ]
     : [
         ["Create your account", "With your store's name and your credit rules."],
         ["Add your customers", "All you need is a name."],
         ["Record credit and payments", "Right away, from your phone or computer."],
-        ["See who to collect from", "Overdue accounts first, then the biggest debts."],
+        ["See who to collect from", "Overdue accounts first, then what is due today."],
       ];
 
   const androidPoints = es

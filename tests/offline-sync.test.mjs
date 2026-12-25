@@ -291,7 +291,9 @@ test("lo mismo con un recordatorio", async () => {
   await saveThenUpgrade("POST /rest/v1/reminders", (client) => clients.logReminder({ client_id: client.id, message: "Hola" }));
   await reopen();
   assert.deepEqual(ops().filter((o) => o.status !== "applied"), []);
-  assert.equal((await app.rows("select 1 from public.reminders where owner_id = $1", [owner])).length, 1);
+  const saved = await app.rows("select sent_at from public.reminders where owner_id = $1", [owner]);
+  assert.equal(saved.length, 1);
+  assert.equal(new Date(saved[0].sent_at).toISOString(), ops().find((o) => o.type === "reminder.log").occurred_at, "la hora en que se abrió, no la del envío");
 });
 
 test("si no se puede comprobar si ya estaba guardado, sigue pendiente; nunca rechazado", async () => {
