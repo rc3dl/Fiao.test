@@ -44,7 +44,9 @@ export function exportExcel(tables, filename, save = downloadBlob) {
 }
 
 // "Guardar mi libreta": sheets sale de notebookSheets (notebook.js).
-export const exportNotebook = (sheets, filename) => downloadBlob(new Blob([buildXlsx(sheets)], { type: XLSX }), filename);
+export async function exportNotebook(sheets, filename, /** @type {(blob: Blob, name: string) => any} */ save = downloadBlob) {
+  await save(new Blob([buildXlsx(sheets)], { type: XLSX }), filename);
+}
 
 // ---------------------------------------------------------------------- PDF
 // Dibuja el reporte en un documento jsPDF (hoja A4, medidas en puntos).

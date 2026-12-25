@@ -40,6 +40,28 @@ test("clientes, archivados y movimientos completos, y la deuda suma lo mismo al 
   assert.equal(products.length, 1);
 });
 
+test("sin teléfonos: no aparece ninguno en el archivo, y dos clientes con el mismo nombre se distinguen", () => {
+  const twins = data();
+  twins.clients[0] = { ...twins.clients[0], name: "Ana", phone: "6000-0002" };
+  const { sheets, total } = notebookSheets({ ...twins, phones: false });
+  assert.equal(total, 25.2);
+  const xml = new TextDecoder().decode(buildXlsx(sheets));
+  assert.ok(!xml.includes("6000-000") && !xml.includes("Teléfono"));
+  const [, clients, ledger] = sheets.map((s) => s.rows.map((r) => r.map(value)));
+  assert.deepEqual(clients.map((r) => r[0]), ["Cliente", "Ana", "Ana (2)", "Mario"]);
+  assert.ok(clients.every((r) => r.length === 6) && ledger.every((r) => r.length === 8));
+  assert.equal(ledger[0][4], "Fiado");
+});
+
+test("Android: el resumen dice de cuándo son los datos y qué cambios faltan por confirmar", () => {
+  const rows = (sync) => notebookSheets({ ...data(), sync }).sheets[0].rows.map((r) => r.map(value));
+  const offline = rows({ readAt: "2026-12-24T15:00:00Z", unsent: 2, rejected: 1 });
+  assert.match(offline.find((r) => r[0] === "Datos recibidos del servidor")[1], /24 de diciembre/);
+  assert.ok(offline.some((r) => r[0]?.includes("sin confirmar (incluidos)") && r[1] === 2));
+  assert.ok(offline.some((r) => r[0]?.includes("rechazados (no incluidos)") && r[1] === 1));
+  assert.deepEqual(rows({ readAt: null, unsent: 0, rejected: 0 }), rows(null));
+});
+
 test("si falta un cliente o las cuentas no cuadran, no hay archivo", () => {
   const missing = data();
   missing.archived = [];

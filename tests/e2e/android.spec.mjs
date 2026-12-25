@@ -27,6 +27,32 @@ test("Android: desde el inicio se anota un fiado o un pago", async ({ page }) =>
   }
 });
 
+test("Android: la libreta sale por Compartir sin teléfonos, salvo que se pidan", async ({ page }) => {
+  // Compartir se finge: guarda lo que recibiría Android y contesta que el menú se abrió.
+  await page.addInitScript(() => {
+    window.Capacitor = {
+      PluginHeaders: [{ name: "Fiao", methods: [{ name: "shareFile", rtype: "promise" }] }],
+      nativePromise: async (_plugin, _method, options) => { window.shared = options; return {}; },
+    };
+  });
+  await signIn(page);
+  await page.goto("/profile");
+  const phones = page.getByRole("switch", { name: "Incluir teléfonos" });
+  await expect(phones).not.toBeChecked();
+  const share = async () => {
+    await page.getByRole("button", { name: "Guardar o compartir mi libreta" }).click();
+    await expect(page.getByText(/Elige dónde guardarla\. Las deudas del archivo suman B\/\. [\d.]+/)).toBeVisible();
+    const { name, data } = await page.evaluate(() => window.shared);
+    expect(name).toMatch(/^fiao-libreta-[\d-]+\.xlsx$/);
+    return Buffer.from(data, "base64").toString("utf8");
+  };
+  const hidden = await share();
+  expect(hidden).toContain("Cliente Demo Uno");
+  expect(hidden).not.toContain("6000-0001");
+  await phones.click();
+  expect(await share()).toContain("6000-0001");
+});
+
 test("Android: lo que se toca mide al menos 48 px", async ({ page }) => {
   const small = () => page.evaluate(() =>
     [...document.querySelectorAll("button, a, select, input:not([type=checkbox]):not([type=radio])")]

@@ -346,7 +346,7 @@ export default function Reports() {
             </>
             )}
           </QueryState>
-          {!IS_NATIVE && <SaveNotebook className="mt-5" />}
+          <SaveNotebook className="mt-5" />
         </div>
       </main>
 

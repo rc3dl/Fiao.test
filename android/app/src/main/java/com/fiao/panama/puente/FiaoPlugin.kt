@@ -35,13 +35,18 @@ import kotlinx.coroutines.launch
 /**
  * El único puente propio entre React y Kotlin (en JavaScript: src/native/bridge.js).
  * Por aquí no pasan tokens, ni nombres de clientes, ni operaciones: la sesión y la cola siguen siendo de la parte web.
+ * La única excepción es shareFile: un archivo que la persona pidió guardar o compartir.
  */
 @CapacitorPlugin(name = "Fiao")
 class FiaoPlugin : Plugin() {
     // De una en una y en orden: si no, un total viejo podría pisar al nuevo o reaparecer tras cerrar sesión.
     private val tareas = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
-    override fun load() = Actualizador.limpiar(context)
+    override fun load() {
+        Actualizador.limpiar(context)
+        // Lo compartido hace más de una hora ya lo leyó la otra app: no se queda guardado en el teléfono.
+        tareas.launch { if (System.currentTimeMillis() - compartidos().lastModified() > UNA_HORA) compartidos().deleteRecursively() }
+    }
 
     override fun handleOnDestroy() {
         tareas.cancel()
@@ -94,6 +99,7 @@ class FiaoPlugin : Plugin() {
     @PluginMethod
     fun clearSummary(call: PluginCall) {
         tareas.launch {
+            compartidos().deleteRecursively() // al cerrar sesión no quedan archivos con la cuenta
             if (ResumenGuardado.leer(context) != null) {
                 ResumenGuardado.borrar(context)
                 ResumenWidget().updateAll(context)
@@ -119,7 +125,7 @@ class FiaoPlugin : Plugin() {
         val datos = call.getString("data") ?: return call.reject("Missing data")
         tareas.launch {
             try {
-                val carpeta = File(context.cacheDir, "compartir").apply { deleteRecursively(); mkdirs() }
+                val carpeta = compartidos().apply { deleteRecursively(); mkdirs() }
                 val archivo = File(carpeta, nombre).apply { writeBytes(Base64.decode(datos, Base64.DEFAULT)) }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
                 val enviar = Intent(Intent.ACTION_SEND).setType(tipo).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -141,6 +147,8 @@ class FiaoPlugin : Plugin() {
         call.resolve()
     }
 
+    private fun compartidos() = File(context.cacheDir, "compartir")
+
     private fun pruebas() = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     // Los números de JavaScript llegan como Int, Long o Double según su tamaño.
@@ -150,6 +158,7 @@ class FiaoPlugin : Plugin() {
     }
 
     private companion object {
+        const val UNA_HORA = 3_600_000L
         val TIPOS = setOf("application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         val NOMBRE = Regex("[\\p{L}\\p{N} _.'()-]{1,120}\\.(pdf|xlsx)")
     }

@@ -1,5 +1,6 @@
 // Puente con la parte de la app escrita en Kotlin (android/app/src/main/java/com/fiao/panama/puente/FiaoPlugin.kt).
-// Aquí solo se piden cosas del teléfono: nunca pasan tokens, nombres de clientes ni operaciones. En la web no hace nada.
+// Aquí solo se piden cosas del teléfono: nunca pasan tokens, nombres de clientes ni operaciones.
+// La única excepción es shareFile: un archivo que la persona pidió guardar o compartir. En la web no hace nada.
 import { registerPlugin } from "@capacitor/core";
 import { IS_NATIVE } from "@/native/useIsNative";
 

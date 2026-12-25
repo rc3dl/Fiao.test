@@ -11,7 +11,6 @@ import SaveNotebook from "@/components/shared/SaveNotebook";
 import QueryState from "@/components/shared/QueryState";
 import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
-import { IS_NATIVE } from "@/native/useIsNative";
 import { useTour } from "@/tour/TourProvider";
 import { authClient } from "@/api/authClient";
 import { fetchSettings, saveSettings, LEDGER_KEYS } from "@/api/creditApi";
@@ -190,7 +189,7 @@ export default function Profile() {
               <LogOut className="h-4 w-4" aria-hidden="true" /> {t("Log out")}
             </button>
           </section>
-          {!IS_NATIVE && <SaveNotebook />}
+          <SaveNotebook />
           </div>
           </div>
         </div>
