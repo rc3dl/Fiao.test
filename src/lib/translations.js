@@ -154,6 +154,8 @@ export const translations = {
       "Further ahead": "Más adelante",
       "1 day late · {amount}": "1 día de atraso · {amount}",
       "{days} days late · {amount}": "{days} días de atraso · {amount}",
+      "1 day · {amount}": "1 día · {amount}",
+      "{days} days · {amount}": "{days} días · {amount}",
       "{amount} due today": "Hoy vencen {amount}",
       "Due tomorrow": "Vence mañana",
       "Due in {days} days": "Vence en {days} días",

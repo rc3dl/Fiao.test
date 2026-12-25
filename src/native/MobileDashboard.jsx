@@ -1,10 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { TrendingUp, Banknote, ArrowRight, Plus, ShoppingCart, Users } from "lucide-react";
-import DebtBar from "@/components/shared/DebtBar";
+import { Banknote, ArrowRight, Plus, ShoppingCart } from "lucide-react";
+import Avatar from "@/components/shared/Avatar";
+import { OwedBar } from "@/components/shared/DebtBar";
 import QueryNotice from "@/components/shared/QueryNotice";
 import { yellowButton } from "@/components/shared/styles";
-import { collectGroups, collectTitle, longToday, money, initials, pendingFor, relativeDay } from "@/lib/credit";
+import { collectGroups, collectTitle, longToday, money, pendingFor, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
@@ -19,7 +20,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
   const { t, locale } = useLanguage();
   const waiting = !query.data;
   const groups = collectGroups(debtors);
-  const shown = groups.flatMap((g) => g.clients);
+  const owed = !waiting && overview.outstanding > 0;
 
   return (
     <div className="px-4 pt-3 pb-4">
@@ -31,26 +32,21 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
       {/* Resumen: la deuda pendiente manda */}
       <div data-tour="dash-stats" className="mt-4">
         <section className="fiao-hero fiao-stitch" style={card}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] uppercase" style={{ color: "var(--text-muted)" }}>
-            <TrendingUp className="w-3.5 h-3.5" style={{ color: "var(--accent-text)" }} />
-            {t("Outstanding Debt")}
-          </p>
-          <p className={`mt-2 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
+          <p className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{t("Outstanding Debt")}</p>
+          <p className={`mt-1.5 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
             <span className="fiao-marker">{waiting ? "—" : money(overview.outstanding)}</span>
           </p>
-          {!waiting && overview.outstanding > 0 && <div className="mt-5"><DebtBar total={overview.outstanding} overdue={overview.overdue} overdueCustomers={overview.overdueCustomers} /></div>}
-          <div className="grid grid-cols-2 gap-3 mt-5">
-            <div className="rounded-2xl p-3" style={inner}>
-              <Banknote className="w-4 h-4 mb-1.5" style={{ color: "var(--ok-text)" }} />
-              <p className="font-bold text-lg leading-tight" style={{ color: "var(--text)" }}>{waiting ? "—" : money(overview.paymentsToday)}</p>
-              <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{t("Payments Today")}</p>
-            </div>
-            <div className="rounded-2xl p-3" style={inner}>
-              <Users className="w-4 h-4 mb-1.5" style={{ color: "var(--accent-text)" }} />
-              <p className="font-bold text-lg leading-tight" style={{ color: "var(--text)" }}>{waiting ? "—" : overview.customersWithDebt}</p>
-              <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{t("Customers with Debt")}</p>
-            </div>
-          </div>
+          {owed && <div className="mt-4"><OwedBar total={overview.outstanding} overdue={overview.overdue} /></div>}
+          <dl className="fiao-ruled mt-2 text-sm">
+            {owed && (
+              <>
+                <Row dot="var(--accent-text)" label={t("Overdue")} detail={overview.overdue > 0 ? t(overview.overdueCustomers === 1 ? "1 customer" : "{count} customers", { count: overview.overdueCustomers }) : ""} value={money(overview.overdue)} color={overview.overdue > 0 ? "var(--bad-text)" : undefined} />
+                <Row dot="#F9D103" label={t("Not due yet")} value={money(Math.max(0, overview.outstanding - overview.overdue))} />
+              </>
+            )}
+            <Row label={t("Payments Today")} value={waiting ? "—" : money(overview.paymentsToday)} color="var(--ok-text)" />
+            <Row label={t("Customers with Debt")} value={waiting ? "—" : overview.customersWithDebt} />
+          </dl>
         </section>
       </div>
 
@@ -64,20 +60,9 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
         </Link>
       </div>
 
-      {lowStock.length > 0 && (
-        <Link to="/products" className="mt-4 rounded-3xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
-          <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
-            {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
-            {lowStock.slice(0, 2).map((p) => p.name).join(", ")}
-            {lowStock.length > 2 ? ` ${t("and {count} more", { count: lowStock.length - 2 })}` : ""}
-          </p>
-          <ArrowRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--warn-text)" }} />
-        </Link>
-      )}
-
       {!waiting && (
         <>
-          {/* A quién cobrar: carrusel con tarjetas */}
+          {/* A quién cobrar: los mismos grupos y renglones que en la web */}
           <div data-tour="dash-collect" className="mt-7">
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3 px-1">
               <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t(collectTitle(groups))}</h2>
@@ -90,29 +75,45 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
                 {clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}
               </p>
             ) : (
-              <div className="fiao-snap -mx-4 px-4">
-                {shown.map((d) => (
-                  <Link key={d.id} to={`/credit?client=${d.id}&new=pago`} className="fiao-debtor" style={card}>
-                    <div className="flex items-center gap-3">
-                      <span className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ backgroundColor: "#B91C1C" }}>
-                        {initials(d.name)}
-                      </span>
-                      <p className="text-sm font-bold truncate" style={{ color: "var(--text)" }}>{d.name}</p>
-                    </div>
-                    <p className="mt-3 text-2xl font-extrabold" style={{ color: "var(--accent-text)", fontFamily: "Poppins" }}>{money(d.balance)}</p>
-                    <p className="text-xs mt-0.5" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>
-                      {pendingFor(d, t)}
-                    </p>
-                    {reminders.label(d.id) && <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</p>}
-                  </Link>
+              <div className="space-y-4 rounded-3xl px-4 py-4" style={card}>
+                {groups.map((g) => (
+                  <div key={g.key}>
+                    <h3 className="flex items-center justify-between gap-3 text-sm font-semibold" style={{ color: g.key === "late" ? "var(--bad-text)" : "var(--text-muted)" }}>
+                      {t(g.title)} <span className="fiao-num">{g.count}</span>
+                    </h3>
+                    <ul className="fiao-ruled mt-1">
+                      {g.clients.map((d) => (
+                        <li key={d.id}>
+                          <Link to={`/credit?client=${d.id}&new=pago`} className="flex min-h-16 items-center gap-3 py-2.5">
+                            <Avatar name={d.name} className="h-10 w-10 text-xs" />
+                            <span className="min-w-0 flex-1">
+                              <span className="line-clamp-2 break-words text-sm font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
+                              <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t, true)}</span>
+                              {reminders.label(d.id) && <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</span>}
+                            </span>
+                            <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {g.count > g.clients.length && <Link to="/credit?new=pago" className="inline-flex min-h-12 items-center text-sm font-bold" style={{ color: "var(--accent-text)" }}>{t("and {count} more", { count: g.count - g.clients.length })}</Link>}
+                  </div>
                 ))}
-                {debtors.length > shown.length && (
-                  <Link to="/credit?new=pago" className="fiao-debtor flex items-center justify-center text-sm font-bold" style={{ ...card, color: "var(--accent-text)" }}>{t("and {count} more", { count: debtors.length - shown.length })}</Link>
-                )}
               </div>
             )}
             {reminders.unknown && debtors.length > 0 && <p className="mt-2 px-1 text-xs text-white">{t("We could not check who you already reminded.")}</p>}
           </div>
+
+          {lowStock.length > 0 && (
+            <Link to="/products" className="mt-4 rounded-3xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
+              <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
+                {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
+                {lowStock.slice(0, 2).map((p) => p.name).join(", ")}
+                {lowStock.length > 2 ? ` ${t("and {count} more", { count: lowStock.length - 2 })}` : ""}
+              </p>
+              <ArrowRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--warn-text)" }} />
+            </Link>
+          )}
 
           {/* Actividad reciente */}
           <div data-tour="dash-activity" className="mt-7 rounded-3xl p-4" style={card}>
@@ -151,6 +152,20 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+// Renglón del resumen: qué es a la izquierda y cuánto a la derecha.
+/** @param {{ dot?: string, label: string, detail?: string, value: React.ReactNode, color?: string }} props */
+function Row({ dot, label, detail, value, color = "var(--text)" }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2.5">
+      <dt className="flex min-w-0 items-baseline gap-2" style={{ color: "var(--text)" }}>
+        {dot && <span aria-hidden="true" className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: dot }} />}
+        <span>{label}{detail && <span style={{ color: "var(--text-muted)" }}> · {detail}</span>}</span>
+      </dt>
+      <dd className="fiao-num whitespace-nowrap font-bold" style={{ color }}>{value}</dd>
     </div>
   );
 }

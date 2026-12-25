@@ -219,7 +219,7 @@ export default function Reports() {
                           <Tooltip formatter={(v) => money(v)} contentStyle={{ backgroundColor: "var(--white)", border: "1px solid var(--border-cream)", borderRadius: 12, color: "var(--text)" }} />
                           <Legend wrapperStyle={{ fontSize: 12 }} formatter={(name) => <span style={{ color: "var(--text-muted)" }}>{name}</span>} />
                           <Bar dataKey="issued" name={t("Credit issued")} fill="#B91C1C" stroke="var(--bad-text)" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="received" name={t("Payments received")} fill="#F9D103" stroke="var(--warn-text)" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="received" name={t("Payments received")} fill="#059669" stroke="var(--ok-text)" radius={[4, 4, 0, 0]} />
                           <Bar dataKey="overdue" name={t("Overdue")} fill="#FCA5A5" stroke="var(--bad-text)" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>

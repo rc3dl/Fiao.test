@@ -206,3 +206,21 @@ test("Android sin conexión: se crea un cliente, se le fía y se le cobra; lo no
   await page.goto("/clients");
   await expect(page.getByRole("link", { name: "Olga Nueva" })).toHaveCount(1);
 });
+
+test("Android: el inicio enseña a los atrasados en renglones, con el atraso en una línea y las existencias debajo", async ({ page }) => {
+  await signIn(page);
+  const panel = page.locator("[data-tour=dash-collect]");
+  await expect(panel.getByRole("heading", { name: /^Atrasados/ })).toBeInViewport();
+  const row = panel.getByRole("link", { name: /Cliente Demo Dos/ });
+  await expect(row).toContainText(/\d+ días · B\/\.\s[\d.]+/);
+  await expect(row).toHaveAttribute("href", /\/credit\?client=.+&new=pago/);
+  const late = row.locator("span", { hasText: /^\d+ días · / }).last();
+  expect(await late.evaluate((el) => el.offsetHeight / Number.parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(1.5);
+  await expect(panel.getByRole("link", { name: "Todos los clientes" })).toBeVisible();
+  await expect(page.locator("[data-tour=dash-stats]")).toContainText("Clientes con deuda");
+  const stock = page.getByRole("link", { name: /pocas existencias/ });
+  expect((await stock.boundingBox()).y).toBeGreaterThan((await panel.boundingBox()).y);
+  const bell = await page.locator("[data-tour=bell] > button").boundingBox();
+  expect([Math.round(bell.width), Math.round(bell.height)]).toEqual([40, 40]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

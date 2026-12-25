@@ -386,10 +386,12 @@ export function describeEntry(entry, t) {
 const whole = (value) => money(value).replace(" ", "\u00a0");
 
 // Cuándo vence lo que debe un cliente, con su plural.
-export function pendingFor(client, t) {
+// `short`: en una lista que ya se titula «Atrasados» basta «38 días · B/. 73.70», que cabe en un renglón del teléfono.
+export function pendingFor(client, t, short = false) {
   const today = client.dueToday > 0 && t("{amount} due today", { amount: whole(client.dueToday) });
   if (client.overdue > 0) {
-    const late = t(client.daysOverdue === 1 ? "1 day late · {amount}" : "{days} days late · {amount}", { days: client.daysOverdue, amount: whole(client.overdue) });
+    const text = short ? ["1 day · {amount}", "{days} days · {amount}"] : ["1 day late · {amount}", "{days} days late · {amount}"];
+    const late = t(text[client.daysOverdue === 1 ? 0 : 1], { days: client.daysOverdue, amount: whole(client.overdue) });
     return today ? `${late} · ${today}` : late;
   }
   if (today) return client.dueToday < client.balance ? today : t("Due today");

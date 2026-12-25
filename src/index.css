@@ -96,6 +96,7 @@
   --surface: #FFFBEB;      --surface-alt: #FFFDF0;     --white: #FFFFFF;
   --text: #2D2926;         --text-muted: #6B6357;      --text-faint: #766C58;
   --accent-text: #B91C1C;  --on-yellow: #2D2926;       --btn-solid: #2D2926;
+  --avatar-bg: #F0E6C5;
   --border-cream: #F0E6C5; --field-border: #9C8F70;    /* el borde de los campos se ve (3:1); el de las tarjetas solo separa */
   --shadow-card: 0 1px 2px rgba(70, 8, 8, 0.22), 0 8px 20px rgba(70, 8, 8, 0.14);
   --ok-bg: #D1FAE5;   --ok-text: #065F46;
@@ -111,6 +112,7 @@
   --surface: #27201C;      --surface-alt: #221B18;     --white: #352C27;
   --text: #F2E9DA;         --text-muted: #CBBDA6;      --text-faint: #A89B86;
   --accent-text: #F0897F;  --on-yellow: #2D2926;       --btn-solid: #B91C1C;
+  --avatar-bg: #54473F;
   --border-cream: #403631; --field-border: #8A7B6E;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
   --ok-bg: #143D2E;   --ok-text: #86E0B7;
@@ -274,7 +276,7 @@ html.is-starting :is(main, .fiao-dock, .fiao-hero, .fiao-rise, .fiao-pop, .fiao-
 }
 .fiao-topbar-mid { flex: 1; min-width: 0; display: flex; }
 /* Se ven de 40 px (y el logo de 18), pero se tocan como de 48 */
-.fiao-topbar > a, html.is-native [data-tour="bell"] > button { position: relative; min-width: 0; min-height: 0; }
+.fiao-topbar > a, html.is-native [data-tour="bell"] > button[type] { position: relative; min-width: 0; min-height: 0; }
 .fiao-topbar > a::after, html.is-native [data-tour="bell"] > button::after { content: ""; position: absolute; inset: -4px; }
 .fiao-more { position: relative; }
 .fiao-more::after { content: ""; position: absolute; inset: -15px -8px; }
@@ -401,9 +403,6 @@ html.is-native .fixed.inset-0 > [role="dialog"]::before {
 .dark .fiao-stitch::after { border-color: rgba(240, 137, 127, 0.3); }
 .fiao-marker { background: linear-gradient(transparent 54%, rgba(249, 209, 3, 0.9) 54%, rgba(249, 209, 3, 0.9) 80%, transparent 80%); padding: 0 0.12em; }
 .dark .fiao-marker { background: linear-gradient(transparent 80%, #F9D103 80%, #F9D103 87%, transparent 87%); } /* fino: el número es claro y no debe pisar el amarillo */
-.fiao-snap { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; padding-bottom: 6px; scrollbar-width: none; }
-.fiao-snap::-webkit-scrollbar { display: none; }
-.fiao-debtor { flex: 0 0 76%; scroll-snap-align: start; border-radius: 26px; padding: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
 .fiao-quick { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 24px; min-height: 68px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1); }
 .fiao-client { position: relative; padding: 12px 14px; border-radius: 18px; background-color: var(--white); border: 1px solid var(--border-cream); animation: fiao-rise 0.4s var(--ease-out) both; }
 .fiao-skeleton { animation: fiao-pulse 1.2s ease-in-out infinite; }

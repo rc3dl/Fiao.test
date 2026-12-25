@@ -219,10 +219,11 @@ export function buildReport({ clients, entries, names = {}, from, to, filter = "
     else pendingIssued += rem;
   }
   const pcts = percentages([paid, pendingIssued, overdueIssued]);
+  // Lo vencido delante, como en la barra de lo que te deben.
   const breakdown = [
-    { key: "Paid", amount: paid / 100, pct: pcts[0] },
-    { key: "Pending", amount: pendingIssued / 100, pct: pcts[1] },
     { key: "Overdue", amount: overdueIssued / 100, pct: pcts[2] },
+    { key: "Pending", amount: pendingIssued / 100, pct: pcts[1] },
+    { key: "Paid", amount: paid / 100, pct: pcts[0] },
   ];
 
   // --- Movimientos del período (del más nuevo al más viejo)

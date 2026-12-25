@@ -94,6 +94,7 @@ test("hoy toca cobrar: cuenta solo lo que falta por pagar, y el atraso desde la 
   const mixed = computeClientStats([f("a", 10, "2026-10-01T15:00:00Z", "2026-11-12"), f("b", 5, "2026-10-02T15:00:00Z", "2026-11-04"), f("c", 1, "2026-10-03T15:00:00Z", TODAY)], TODAY);
   assert.deepEqual([mixed.daysOverdue, mixed.overdue, mixed.dueToday], [10, 15, 1]);
   assert.equal(pendingFor(mixed, say), "10 days late · B/. 15.00 · B/. 1.00 due today");
+  assert.equal(pendingFor(mixed, say, true), "10 days · B/. 15.00 · B/. 1.00 due today");
   assert.equal(pendingFor(computeClientStats([f("a", 4, "2026-11-01T15:00:00Z", TODAY), f("b", 6, "2026-11-02T15:00:00Z", "2026-11-30")], TODAY), say), "B/. 4.00 due today");
 });
 
