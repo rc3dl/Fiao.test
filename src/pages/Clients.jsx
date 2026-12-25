@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { fetchClients } from "@/api/clientsApi";
 import ClientList from "@/components/clients/ClientList";
@@ -19,6 +20,7 @@ const FILTERS = ["All", "On Time", "Pending", "Overdue"];
 
 export default function Clients() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null); // null | { client } (client = null para "nuevo")
@@ -80,7 +82,7 @@ export default function Clients() {
       </main>
       <Footer />
 
-      {modal && <ClientModal client={modal.client} onClose={() => setModal(null)} />}
+      {modal && <ClientModal client={modal.client} clients={clients} onPick={(id) => navigate(`/credit?client=${id}`)} onClose={() => setModal(null)} />}
     </div>
   );
 }

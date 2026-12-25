@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, reminderLabel } from "../src/lib/credit.js";
+import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, reminderLabel, findTwin } from "../src/lib/credit.js";
 
 const f = (id, amount, created_at, due_date) => ({ id, kind: "fiado", amount, created_at, due_date });
 const p = (id, amount, created_at) => ({ id, kind: "pago", amount, created_at, due_date: null });
@@ -113,6 +113,18 @@ test("el último recordatorio se cuenta en días de Panamá", () => {
   assert.equal(reminderLabel("2026-11-15T04:30:00Z", say, TODAY), "You opened WhatsApp today", "en Panamá aún es 14");
   assert.equal(reminderLabel("2026-11-14T04:30:00Z", say, TODAY), "You opened WhatsApp yesterday");
   assert.equal(reminderLabel("2026-11-11T15:00:00Z", say, TODAY), "You opened WhatsApp 3 days ago");
+});
+
+test("cliente repetido: mismo nombre sin tildes o mismo teléfono con o sin 507; un teléfono vacío o a medias no cuenta", () => {
+  const list = [{ id: "1", name: "María  Pérez", phone: "6000-0001" }, { id: "2", name: "Beto", phone: null }, { id: "3", name: "Caro", phone: "+507 6000 0003" }];
+  const twin = (name, phone = "") => findTwin(list, { name, phone })?.id;
+  assert.equal(twin("maria perez "), "1");
+  assert.equal(twin("Otra", "+507 6000-0001"), "1");
+  assert.equal(twin("Otra", "60000003"), "3");
+  assert.equal(twin("Beto", "6000-0003"), "3", "el teléfono manda sobre el nombre");
+  assert.equal(twin("Otra"), undefined);
+  assert.equal(twin("Otra", "0003"), undefined);
+  assert.equal(twin("María"), undefined);
 });
 
 test("addDays: cambio de mes, año y bisiesto", () => {

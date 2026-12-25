@@ -117,7 +117,7 @@ const STEPS_ES = {
     body: "Empieza por elegir al cliente: primero sale quien más debe, y puedes **buscar** por nombre o teléfono. Se abre su cuenta con su **deuda**, su **historial** y el formulario para registrar **fiados** y **pagos**.",
     fallback: {
       title: "Agrega tu primer cliente",
-      body: "Esta página funciona cliente por cliente. Agrega tu primer cliente en **Clientes** y vuelve aquí: podrás consultar su deuda, su historial y los formularios para registrar fiados y pagos.",
+      body: "Esta página funciona cliente por cliente. Pulsa **Nuevo cliente** para crear el primero: podrás consultar su deuda, su historial y los formularios para registrar fiados y pagos.",
     },
   },
   "credit-card": {

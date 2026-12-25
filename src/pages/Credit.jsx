@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useIsMutating, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Banknote, ShoppingCart } from "lucide-react";
 import { fetchLedger, LEDGER_KEYS } from "@/api/creditApi";
 import ClientModal from "@/components/clients/ClientModal";
+import NewClient from "@/components/clients/NewClient";
 import { ReminderModal } from "@/components/clients/Reminder";
 import AutoBlock from "@/components/credit/AutoBlock";
 import ClientPicker from "@/components/credit/ClientPicker";
@@ -66,7 +67,7 @@ function Ledger({ clients, entries, names, settings }) {
       <div data-tour="credit-empty" className="mx-auto max-w-md rounded-[28px] p-8 text-center" style={cardStyle}>
         <h2 className="mb-2 text-lg font-bold" style={{ color: "var(--text)" }}>{t("No customers yet")}</h2>
         <p className="mb-4 text-sm" style={muted}>{t("Add your first customer to start registering credits and payments.")}</p>
-        <Link to="/clients" className="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" style={yellowButton}>{t("Go to Clients")}</Link>
+        <NewClient clients={clients} onPick={open} style={yellowButton} />
       </div>
     );
   }

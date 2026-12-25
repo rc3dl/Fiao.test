@@ -311,6 +311,14 @@ export function matchesClient(client, search) {
   return !q || plain(client.name).includes(q) || (digits !== "" && (client.phone || "").replace(/\D/g, "").includes(digits));
 }
 
+// Al crear un cliente: ¿ya hay alguien con ese teléfono o con ese nombre? Solo para avisar: dos personas pueden llamarse igual.
+const sameName = (text) => plain(text).replace(/\s+/g, " ");
+const localPhone = (phone) => String(phone ?? "").replace(/\D/g, "").slice(-8); // con o sin el 507 delante
+export function findTwin(clients, { name, phone }) {
+  const digits = localPhone(phone);
+  return (digits.length >= 7 && clients.find((c) => localPhone(c.phone) === digits)) || clients.find((c) => sameName(c.name) === sameName(name)) || null;
+}
+
 // ¿Al producto le queda poco (o nada)? Stock igual o menor que su mínimo.
 export function isLowStock(product) {
   return Number(product.stock) <= Number(product.min_stock);

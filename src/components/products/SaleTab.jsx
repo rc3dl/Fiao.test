@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { Minus, Plus } from "lucide-react";
+import { ArrowLeftRight, Minus, Plus } from "lucide-react";
 import { fetchLedger, LEDGER_KEYS } from "@/api/creditApi";
 import { PRODUCT_KEYS, registerFiadoSale } from "@/api/productsApi";
+import NewClient from "@/components/clients/NewClient";
+import ClientPicker from "@/components/credit/ClientPicker";
 import ProductImage from "@/components/products/ProductImage";
 import Note from "@/components/shared/Note";
 import QueryState from "@/components/shared/QueryState";
@@ -63,6 +64,10 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
     },
   });
 
+  const choose = (id) => {
+    select(id);
+    setMessage(null);
+  };
   const setQty = (id, value) => {
     setMessage(null);
     draft.setQty(id, value);
@@ -98,7 +103,7 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
       <div className="py-10 text-center">
         <p className="font-bold mb-1" style={{ color: "var(--text)" }}>{t("You need a customer first")}</p>
         <p className="text-sm mb-4" style={muted}>{t("Register who you sell on credit to.")}</p>
-        <Link to="/clients" className="inline-flex min-h-11 items-center px-5 rounded-full text-sm font-bold" style={yellowButton}>{t("Go to Clients")}</Link>
+        <NewClient clients={clients} onPick={choose} style={yellowButton} />
       </div>
     );
   }
@@ -113,20 +118,20 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
 
   return (
     <div className="fiao-sale">
-      <div className="min-w-0" style={{ gridArea: "who" }}>
-        <label htmlFor="sale-customer" className="mb-1.5 block text-sm font-semibold" style={{ color: "var(--text)" }}>{t("Who is taking it?")}</label>
-        <select id="sale-customer" value={client ? clientId : ""} onChange={(e) => { select(e.target.value); setMessage(null); }} disabled={sale.isPending}
-          className="min-h-12 w-full rounded-2xl border px-4 text-base font-semibold disabled:opacity-60" style={fieldStyle}>
-          <option value="" disabled>{t("Choose a customer")}</option>
-          {clients.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-        {client && (
-          <p className="fiao-num mt-2 text-sm" style={muted}>
-            {t("Owes now")} <b style={{ color: "var(--text)" }}>{money(client.balance)}</b> · {t("Room left")} <b style={{ color: "var(--text)" }}>{money(Math.max(0, limit - client.balance))}</b>
-          </p>
-        )}
+      <div id="sale-customer" className="min-w-0" style={{ gridArea: "who" }}>
+        {client ? (
+          <div className="rounded-2xl p-4" style={innerCardStyle}>
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0 break-words font-bold" style={{ color: "var(--text)" }}>{client.name}</p>
+              <button type="button" onClick={() => choose("")} disabled={sale.isPending} aria-label={t("Change customer")} className="-my-1 inline-flex min-h-11 flex-shrink-0 items-center gap-2 rounded-full px-3 text-sm font-bold disabled:opacity-60" style={{ color: "var(--accent-text)" }}>
+                <ArrowLeftRight className="h-4 w-4" aria-hidden="true" /> {t("Change")}
+              </button>
+            </div>
+            <p className="fiao-num mt-1 text-sm" style={muted}>
+              {t("Owes now")} <b style={{ color: "var(--text)" }}>{money(client.balance)}</b> · {t("Room left")} <b style={{ color: "var(--text)" }}>{money(Math.max(0, limit - client.balance))}</b>
+            </p>
+          </div>
+        ) : <ClientPicker clients={clients} asked="fiado" onPick={choose} compact />}
         {missing && <Note note={{ type: "error", text: "{name} is no longer in your list. Choose another customer.", vars: { name: names[clientId] || t("That customer") } }} />}
       </div>
 

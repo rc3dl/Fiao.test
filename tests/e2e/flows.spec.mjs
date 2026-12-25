@@ -133,13 +133,83 @@ test("hoy toca cobrar: con la app abierta al cambiar el día, lo de hoy pasa a a
   await expect(panel).not.toContainText("Abriste WhatsApp");
 });
 
+test("anotar a alguien nuevo sin salir de Fiados; si ya existe, se pregunta", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/credit?new=fiado");
+  const picker = page.locator("[data-tour=credit-customer]");
+  const search = picker.locator("input[type=search]");
+  const dialog = page.getByRole("dialog", { name: "Nuevo cliente" });
+
+  await search.fill("cliente demo uno");
+  await picker.getByRole("button", { name: "Crear a cliente demo uno" }).click();
+  await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Ya tienes a Cliente Demo Uno, que debe B/.");
+  await dialog.getByRole("button", { name: "Es la misma persona" }).click();
+  await expect(cardDebt(page)).toContainText("Cliente Demo Uno");
+
+  await page.goto("/credit?new=fiado");
+  await search.fill("6999-0001");
+  await picker.getByRole("button", { name: "Nuevo cliente" }).click();
+  await expect(dialog.getByPlaceholder("6123-4567")).toHaveValue("6999-0001");
+  await page.keyboard.press("Escape");
+
+  await search.fill("María Nueva");
+  await picker.getByRole("button", { name: "Crear a María Nueva" }).click();
+  await dialog.getByRole("button", { name: "Agregar cliente" }).dblclick();
+  await expect(cardDebt(page)).toContainText("María Nueva");
+  await page.locator("#fiado-amount").fill("3");
+  await form(page).locator("button[type=submit]").click();
+  await expect(cardDebt(page)).toContainText("3.00");
+
+  await page.goto("/credit?new=pago"); // para cobrar no se crea a nadie
+  await expect(picker.getByRole("button", { name: /María Nueva/ })).toBeVisible();
+  await expect(picker.getByRole("button", { name: /Nuevo cliente|Crear a/ })).toHaveCount(0);
+});
+
+test("en la venta se crea al cliente sin perder el carrito; con el nombre repetido se puede crear otro", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/products");
+  await page.locator("[data-tour=products-tab-fiado]").click();
+  await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).dblclick();
+  const who = page.locator("#sale-customer");
+  await who.locator("input[type=search]").fill("Cliente Demo Seis");
+  await who.getByRole("button", { name: "Crear a Cliente Demo Seis" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nuevo cliente" });
+  await dialog.getByRole("button", { name: "Agregar cliente" }).dblclick(); // el segundo toque no puede saltarse el aviso
+  await expect(dialog.getByRole("alert")).toContainText("sin deuda");
+  await dialog.getByPlaceholder("Ramón Batista").press("Enter");
+  await page.waitForTimeout(700);
+  await expect(dialog.getByRole("alert")).toContainText("sin deuda");
+  await dialog.getByRole("button", { name: "Es otra persona: crear" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(who).toContainText("Cliente Demo Seis");
+  const ticket = page.locator("form", { hasText: "Total" });
+  await expect(ticket).toContainText("B/. 2.50");
+  await who.getByRole("button", { name: "Cambiar cliente" }).click();
+  await expect(ticket).toContainText("B/. 2.50");
+});
+
+test("el primer cliente se crea desde Fiados y se abre su cuenta", async ({ page }) => {
+  await signIn(page, "vacio");
+  await page.goto("/credit");
+  await page.locator("[data-tour=credit-empty]").getByRole("button", { name: "Nuevo cliente" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nuevo cliente" });
+  await dialog.getByPlaceholder("Ramón Batista").fill("Primera Clienta");
+  await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+  await expect(cardDebt(page)).toContainText("Primera Clienta");
+  await expect(dialog).toHaveCount(0);
+});
+
 test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) => {
   await signIn(page);
   await page.goto("/products");
   await page.locator("[data-tour=products-tab-fiado]").click();
-  await expect(page.locator("#sale-customer")).toHaveValue(""); // nadie elegido por adelantado
+  const who = page.locator("#sale-customer");
+  await expect(who.getByRole("button", { name: "Cambiar cliente" })).toHaveCount(0); // nadie elegido por adelantado
   await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).dblclick();
-  await page.locator("#sale-customer").selectOption({ label: "Cliente Demo Seis" });
+  await who.locator("input[type=search]").fill("demo seis");
+  await who.getByRole("button", { name: /^(?!Crear).*Cliente Demo Seis/ }).click();
+  await expect(who).toContainText("Debe ahora B/. 0.00");
   await page.locator("form button[type=submit]").click();
   await expect(page.locator("[data-tour=products-content]")).toContainText("38 lb");
   await openCustomer(page, "Cliente Demo Seis");
@@ -180,6 +250,38 @@ test.describe("con fallos de red", () => {
     const panel = page.locator("[data-tour=dash-collect]");
     await expect(panel).toContainText("No pudimos ver a quién ya le recordaste.");
     await expect(panel).toContainText("Cliente Demo Uno");
+  });
+
+  test("cliente nuevo: si se pierde la respuesta o no se puede releer, reintentar no lo duplica", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/credit?new=fiado");
+    const picker = page.locator("[data-tour=credit-customer]");
+    const dialog = page.getByRole("dialog", { name: "Nuevo cliente" });
+    await picker.locator("input[type=search]").fill("Rita Nueva");
+    await picker.getByRole("button", { name: "Crear a Rita Nueva" }).click();
+
+    // El servidor lo guarda, pero ni la respuesta ni las lecturas siguientes llegan
+    await fail({ match: "POST /rest/v1/clients", action: "lose-response", times: -1 }, { match: "GET /rest/v1/clients", action: "drop", times: -1 });
+    await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await fail();
+    await dialog.locator("button[type=submit]").click();
+    await expect(cardDebt(page)).toContainText("Rita Nueva");
+
+    // Se guarda bien y solo falla la relectura
+    await page.goto("/credit?new=fiado");
+    await picker.locator("input[type=search]").fill("Sara Nueva");
+    await picker.getByRole("button", { name: "Crear a Sara Nueva" }).click();
+    await fail({ match: "GET /rest/v1/clients", action: "status", status: 500, times: -1 });
+    await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("quedó guardado");
+    await fail();
+    await dialog.getByRole("button", { name: "Intentar de nuevo" }).click();
+    await expect(cardDebt(page)).toContainText("Sara Nueva");
+
+    await page.goto("/clients");
+    await expect(page.locator("[data-tour=clients-table]").getByRole("link", { name: "Rita Nueva" })).toHaveCount(1);
+    await expect(page.locator("[data-tour=clients-table]").getByRole("link", { name: "Sara Nueva" })).toHaveCount(1);
   });
 
   test("la libreta no se descarga si una parte no se pudo leer", async ({ page }) => {

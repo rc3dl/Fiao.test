@@ -193,7 +193,7 @@ export const TOUR_STEPS = [
       graceMs: 0, // credit-empty y credit-customer salen juntos al terminar de cargar: no hace falta esperar
       title: "Add your first customer",
       body:
-        "This page works customer by customer. Add your first customer in **Clients** and come back: you'll see their debt, their history and the forms to register credits and payments.",
+        "This page works customer by customer. Press **New client** to add the first one: you'll see their debt, their history and the forms to register credits and payments.",
     },
     placement: "bottom",
     title: "Whose account is it?",
