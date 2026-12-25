@@ -255,3 +255,53 @@ test("la tienda escrita en el mapa de la portada ya está puesta al configurar l
   await page.waitForURL("**/dashboard");
   expect(await page.evaluate(() => sessionStorage.getItem("fiao:store-draft"))).toBeNull();
 });
+
+test("el enlace para cambiar la contraseña abre el formulario aunque Supabase lo deje en la portada", async ({ page }) => {
+  await signIn(page);
+  const session = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
+    const saved = JSON.parse(localStorage.getItem(key));
+    localStorage.clear();
+    return saved;
+  });
+  const link = new URLSearchParams({
+    access_token: session.access_token, refresh_token: session.refresh_token, expires_in: "3600", token_type: "bearer", type: "recovery",
+  });
+  await page.goto("about:blank");
+  await page.goto(`/#${link}`);
+  await expect(page).toHaveURL(/\/reset-password/);
+  const fields = page.locator("input[type=password]");
+  await expect(fields).toHaveCount(2);
+  await expect(page).not.toHaveURL(/access_token/);
+  await fields.nth(0).fill("Clave-nueva-2026");
+  await fields.nth(1).fill("Clave-nueva-2026");
+  await page.locator("form button[type=submit]").click();
+  await page.waitForURL(/\/(login|dashboard)$/);
+
+  // Caducado: explica qué pasó y ofrece pedir otro
+  await page.goto("about:blank");
+  await page.goto("/#error=access_denied&error_code=otp_expired&error_description=x");
+  await expect(page).toHaveURL(/\/reset-password/);
+  await expect(page.locator("a[href$='/forgot-password']")).toBeVisible();
+  await expect(page.locator("input[type=password]")).toHaveCount(0);
+});
+
+test.describe("enlaces de contraseña que no valen", () => {
+  test.use({ failOnConsoleError: false }); // el servidor rechaza el token falso con un 401
+
+  test("con otra cuenta abierta, un enlace falso, inválido o caducado nunca da el formulario", async ({ page }) => {
+    await signIn(page);
+    const bad = new URLSearchParams({ access_token: "a.b.c", refresh_token: "x", expires_in: "3600", token_type: "bearer", type: "recovery" });
+    for (const hash of [bad, "error=access_denied&error_code=otp_expired&error_description=x"]) {
+      await page.evaluate(() => sessionStorage.setItem("fiao:recovery", "1"));
+      await page.goto("about:blank");
+      await page.goto(`/reset-password#${hash}`);
+      await expect(page.locator("a[href$='/forgot-password']")).toBeVisible();
+      await expect(page.locator("input[type=password]")).toHaveCount(0);
+    }
+    await page.goto("about:blank");
+    await page.goto("/reset-password#type=recovery");
+    await expect(page.locator("a[href$='/forgot-password']")).toBeVisible();
+    await expect(page.locator("input[type=password]")).toHaveCount(0);
+  });
+});

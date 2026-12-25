@@ -199,6 +199,13 @@ export const authClient = {
     fail(error);
   },
 
+  // La sesión que abrió el enlace del correo. Si el enlace falla, supabase-js conserva la que hubiera antes,
+  // y se cambiaría la contraseña de esa otra cuenta.
+  async hasRecoverySession() {
+    const { error } = await supabase.auth.initialize();
+    return !error && this.hasSession();
+  },
+
   async hasSession() {
     const { data } = await supabase.auth.getSession();
     return !!data?.session;

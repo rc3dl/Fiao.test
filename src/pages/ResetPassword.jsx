@@ -23,7 +23,10 @@ export default function ResetPassword() {
   // con un enlace caducado se cambiaría la contraseña de esa otra cuenta.
   useEffect(() => {
     if (!recovery.active()) return setReady(false);
-    authClient.hasSession().then(setReady).catch(() => setReady(false));
+    authClient.hasRecoverySession().catch(() => false).then((ok) => {
+      if (!ok) recovery.finish();
+      setReady(ok);
+    });
   }, []);
 
   const handleSubmit = async (e) => {

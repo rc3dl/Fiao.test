@@ -19,7 +19,14 @@ export function parseAuthLink(href) {
     else if (/access_denied/i.test(failed)) error = "Sign-in was cancelled.";
     else error = "We could not complete the sign-in with that provider. Try again.";
   }
-  return { recovery: !failed && get("type") === "recovery", error };
+  // Sin token no hay nada que comprobar: valdría la sesión que ya estuviera abierta, quizá de otra cuenta.
+  return { recovery: !failed && get("type") === "recovery" && Boolean(hash.get("access_token")), error };
+}
+
+// ¿Es un enlace para cambiar la contraseña, vigente o caducado? otp_expired solo llega de enlaces de correo:
+// el registro usa un código escrito a mano.
+export function isPasswordLink(href) {
+  return parseAuthLink(href).recovery || /[#?&]error_code=otp_expired(&|$)/.test(href);
 }
 
 export const AUTH_LINK = typeof window === "undefined" ? { recovery: false, error: null } : parseAuthLink(window.location.href);
@@ -39,3 +46,4 @@ export const recovery = {
   },
 };
 if (AUTH_LINK.recovery) recovery.start();
+else if (AUTH_LINK.error) recovery.finish(); // un enlace fallido no aprovecha la marca de otro anterior

@@ -5,7 +5,7 @@ import { allocatePayments, amountProblem, checkFiado, MAX_AMOUNT, parseAmount } 
 import { cartLines, cartProblem, cartTotal, lineCents, stockLabel, validateProduct } from "../src/lib/products.js";
 import { changedFields } from "../src/lib/changedFields.js";
 import { checkNewPassword } from "../src/lib/password.js";
-import { parseAuthLink } from "../src/lib/authLink.js";
+import { isPasswordLink, parseAuthLink } from "../src/lib/authLink.js";
 import { createRequestKey } from "../src/lib/requestKey.js";
 
 test("importes: con separador de miles completo se entienden; si es ambiguo se pregunta", () => {
@@ -70,6 +70,14 @@ test("enlaces de Auth: nunca se muestra el texto que llega en la dirección", ()
   assert.doesNotMatch(forged.error, /6666/);
   assert.match(parseAuthLink("https://x.test/#error=access_denied&error_code=otp_expired").error, /expired/);
   assert.equal(parseAuthLink("esto no es una dirección").error, null);
+  for (const [link, expected] of [
+    ["https://x.test/#access_token=z&type=recovery", true],
+    ["https://x.test/#error=access_denied&error_code=otp_expired&error_description=x", true],
+    ["https://x.test/dashboard#access_token=z&type=signup", false],
+    ["https://x.test/login?error=access_denied&error_code=bad_oauth_state&error_description=state+has+expired", false],
+    ["https://x.test/#type=recovery", false],
+    ["https://x.test/", false],
+  ]) assert.equal(isPasswordLink(link), expected, link);
 });
 
 test("clave de envío: igual al reintentar lo mismo, nueva si cambia o si ya se confirmó", () => {
