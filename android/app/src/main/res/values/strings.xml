@@ -7,6 +7,7 @@
     <string name="widget_nombre">Lo que te deben</string>
     <string name="widget_descripcion">El total pendiente de tu tienda y accesos para anotar un fiado o un pago.</string>
     <string name="w_te_deben">Te deben</string>
+    <string name="w_debian">Debían al %1$s</string>
     <string name="w_nadie">Nadie te debe</string>
     <string name="w_vencido">%1$s vencido</string>
     <string name="w_a_tiempo">Todo a tiempo</string>

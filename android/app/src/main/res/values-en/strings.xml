@@ -3,6 +3,7 @@
     <string name="widget_nombre">What you\'re owed</string>
     <string name="widget_descripcion">Your store\'s outstanding total, plus shortcuts to add a fiado or a payment.</string>
     <string name="w_te_deben">Owed to you</string>
+    <string name="w_debian">Owed %1$s</string>
     <string name="w_nadie">Nobody owes you</string>
     <string name="w_vencido">%1$s overdue</string>
     <string name="w_a_tiempo">Nothing overdue</string>

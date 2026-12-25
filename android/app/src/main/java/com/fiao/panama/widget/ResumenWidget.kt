@@ -135,6 +135,10 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
         }
 
         val nadie = resumen.pendiente == 0L
+        // Los tamaños sin pie no tienen dónde decir de cuándo es la cifra: si ya es vieja, lo dice el título.
+        val sinPie = linea || (ancho && !alto)
+        val vieja = sinPie && resumen.viejo(System.currentTimeMillis())
+        val titulo = if (vieja) textos.getString(R.string.w_debian, fecha(resumen, "dMMM")) else textos.getString(if (nadie) R.string.w_nadie else R.string.w_te_deben)
         val cifra = if (ocultas) "B/. ••••" else balboas(resumen.pendiente)
         // Una cifra larga baja de tamaño antes que cortarse.
         val cuerpo = when {
@@ -146,7 +150,7 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
         // En el ancho, el ojo va al lado de la cifra. En el estrecho, sobre ella: así la cifra tiene todo el ancho.
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight()) {
-                Text(textos.getString(if (nadie) R.string.w_nadie else R.string.w_te_deben), style = TextStyle(color(R.color.fiao_texto_suave), if (linea) 11.sp else 13.sp, FontWeight.Medium), maxLines = 1)
+                Text(titulo, style = TextStyle(color(if (vieja) R.color.fiao_acento else R.color.fiao_texto_suave), if (linea) 11.sp else 13.sp, FontWeight.Medium), maxLines = 1)
                 if (linea || ancho) Text(cifra, style = TextStyle(color(R.color.fiao_texto), cuerpo, FontWeight.Bold), maxLines = 1)
             }
             if (!linea) {
@@ -170,7 +174,7 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
             val vencido = if (resumen.vencido > 0) textos.getString(R.string.w_vencido, balboas(resumen.vencido)) else textos.getString(R.string.w_a_tiempo)
             Text(vencido, style = TextStyle(color(if (resumen.vencido > 0) R.color.fiao_acento else R.color.fiao_ok), 13.sp, FontWeight.Medium), maxLines = 1)
         }
-        if (alto || !ancho) Text(pie(context, resumen), style = TextStyle(color(R.color.fiao_texto_suave), 11.sp), maxLines = 2)
+        if (!sinPie) Text(pie(context, resumen), style = TextStyle(color(R.color.fiao_texto_suave), 11.sp), maxLines = 2)
 
         if (ancho) {
             Spacer(GlanceModifier.defaultWeight())
@@ -195,10 +199,14 @@ private fun Boton(texto: String, fondo: Int, tinta: Int, destino: String, modifi
 private fun pie(context: Context, resumen: Resumen): String {
     val textos = context.recursosEn(resumen.idioma)
     if (resumen.viejo(System.currentTimeMillis())) return textos.getString(R.string.w_viejo)
-    val patron = DateFormat.getBestDateTimePattern(localeDe(resumen.idioma), "dMMM hmm a")
-    val partes = mutableListOf(textos.getString(R.string.w_al, SimpleDateFormat(patron, localeDe(resumen.idioma)).format(Date(resumen.calculado))))
+    val partes = mutableListOf(textos.getString(R.string.w_al, fecha(resumen, "dMMM hmm a")))
     if (resumen.sinSubir > 0) partes += textos.getString(R.string.w_sin_subir, resumen.sinSubir)
     return partes.joinToString(" · ")
+}
+
+private fun fecha(resumen: Resumen, partes: String): String {
+    val idioma = localeDe(resumen.idioma)
+    return SimpleDateFormat(DateFormat.getBestDateTimePattern(idioma, partes), idioma).format(Date(resumen.calculado))
 }
 
 /**
