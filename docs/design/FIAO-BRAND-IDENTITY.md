@@ -366,19 +366,21 @@ No hay capturas en `docs/`. Se **regeneran** abriendo la app (`npm run dev`, o e
 | Producto real con datos de ejemplo | Teléfonos dibujados o funciones falsas |
 | Escribir las cifras junto a la barra | Comunicar solo con color |
 | Movimiento corto y con motivo | Animar todo, blobs, brillos, 3D |
+| Logotipo FIA'O completo y O integrada en el wordmark | O amarilla aislada como icono o toldo de tienda como motivo |
 | Usar los tokens | Colores nuevos sin aprobación |
 
 ## 18. Pendiente de aprobación o definición
 
 | Decisión | Quién |
 |---|---|
-| Aprobar este manual y la portada y panel actuales | Usuario |
+| Dirección visual A — «Libreta viva» | Aprobada por el usuario el 25-12-2026; la ejecución se evoluciona sin rebranding |
 | Nombre en Android: «Fiao» o «FIA'O» | Usuario |
 | Unificar «Fiados» / «Fiados y pagos» y los verbos anotar / registrar | Usuario |
 | Tamaño mínimo, área de respeto y fondos del logo | Usuario o especialista |
 | Variante de logo rojo sobre crema | Usuario |
 | Misión, valores, personalidad, posicionamiento y voz | Usuario |
 | Amarillo sobre crema en la O del logo y contorno del botón rojo en oscuro (sección 4) | Usuario |
-| Estilo de fotografía e ilustración; emoji | Usuario o especialista |
+| Fotografía HD auténtica de comercios panameños y personas chino-panameñas, con autorización/licencia | Requisito aprobado; fuentes concretas aún por verificar |
+| Estilo de ilustración y uso de emoji | Usuario |
 | Escala tipográfica y de espaciado como tokens | Desarrollo, con visto bueno |
 | Contratar branding externo | Usuario (ver `BRANDING-HANDOFF.md`) |
