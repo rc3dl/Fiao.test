@@ -7,9 +7,11 @@ import IconField from "@/components/shared/IconField";
 import PageHeading from "@/components/shared/PageHeading";
 import { cardStyle as card, muted, plainButton, yellowButton } from "@/components/shared/styles";
 import Note from "@/components/shared/Note";
+import SaveNotebook from "@/components/shared/SaveNotebook";
 import QueryState from "@/components/shared/QueryState";
 import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
+import { IS_NATIVE } from "@/native/useIsNative";
 import { useTour } from "@/tour/TourProvider";
 import { authClient } from "@/api/authClient";
 import { fetchSettings, saveSettings, LEDGER_KEYS } from "@/api/creditApi";
@@ -157,6 +159,7 @@ export default function Profile() {
 
           </div>
 
+          <div className="min-w-0 space-y-5">
           {/* Cuenta y dispositivo: lo que no hace falta "guardar" */}
           <section data-tour="profile-account" className="min-w-0 rounded-[28px] p-5 sm:p-7" style={card}>
             <h2 className="mb-2 text-lg font-bold" style={{ color: "var(--text)" }}>{t("Account")}</h2>
@@ -187,6 +190,8 @@ export default function Profile() {
               <LogOut className="h-4 w-4" aria-hidden="true" /> {t("Log out")}
             </button>
           </section>
+          {!IS_NATIVE && <SaveNotebook />}
+          </div>
           </div>
         </div>
       </main>

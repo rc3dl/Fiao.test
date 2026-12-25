@@ -1,8 +1,11 @@
 // Crea un archivo de Excel (.xlsx) sin instalar ninguna librería.
 // Un .xlsx es un ZIP con unos cuantos archivos XML; aquí se arman a mano.
 
-// Estilos de celda disponibles: S.normal, S.bold, S.money, S.title
-export const S = { normal: 0, bold: 1, money: 2, title: 3 };
+// Estilos de celda disponibles: S.normal, S.bold, S.money, S.title, S.head (encabezado de tabla) y S.date
+export const S = { normal: 0, bold: 1, money: 2, title: 3, head: 4, date: 5 };
+
+// "2026-12-25" -> celda de fecha de verdad, para que Excel la ordene y la filtre. Excel cuenta días desde 1899-12-30.
+export const dateCell = (ymd) => (ymd ? { v: Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / 86400000), s: S.date } : null);
 
 const encoder = new TextEncoder();
 
@@ -106,16 +109,18 @@ function colName(index) {
   return name;
 }
 
+// Excel admite hasta 32 767 caracteres por celda.
 // Una celda puede ser: texto, número, null (vacía) o { v: valor, s: S.estilo }
 function cellXml(cell, ref) {
   if (cell === null || cell === undefined || cell === "") return "";
   const { v, s = S.normal } = typeof cell === "object" ? cell : { v: cell };
   const style = s ? ` s="${s}"` : "";
   if (typeof v === "number" && Number.isFinite(v)) return `<c r="${ref}"${style}><v>${v}</v></c>`;
-  return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${esc(String(v).slice(0, 32767))}</t></is></c>`;
 }
 
-function sheetXml(rows) {
+// table: la primera fila es el encabezado de una tabla. Se queda fija al bajar y lleva filtros.
+function sheetXml(rows, table = false) {
   const widths = [];
   rows.forEach((row) =>
     row.forEach((cell, c) => {
@@ -131,21 +136,23 @@ function sheetXml(rows) {
     .map((row, r) => `<row r="${r + 1}">${row.map((cell, c) => cellXml(cell, `${colName(c)}${r + 1}`)).join("")}</row>`)
     .join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${data}</sheetData></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${table ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : ""}${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${data}</sheetData>${table ? `<autoFilter ref="A1:${colName(rows[0].length - 1)}${rows.length}"/>` : ""}</worksheet>`;
 }
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;B/. &quot;#,##0.00"/></numFmts>
-<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>
-<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+<numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;B/. &quot;#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB91C1C"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="4">
+<cellXfs count="6">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -153,7 +160,7 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 // Nombres de hoja válidos para Excel: máximo 31 caracteres y sin  [ ] : * ? / \
 const sheetName = (name, i) => String(name || `Sheet${i + 1}`).replace(/[[\]:*?/\\]/g, " ").trim().slice(0, 31) || `Sheet${i + 1}`;
 
-// sheets = [{ name: "Summary", rows: [[celda, celda], ...] }, ...]  ->  Uint8Array con el archivo .xlsx
+// sheets = [{ name: "Summary", rows: [[celda, celda], ...], table?: true }, ...]  ->  Uint8Array con el archivo .xlsx
 export function buildXlsx(sheets) {
   const n = sheets.length;
   const files = [
@@ -184,7 +191,7 @@ export function buildXlsx(sheets) {
         .join("")}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
     },
     { name: "xl/styles.xml", data: STYLES },
-    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) })),
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows, s.table) })),
   ];
   return zip(files);
 }

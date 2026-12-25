@@ -242,7 +242,7 @@ export function pageWindow(page, pages, max = 5) {
 }
 
 // Descripciones que pone la app, en español (el archivo no usa el diccionario de la pantalla).
-const ES_DESCRIPTIONS = {
+export const ES_DESCRIPTIONS = {
   "Payment in full": "Pago total",
   "Partial payment": "Abono parcial",
   "Marked as paid": "Marcado como pagado",

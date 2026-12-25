@@ -1,6 +1,8 @@
 // Descargar el reporte como Excel o como PDF, todo dentro del navegador (gratis, sin servidor).
-import { buildXlsx, S } from "@/lib/xlsxWriter";
+import { buildXlsx, dateCell, S } from "@/lib/xlsxWriter";
 import { truncate } from "@/lib/reports";
+
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 const cents = (n) => Math.round(Number(n) * 100) / 100;
 
@@ -32,13 +34,17 @@ export function exportExcel(tables, filename, save = downloadBlob) {
     {
       name: tables.labels?.transactions || "Transactions",
       rows: [
-        tables.headers.map((v) => ({ v, s: S.bold })),
-        ...tables.rows.map((r) => r.cells.map((cell, i) => (i === 4 ? { v: cents(cell), s: S.money } : cell))),
+        tables.headers.map((v) => ({ v, s: S.head })),
+        ...tables.rows.map((r) => r.cells.map((cell, i) => (i === 0 ? dateCell(cell) : i === 4 ? { v: cents(cell), s: S.money } : cell))),
       ],
+      table: true,
     },
   ]);
-  return save(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), filename);
+  return save(new Blob([bytes], { type: XLSX }), filename);
 }
+
+// "Guardar mi libreta": sheets sale de notebookSheets (notebook.js).
+export const exportNotebook = (sheets, filename) => downloadBlob(new Blob([buildXlsx(sheets)], { type: XLSX }), filename);
 
 // ---------------------------------------------------------------------- PDF
 // Dibuja el reporte en un documento jsPDF (hoja A4, medidas en puntos).

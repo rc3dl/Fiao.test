@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Chip from "@/components/shared/Chip";
 import PageHeading from "@/components/shared/PageHeading";
+import SaveNotebook from "@/components/shared/SaveNotebook";
 import QueryState from "@/components/shared/QueryState";
 import StatusBadge from "@/components/shared/StatusBadge";
 import DebtBar from "@/components/shared/DebtBar";
@@ -345,6 +346,7 @@ export default function Reports() {
             </>
             )}
           </QueryState>
+          {!IS_NATIVE && <SaveNotebook className="mt-5" />}
         </div>
       </main>
 

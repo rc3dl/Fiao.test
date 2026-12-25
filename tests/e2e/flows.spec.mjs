@@ -70,6 +70,19 @@ test("el recorrido rápido llega hasta el final enseñando la cuenta de un clien
   await expect(card).toHaveCount(0);
 });
 
+test("guardar mi libreta: baja un Excel cuya deuda es la del panel", async ({ page }) => {
+  await signIn(page);
+  const total = page.locator("[data-tour=dash-stats] .fiao-marker").first();
+  await expect(total).toContainText("B/.");
+  const owed = await total.innerText();
+  await page.goto("/profile");
+  const button = page.getByRole("button", { name: "Descargar mi libreta" });
+  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(file.suggestedFilename()).toMatch(/^fiao-libreta-\d{4}-\d\d-\d\d\.xlsx$/);
+  if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/libreta.xlsx`);
+  await expect(page.getByText(`Las deudas del archivo suman ${owed}`)).toBeVisible();
+});
+
 test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) => {
   await signIn(page);
   await page.goto("/products");
@@ -109,6 +122,19 @@ test.describe("con fallos de red", () => {
     await page.reload(); // la cuenta abierta va en la dirección: recargar no la pierde
     await expect(history(page).locator("li")).toHaveCount(2);
     await expect(cardDebt(page)).toContainText("12.00");
+  });
+
+  test("la libreta no se descarga si una parte no se pudo leer", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/profile");
+    const button = page.getByRole("button", { name: "Descargar mi libreta" });
+    await button.waitFor();
+    const files = [];
+    page.on("download", (file) => files.push(file));
+    await fail({ match: "GET /rest/v1/products", action: "status", status: 500, times: -1 });
+    await button.click();
+    await expect(page.locator("section").filter({ has: button }).getByRole("alert")).toBeVisible({ timeout: 20_000 });
+    expect(files).toEqual([]);
   });
 
   test("un fallo del servidor no muestra una lista vacía ni cierra la sesión", async ({ page }) => {
@@ -282,6 +308,7 @@ test("la tienda escrita en el mapa de la portada ya está puesta al configurar l
 
 test("el enlace para cambiar la contraseña abre el formulario aunque Supabase lo deje en la portada", async ({ page }) => {
   await signIn(page);
+  await page.waitForLoadState("networkidle"); // el panel apunta en la cuenta que ya vio el recorrido: borrarle la sesión a medias da un error ajeno a la prueba
   const session = await page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
     const saved = JSON.parse(localStorage.getItem(key));

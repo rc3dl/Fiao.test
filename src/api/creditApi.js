@@ -47,11 +47,12 @@ function buildLedger(clientRows, entryRows, settings) {
   }
   const names = {};
   const clients = [];
+  const archived = []; // no salen en las pantallas, pero su historial es parte de la libreta
   for (const c of clientRows) {
     names[c.id] = c.name;
-    if (!c.archived) clients.push({ ...c, ...computeClientStats(byClient.get(c.id) || []) });
+    (c.archived ? archived : clients).push({ ...c, ...computeClientStats(byClient.get(c.id) || []) });
   }
-  return { clients, entries: entryRows, names, settings };
+  return { clients, archived, entries: entryRows, names, settings };
 }
 
 async function fetchLedgerRemote() {
