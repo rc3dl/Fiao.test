@@ -1,4 +1,5 @@
 // Recorridos completos en el navegador: lo que hace el tendero cada día, y lo que pasa cuando falla la red.
+import { readFile } from "node:fs/promises";
 import { calls, expect, fail, signIn, test } from "./helpers.mjs";
 
 const CREDIT = "/rest/v1/credit_entries";
@@ -81,6 +82,34 @@ test("guardar mi libreta: baja un Excel cuya deuda es la del panel", async ({ pa
   expect(file.suggestedFilename()).toMatch(/^fiao-libreta-\d{4}-\d\d-\d\d\.xlsx$/);
   if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/libreta.xlsx`);
   await expect(page.getByText(`Las deudas del archivo suman ${owed}`)).toBeVisible();
+});
+
+test("informes: el PDF y el Excel llevan quién debe, y un nombre en chino no los rompe", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/credit?new=fiado");
+  await page.getByRole("button", { name: "Nuevo cliente" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("Ramón Batista").fill("陈美玲 Chen");
+  await dialog.locator("button[type=submit]").click();
+  await page.locator("#fiado-amount").fill("12.5");
+  await form(page).locator("button[type=submit]").click();
+  await expect(cardDebt(page)).toContainText("12.50");
+
+  await page.goto("/reports");
+  await page.getByRole("button", { name: "Este año" }).click();
+  const download = async (name, pattern) => {
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]);
+    expect(file.suggestedFilename()).toMatch(pattern);
+    if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/${file.suggestedFilename()}`);
+    return readFile(await file.path());
+  };
+  const pdf = (await download("Exportar PDF", /^fiao-informe-\d{4}-01-01-a-.*\.pdf$/)).toString("latin1");
+  expect(pdf.startsWith("%PDF-")).toBe(true);
+  expect(pdf.match(/\/Subtype \/Image/g).length).toBeGreaterThanOrEqual(2); // el logo y el nombre que las letras del PDF no traen
+  const excel = (await download("Exportar Excel", /^fiao-informe-.*\.xlsx$/)).toString("utf8");
+  expect(excel).toContain('<sheet name="Quién te debe"');
+  expect(excel).toContain("陈美玲 Chen");
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("cuenta clara: el detalle es opcional, no se guarda en el historial, y un pago deja constancia", async ({ page }) => {

@@ -1,6 +1,6 @@
 // Todos los cálculos de la pantalla Reports. Aquí no hay pantalla: solo reglas y números,
 // así se pueden probar aparte y se usan igual para la vista, el Excel y el PDF.
-import { addDays, allocatePayments, annotateEntries, dateInPanama, describeEntry, money, shortYmd, todayPanama } from "./credit.js";
+import { addDays, allocatePayments, annotateEntries, dateInPanama, describeEntry, rankDebtors, shortYmd, todayPanama } from "./credit.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 
@@ -131,6 +131,23 @@ export function filterLabel(clients, filter) {
   return c ? c.name : "Customer";
 }
 
+export const MISMATCH = "The accounts don't add up, so no file was created. Write to us from Contact.";
+
+// Dos clientes pueden llamarse igual: el segundo sale como "Ana (2)", siempre el mismo en todos los archivos.
+// people = todos los clientes de la cuenta, archivados incluidos. Devuelve Map(id -> nombre).
+export function distinctNames(people) {
+  const taken = new Set(people.map((c) => c.name));
+  const seen = new Set();
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name), "es") || String(a.id).localeCompare(String(b.id));
+  return new Map([...people].sort(byName).map((c) => {
+    let name = c.name;
+    if (seen.has(name)) for (let n = 2; taken.has(name); n += 1) name = `${c.name} (${n})`;
+    seen.add(name);
+    taken.add(name);
+    return [c.id, name];
+  }));
+}
+
 // ---------------------------------------------------------------------------
 // El reporte completo
 // ---------------------------------------------------------------------------
@@ -215,6 +232,8 @@ export function buildReport({ clients, entries, names = {}, from, to, filter = "
     .map((e) => ({
       id: e.id,
       date: day.get(e.id),
+      client_id: e.client_id,
+      due_date: e.due_date,
       name: names[e.client_id] || "Client",
       description: e.description || (e.kind === "pago" ? "Payment" : "Credit sale"),
       kind: e.kind,
@@ -224,7 +243,7 @@ export function buildReport({ clients, entries, names = {}, from, to, filter = "
 
   // Semántica: tarjetas de cartera (activeCredit, pending, overdue*) = saldo ACTUAL a la fecha `asOf`;
   // collected, issued, chart, breakdown y rows = actividad del período seleccionado.
-  return { range: { from, to }, asOf: today, cards, chart, breakdown, issued: sum(issuedList) / 100, rows };
+  return { range: { from, to }, asOf: today, cards, chart, breakdown, issued: sum(issuedList) / 100, rows, debtors: rankDebtors(scopedClients), distinct: distinctNames(Object.entries(names).map(([id, name]) => ({ id, name }))) };
 }
 
 // Páginas de la tabla de movimientos.
@@ -250,45 +269,69 @@ export const ES_DESCRIPTIONS = {
   "Credit sale": "Venta fiada",
 };
 
-// Los datos del reporte listos para Excel o PDF.
-export function reportTables(report, { filterLabel: customers = "All customers", language = "en" } = {}) {
-  const es = language === "es";
-  const c = report.cards;
-  const labels = es
-    ? { summary: "Resumen", transactions: "Transacciones", metric: "Indicador", value: "Valor", empty: "No hay movimientos en este período.", page: "Página" }
-    : { summary: "Summary", transactions: "Transactions", metric: "Metric", value: "Value", empty: "No transactions in this period.", page: "Page" };
-  const summary = [
-    { label: es ? "Te deben hoy" : "They owe you today", value: c.activeCredit },
-    { label: es ? "De eso, a tiempo" : "Of that, not due yet", value: c.pending },
-    { label: es ? "De eso, vencido" : "Of that, overdue", value: c.overdueAmount },
-    { label: es ? "Cobrado en el período" : "Collected in period", value: c.collected },
-    { label: es ? "Fiados registrados en el período" : "Credit issued in period", value: report.issued },
-  ].map((item) => ({ ...item, text: money(item.value) }));
-  summary.push({ label: es ? "Clientes" : "Customers", value: c.customers, text: String(c.customers) });
-  return {
-    title: es ? "FIA'O - Informe del negocio" : "FIA'O - Business Report",
-    subtitle: es
-      ? [`Período: ${report.range.from} a ${report.range.to}`, `Clientes: ${customers}`]
-      : [`Period: ${report.range.from} to ${report.range.to}`, `Customers: ${customers}`],
-    summary,
-    headers: es
-      ? ["Fecha", "Cliente", "Descripción", "Tipo", "Monto (B/.)", "Estado"]
-      : ["Date", "Customer", "Description", "Type", "Amount (B/.)", "Status"],
-    labels,
-    rows: report.rows.map((r) => {
-      const payment = r.kind === "pago";
-      const type = es ? (payment ? "Abono" : "Fiado") : (payment ? "Payment" : "Credit");
-      const description = describeEntry(r, (text) => (es ? ES_DESCRIPTIONS[text] || text : text));
-      const status = es ? ({ Paid: "Pagado", Pending: "Pendiente", Overdue: "Vencido" }[r.status] || r.status) : r.status;
-      return {
-        cells: [r.date, r.name, description, type, payment ? -r.amount : r.amount, status],
-        text: [r.date, r.name, description, type, (payment ? "- " : "") + money(r.amount), status],
-      };
-    }),
-  };
-}
+const FILE_TEXTS = {
+  es: {
+    title: "Informe del negocio", period: "Período", to: "a", customers: "Clientes", made: "Creado", readAt: "Datos al",
+    unsent: "Cambios de este teléfono sin confirmar (incluidos)", rejected: "Cambios rechazados (no incluidos)",
+    owed: "Te deben al {date}", onTime: "A tiempo", overdue: "Vencido", inPeriod: "En este período", collected: "Cobrado", issued: "Fiado", count: "Clientes en el informe",
+    summary: "Resumen", debtors: "Quién te debe", noDebtors: "Nadie te debe.", movements: "Movimientos", noMovements: "No hay movimientos en este período.",
+    debtorHeads: ["Cliente", "Vencido", "Debe"], heads: ["Fecha", "Cliente", "Tipo", "Descripción", "Fiado", "Abono", "Vence", "Estado"],
+    total: "Total", page: "Página {page} de {pages}", credit: "Fiado", payment: "Abono", status: { Paid: "Pagado", Pending: "Pendiente", Overdue: "Vencido" },
+  },
+  en: {
+    title: "Business report", period: "Period", to: "to", customers: "Customers", made: "Created", readAt: "Data as of",
+    unsent: "Changes on this phone not confirmed yet (included)", rejected: "Rejected changes (not included)",
+    owed: "They owe you on {date}", onTime: "Not due yet", overdue: "Overdue", inPeriod: "In this period", collected: "Collected", issued: "Credit issued", count: "Customers in the report",
+    summary: "Summary", debtors: "Who owes you", noDebtors: "Nobody owes you.", movements: "Transactions", noMovements: "No transactions in this period.",
+    debtorHeads: ["Customer", "Overdue", "Owes"], heads: ["Date", "Customer", "Type", "Description", "Credit", "Payment", "Due", "Status"],
+    total: "Total", page: "Page {page} of {pages}", credit: "Credit", payment: "Payment", status: { Paid: "Paid", Pending: "Pending", Overdue: "Overdue" },
+  },
+};
 
-export function truncate(text, max) {
-  const s = String(text ?? "");
-  return s.length <= max ? s : `${s.slice(0, Math.max(0, max - 3))}...`;
+// "2026-12-25" -> "25/12/2026"
+export const longYmd = (ymd) => ymd.split("-").reverse().join("/");
+
+// La copia del teléfono se renueva sin refrescar la pantalla: el archivo dice la fecha más antigua, nunca una más nueva que lo que lleva.
+export const oldestRead = (...times) => {
+  const known = times.filter(Boolean).map((time) => new Date(time).getTime());
+  return known.length ? Math.min(...known) : null;
+};
+
+// Los datos del reporte listos para Excel o PDF. Si las listas no suman lo mismo que el resumen, no hay archivo.
+//   sync = { readAt, unsent, rejected }: de cuándo son los datos y qué le falta confirmar a este teléfono
+export function reportTables(report, { filterLabel: customers = "All customers", language = "en", store = "", now = new Date(), sync = null } = {}) {
+  const text = FILE_TEXTS[language === "es" ? "es" : "en"];
+  const c = report.cards;
+  const nameOf = (id, name) => report.distinct.get(id) || name;
+  const debtors = report.debtors.map((d) => ({ name: nameOf(d.id, d.name), overdue: d.overdue, balance: d.balance }));
+  const rows = report.rows.map((r) => {
+    const paid = r.kind === "pago";
+    return {
+      date: r.date, name: nameOf(r.client_id, r.name), type: paid ? text.payment : text.credit,
+      description: describeEntry(r, (label) => (language === "es" ? ES_DESCRIPTIONS[label] || label : label)),
+      credit: paid ? null : r.amount, payment: paid ? r.amount : null,
+      due: paid ? null : r.due_date || null, status: paid ? "" : text.status[r.status], overdue: r.status === "Overdue",
+    };
+  });
+  const sum = (list, key) => list.reduce((total, item) => total + toCents(item[key]), 0);
+  const same = (list, key, value) => sum(list, key) === toCents(value);
+  if (!same(debtors, "balance", c.activeCredit) || !same(debtors, "overdue", c.overdueAmount) || !same(rows, "credit", report.issued) || !same(rows, "payment", c.collected)) {
+    throw new Error(MISMATCH);
+  }
+  const clock = new Intl.DateTimeFormat(language === "es" ? "es-PA" : "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
+  // Intl separa la hora con espacios especiales que las letras del PDF no traen
+  const when = (value) => clock.format(new Date(value)).replace(/\s/g, " ");
+  return {
+    text, store, debtors, rows,
+    period: `${longYmd(report.range.from)} ${text.to} ${longYmd(report.range.to)}`,
+    info: [
+      [text.customers, customers],
+      [text.made, when(now)],
+      sync?.readAt && [text.readAt, when(sync.readAt)],
+      sync?.unsent > 0 && [text.unsent, String(sync.unsent)],
+      sync?.rejected > 0 && [text.rejected, String(sync.rejected)],
+    ].filter(Boolean),
+    owedTitle: text.owed.replace("{date}", longYmd(report.asOf)),
+    owed: c.activeCredit, onTime: c.pending, overdue: c.overdueAmount, collected: c.collected, issued: report.issued, customers: c.customers,
+  };
 }

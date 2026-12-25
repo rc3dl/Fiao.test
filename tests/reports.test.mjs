@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReport, presetRange, previousRange, percentages, percentChange, allowedClientIds, paginate } from "../src/lib/reports.js";
+import { buildReport, presetRange, previousRange, percentages, percentChange, allowedClientIds, paginate, reportTables, MISMATCH, oldestRead } from "../src/lib/reports.js";
+import { drawReportPdf } from "../src/lib/reportPdf.js";
+import { reportSheets } from "../src/lib/reportSheets.js";
+import { buildXlsx } from "../src/lib/xlsxWriter.js";
+import { jsPDF } from "jspdf";
 import { computeClientStats } from "../src/lib/credit.js";
 
 const TODAY = "2026-11-14";
@@ -77,4 +81,80 @@ test("paginación", () => {
   assert.equal(paginate(rows, 3).items.length, 3);
   assert.equal(paginate(rows, 99).page, 3);
   assert.equal(paginate([], 1).from, 0);
+});
+
+// --- El archivo que se descarga: tiene que decir lo mismo que la pantalla
+const names = { c1: "Ana", c2: "Ana", c3: "Zoila", c9: "Archivado" };
+const named = (extra = {}) => buildReport({ clients: mkClients().map((c) => ({ ...c, name: names[c.id] })), entries, names, from: "2026-11-01", to: TODAY, today: TODAY, ...extra });
+const v = (cell) => (cell && typeof cell === "object" ? cell.v : cell);
+
+test("archivo: quién te debe suma lo del resumen, y fiado y abono van en columnas separadas", () => {
+  const tables = reportTables(named(), { language: "es", store: "Tienda", now: new Date("2026-11-15T02:00:00Z"), sync: { readAt: "2026-11-14T15:00:00Z", unsent: 2, rejected: 0 } });
+  assert.equal(tables.owedTitle, "Te deben al 14/11/2026");
+  assert.deepEqual(tables.debtors, [{ name: "Ana", overdue: 25, balance: 25 }, { name: "Ana (2)", overdue: 0, balance: 25 }]);
+  assert.deepEqual(tables.rows.map((r) => [r.name, r.credit, r.payment, r.due]), [["Ana", null, 5, null], ["Ana (2)", 25, null, "2026-11-25"]]);
+  assert.ok(tables.info.some(([label, value]) => label === "Datos al" && value.includes("14 de noviembre")));
+  assert.ok(tables.info.some(([label, value]) => label.startsWith("Cambios de este teléfono") && value === "2"));
+  const [, debtors, moves] = reportSheets(tables).map((s) => s.rows.slice(1).map((r) => r.map(v)));
+  assert.equal(debtors.reduce((s, r) => s + r[2], 0), 50);
+  assert.deepEqual(moves.map((r) => [r[4], r[5]]), [[null, 5], [25, null]]);
+  const xml = new TextDecoder().decode(buildXlsx(reportSheets(tables)));
+  assert.match(xml, /<worksheet[^>]*><sheetPr><pageSetUpPr fitToPage="1"\/><\/sheetPr><sheetViews>/);
+  assert.match(xml, /<autoFilter[^>]*\/><pageSetup [^>]*\/><\/worksheet>/);
+});
+
+test("archivo: el homónimo conserva su nombre aunque se filtre, y si algo no cuadra no hay archivo", () => {
+  assert.equal(reportTables(named({ filter: "client:c2" }), { language: "es" }).debtors[0].name, "Ana (2)");
+  assert.equal(reportTables(named({ filter: "status:On Time" }), { language: "en" }).debtors.length, 0);
+  const wrong = named();
+  wrong.cards.activeCredit += 0.01;
+  assert.throws(() => reportTables(wrong), { message: MISMATCH });
+  const less = named();
+  less.rows.pop();
+  assert.throws(() => reportTables(less), { message: MISMATCH });
+});
+
+test("archivo: «Datos al» es la lectura más antigua entre la copia del teléfono y la pantalla", () => {
+  const ten = Date.parse("2026-11-14T15:00:00Z");
+  assert.equal(oldestRead("2026-11-14T15:05:00Z", ten), ten);
+  assert.equal(oldestRead("2026-11-14T14:00:00Z", ten), Date.parse("2026-11-14T14:00:00Z"));
+  assert.equal(oldestRead(null, ten), ten);
+  assert.equal(oldestRead(undefined, 0), null);
+});
+
+test("archivo PDF: un importe de siete cifras no pisa la columna de al lado", () => {
+  const list = [e("a", "c1", "fiado", 1000000, "2026-11-10T15:00:00Z", "2026-11-25"), e("b", "c1", "pago", 1000000, "2026-11-11T15:00:00Z")];
+  const client = { id: "c1", name: "Ana", created_at: "2026-09-01T00:00:00Z", ...computeClientStats(list, TODAY) };
+  const doc = new jsPDF({ unit: "pt", format: "letter" });
+  const lines = new Map();
+  const text = doc.text.bind(doc);
+  doc.text = (value, x, y) => {
+    lines.set(y, [...(lines.get(y) ?? []), [x, x + doc.getTextWidth(value), value]]);
+    return text(value, x, y);
+  };
+  drawReportPdf(doc, reportTables(buildReport({ clients: [client], entries: list, names: { c1: "Ana" }, from: "2026-11-01", to: TODAY, today: TODAY }), { language: "es" }));
+  for (const line of lines.values()) {
+    line.sort((a, b) => a[0] - b[0]);
+    line.slice(1).forEach((part, i) => assert.ok(part[0] >= line[i][1], `${line[i][2]} pisa ${part[2]}`));
+  }
+});
+
+test("archivo PDF: vacío, un movimiento y 500, con textos largos, sin salirse de la página", () => {
+  const page = { width: 612, height: 792 };
+  for (const count of [0, 1, 500]) {
+    const list = Array.from({ length: count }, (_, i) => ({ ...e(`x${i}`, "c1", "fiado", 1.1, "2026-11-10T15:00:00Z", "2026-11-25"), description: i % 3 ? "Arroz" : "Sin-espacios".repeat(20) }));
+    const client = { id: "c1", name: "Un nombre larguísimo ".repeat(6), created_at: "2026-09-01T00:00:00Z", ...computeClientStats(list, TODAY) };
+    const report = buildReport({ clients: [client], entries: list, names: { c1: client.name }, from: "2026-11-01", to: TODAY, today: TODAY });
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    const drawn = [];
+    const text = doc.text.bind(doc);
+    doc.text = (value, x, y, ...rest) => {
+      drawn.push(value);
+      assert.ok(x >= 40 && x + doc.getTextWidth(value) <= page.width - 39 && y > 0 && y < page.height - 20, `${value} en ${x},${y}`);
+      return text(value, x, y, ...rest);
+    };
+    drawReportPdf(doc, reportTables(report, { language: "es" }));
+    assert.equal(drawn.filter((value) => value === "10/11/2026").length, count);
+    assert.ok(count < 500 ? doc.getNumberOfPages() === 1 : doc.getNumberOfPages() > 10);
+  }
 });

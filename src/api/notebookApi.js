@@ -15,7 +15,7 @@ export async function fetchNotebook() {
 }
 
 // En Android los datos pueden venir de la copia del teléfono, con sus cambios encima: el archivo tiene que decirlo.
-function syncState(fresh) {
+export function syncState(fresh) {
   const { ops, pulledAt } = getSyncSnapshot();
   const count = (...statuses) => ops.filter((o) => statuses.includes(o.status) && !["reminder.log", "profile.update"].includes(o.type)).length;
   return { readAt: fresh ? null : pulledAt, unsent: count("pending", "syncing", "conflict"), rejected: count("rejected") };

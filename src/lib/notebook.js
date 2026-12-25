@@ -1,11 +1,11 @@
 // "Guardar mi libreta": toda la cuenta en hojas de Excel, para leerla y conservarla. No es un archivo para restaurar.
 import { allocatePayments, annotateEntries, dateInPanama, describeEntry } from "./credit.js";
-import { ES_DESCRIPTIONS } from "./reports.js";
+import { distinctNames, ES_DESCRIPTIONS, MISMATCH } from "./reports.js";
 import { dateCell, S } from "./xlsxWriter.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 export const INCOMPLETE = "The notebook could not be read complete, so no file was created. Try again.";
-export const MISMATCH = "The accounts don't add up, so no file was created. Write to us from Contact.";
+export { MISMATCH };
 
 const TEXTS = {
   es: {
@@ -48,16 +48,7 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
 
   const amount = (n) => ({ v: toCents(n) / 100, s: S.money });
   const head = (titles) => titles.map((v) => ({ v, s: S.head }));
-  // Dos clientes pueden llamarse igual: el segundo sale como "Ana (2)" en todas las hojas.
-  const taken = new Set(people.map((c) => c.name));
-  const seen = new Set();
-  const names = new Map(people.map((c) => {
-    let name = c.name;
-    if (seen.has(name)) for (let n = 2; taken.has(name); n += 1) name = `${c.name} (${n})`;
-    seen.add(name);
-    taken.add(name);
-    return [c.id, name];
-  }));
+  const names = distinctNames(people);
   const phoneOf = new Map(people.map((c) => [c.id, c.phone]));
   const without = (row, column) => (phones ? row : row.filter((_, i) => i !== column)); // quita la columna del teléfono
   const firstDue = (list) => allocatePayments(list).filter((f) => f.remaining > 0 && f.entry.due_date).map((f) => f.entry.due_date).sort()[0];

@@ -120,7 +120,8 @@ function cellXml(cell, ref) {
 }
 
 // table: la primera fila es el encabezado de una tabla. Se queda fija al bajar y lleva filtros.
-function sheetXml(rows, table = false) {
+// landscape: al imprimir sale apaisada y cabe a lo ancho.
+function sheetXml({ rows, table = false, landscape = false }) {
   const widths = [];
   rows.forEach((row) =>
     row.forEach((cell, c) => {
@@ -136,7 +137,7 @@ function sheetXml(rows, table = false) {
     .map((row, r) => `<row r="${r + 1}">${row.map((cell, c) => cellXml(cell, `${colName(c)}${r + 1}`)).join("")}</row>`)
     .join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${table ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : ""}${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${data}</sheetData>${table ? `<autoFilter ref="A1:${colName(rows[0].length - 1)}${rows.length}"/>` : ""}</worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${landscape ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ""}${table ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : ""}${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${data}</sheetData>${table ? `<autoFilter ref="A1:${colName(rows[0].length - 1)}${rows.length}"/>` : ""}${landscape ? '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' : ""}</worksheet>`;
 }
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -160,7 +161,7 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 // Nombres de hoja válidos para Excel: máximo 31 caracteres y sin  [ ] : * ? / \
 const sheetName = (name, i) => String(name || `Sheet${i + 1}`).replace(/[[\]:*?/\\]/g, " ").trim().slice(0, 31) || `Sheet${i + 1}`;
 
-// sheets = [{ name: "Summary", rows: [[celda, celda], ...], table?: true }, ...]  ->  Uint8Array con el archivo .xlsx
+// sheets = [{ name: "Summary", rows: [[celda, celda], ...], table?: true, landscape?: true }, ...]  ->  Uint8Array con el archivo .xlsx
 export function buildXlsx(sheets) {
   const n = sheets.length;
   const files = [
@@ -191,7 +192,7 @@ export function buildXlsx(sheets) {
         .join("")}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
     },
     { name: "xl/styles.xml", data: STYLES },
-    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows, s.table) })),
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) })),
   ];
   return zip(files);
 }

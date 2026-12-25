@@ -1,10 +1,9 @@
 // Descargar el reporte como Excel o como PDF, todo dentro del navegador (gratis, sin servidor).
-import { buildXlsx, dateCell, S } from "@/lib/xlsxWriter";
-import { truncate } from "@/lib/reports";
+import { reportSheets } from "@/lib/reportSheets";
+import { withBase } from "@/lib/withBase";
+import { buildXlsx } from "@/lib/xlsxWriter";
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-const cents = (n) => Math.round(Number(n) * 100) / 100;
 
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -20,27 +19,7 @@ export function downloadBlob(blob, filename) {
 // -------------------------------------------------------------------- Excel
 // save: cómo se entrega el archivo. En la web se descarga; en Android, Informes pasa el menú "Compartir".
 export function exportExcel(tables, filename, save = downloadBlob) {
-  const bytes = buildXlsx([
-    {
-      name: tables.labels?.summary || "Summary",
-      rows: [
-        [{ v: tables.title, s: S.title }],
-        ...tables.subtitle.map((line) => [line]),
-        [],
-        [{ v: tables.labels?.metric || "Metric", s: S.bold }, { v: tables.labels?.value || "Value", s: S.bold }],
-        ...tables.summary.map((s) => [s.label, ["Customers", "Clientes"].includes(s.label) ? s.value : { v: cents(s.value), s: S.money }]),
-      ],
-    },
-    {
-      name: tables.labels?.transactions || "Transactions",
-      rows: [
-        tables.headers.map((v) => ({ v, s: S.head })),
-        ...tables.rows.map((r) => r.cells.map((cell, i) => (i === 0 ? dateCell(cell) : i === 4 ? { v: cents(cell), s: S.money } : cell))),
-      ],
-      table: true,
-    },
-  ]);
-  return save(new Blob([bytes], { type: XLSX }), filename);
+  return save(new Blob([buildXlsx(reportSheets(tables))], { type: XLSX }), filename);
 }
 
 // "Guardar mi libreta": sheets sale de notebookSheets (notebook.js).
@@ -48,96 +27,26 @@ export async function exportNotebook(sheets, filename, /** @type {(blob: Blob, n
   await save(new Blob([buildXlsx(sheets)], { type: XLSX }), filename);
 }
 
-// ---------------------------------------------------------------------- PDF
-// Dibuja el reporte en un documento jsPDF (hoja A4, medidas en puntos).
-export function drawReportPdf(doc, tables) {
-  const left = 40;
-  const right = 555;
-  const bottom = 790;
-  const cols = [
-    { title: tables.headers[0], x: left, max: 11 },
-    { title: tables.headers[1], x: 105, max: 20 },
-    { title: tables.headers[2], x: 215, max: 30 },
-    { title: tables.headers[5], x: 375, max: 10 },
-    { title: tables.headers[4], x: right, max: Infinity, align: "right" },
-  ];
-  const pick = [0, 1, 2, 5, 4]; // qué celda va en cada columna
-  let y = 50;
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(tables.title, left, y);
-  y += 22;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  for (const line of tables.subtitle) {
-    doc.text(line, left, y);
-    y += 14;
-  }
-  y += 10;
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text(tables.labels?.summary || "Summary", left, y);
-  y += 8;
-  doc.setDrawColor(200);
-  doc.line(left, y, right, y);
-  y += 16;
-  doc.setFontSize(10);
-  for (const s of tables.summary) {
-    doc.setFont("helvetica", "normal");
-    doc.text(s.label, left, y);
-    doc.setFont("helvetica", "bold");
-    doc.text(s.text, right, y, { align: "right" });
-    y += 16;
-  }
-  y += 14;
-
-  const header = () => {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    for (const c of cols) doc.text(c.title, c.x, y, c.align ? { align: c.align } : undefined);
-    y += 6;
-    doc.setDrawColor(200);
-    doc.line(left, y, right, y);
-    y += 14;
-  };
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text(tables.labels?.transactions || "Transactions", left, y);
-  y += 16;
-  header();
-
-  if (tables.rows.length === 0) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text(tables.labels?.empty || "No transactions in this period.", left, y);
-  }
-  for (const row of tables.rows) {
-    if (y > bottom) {
-      doc.addPage();
-      y = 50;
-      header();
-    }
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    cols.forEach((c, i) => doc.text(truncate(row.text[pick[i]], c.max), c.x, y, c.align ? { align: c.align } : undefined));
-    y += 16;
-  }
-
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) {
-    doc.setPage(p);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text(`${tables.labels?.page || "Page"} ${p} ${tables.labels?.page === "Página" ? "de" : "of"} ${pages}`, right, 820, { align: "right" });
+// El logo se dibuja a partir del mismo archivo que usa la app. Si no carga, el informe sale con el nombre escrito.
+async function loadLogo() {
+  try {
+    const image = new Image();
+    image.src = withBase("/fiao-logo.svg");
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 621;
+    canvas.height = 180;
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png");
+  } catch {
+    return null;
   }
 }
 
 export async function exportPdf(tables, filename, save = downloadBlob) {
-  const { jsPDF } = await import("jspdf"); // se carga solo cuando se pulsa el botón
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
-  drawReportPdf(doc, tables);
+  // Se cargan solo cuando se pulsa el botón
+  const [{ jsPDF }, { drawReportPdf }] = await Promise.all([import("jspdf"), import("@/lib/reportPdf")]);
+  const doc = new jsPDF({ unit: "pt", format: "letter" }); // carta: el papel de uso común en Panamá
+  drawReportPdf(doc, tables, await loadLogo());
   await save(doc.output("blob"), filename);
 }
