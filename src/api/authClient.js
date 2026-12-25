@@ -1,6 +1,6 @@
 
 import { supabase } from "@/api/supabaseClient";
-import { SUPABASE_CONFIGURED, APP_URL, NATIVE_REDIRECT } from "@/lib/env";
+import { SUPABASE_CONFIGURED, APP_URL } from "@/lib/env";
 import { OAUTH_STARTED_KEY } from "@/lib/oauthReturn";
 import { clearStoredSession, isNetworkError, isTransientError, readStoredSession } from "@/lib/network";
 import { ApiError, OFFLINE_MESSAGE, SERVER_MESSAGE, SESSION_MESSAGE, toApiError, unwrap } from "@/lib/apiError";
@@ -220,7 +220,7 @@ export const authClient = {
     if (!OAUTH_PROVIDERS.has(provider)) throw new ApiError("This sign-in method is not available.");
 
     // Android: Google usa Credential Manager y entrega el ID token directamente a Supabase.
-    // Los demás proveedores conservan el flujo OAuth actual.
+    // Los demás proveedores pasan por el navegador del teléfono, con PKCE.
     if (IS_NATIVE && provider === "google") {
       const { loginWithGoogleNative } = await import("@/native/googleAuth");
       await loginWithGoogleNative(returnTo);
@@ -230,16 +230,12 @@ export const authClient = {
     if (IS_NATIVE) {
       // Android: los demás proveedores OAuth se abren en el navegador del sistema.
       // Supabase devuelve a la app por NATIVE_REDIRECT (lo recibe src/native/native.js).
-      const nativeOptions = { redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true };
-      if (provider === "azure") nativeOptions.scopes = "email";
-      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: nativeOptions,
-      });
+      const { startOAuth } = await import("@/native/oauthPkce");
+      const { url, error: oauthError } = await startOAuth(provider);
       fail(oauthError);
       const { Browser } = await import("@capacitor/browser");
       localStorage.setItem(OAUTH_STARTED_KEY, String(Date.now())); // native.js solo acepta un retorno que se pidió aquí
-      await Browser.open({ url: data.url });
+      await Browser.open({ url });
       return;
     }
 
@@ -257,6 +253,7 @@ export const authClient = {
   async logout(redirectUrl) {
     const userId = readStoredSession()?.user?.id;
     if (IS_NATIVE && userId) await wipeOnLogout(userId).catch(() => {});
+    if (IS_NATIVE) await import("@/native/oauthPkce").then((m) => m.forgetOAuth()).catch(() => {});
     const { error } = await supabase.auth.signOut().catch((e) => ({ error: e }));
     if (error) clearStoredSession();
 

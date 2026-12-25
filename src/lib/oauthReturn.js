@@ -1,4 +1,4 @@
-// Lectura estricta del enlace con el que vuelve el inicio de sesión de Google a la app Android.
+// Lectura estricta del enlace con el que vuelve el inicio de sesión de un proveedor a la app Android.
 // Puro: no toca la red ni el navegador. Nunca devuelve tokens dentro de mensajes de error.
 
 // ¿Este teléfono pidió entrar hace poco? Cualquier app puede abrir un enlace com.fiao.panama://auth, también con la sesión
@@ -11,7 +11,8 @@ export function isOAuthExpected(startedAt, now = Date.now()) {
 }
 
 // Devuelve { kind: "ignore" } si el enlace no es el de retorno esperado,
-// { kind: "error", message } si el proveedor informó un fallo, o { kind: "session", access_token, refresh_token }.
+// { kind: "code", code } con el código de un solo uso, o { kind: "error" } si el proveedor informó un fallo.
+// Un enlace que trae una sesión ya hecha (tokens) no se acepta: FIA'O no la pidió así.
 export function parseNativeAuthReturn(raw, redirect = "com.fiao.panama://auth") {
   let url;
   let expected;
@@ -25,15 +26,8 @@ export function parseNativeAuthReturn(raw, redirect = "com.fiao.panama://auth") 
   if (url.protocol !== expected.protocol || url.host !== expected.host || url.username || url.password || url.port) return { kind: "ignore" };
   if (url.pathname !== "" && url.pathname !== "/") return { kind: "ignore" };
 
-  const params = new URLSearchParams(url.hash.replace(/^#/, "") || url.search.replace(/^\?/, ""));
-  if (params.get("error")) return { kind: "error", message: params.get("error_description") || params.get("error") };
-
-  // Supabase puede devolver tokens (implicit flow) o un código PKCE (code flow).
+  // En la consulta, no en el fragmento: Facebook añade "#_=_" al final.
+  const params = new URLSearchParams(url.search);
   const code = params.get("code");
-  if (code) return { kind: "code", code };
-
-  const access_token = params.get("access_token");
-  const refresh_token = params.get("refresh_token");
-  if (!access_token || !refresh_token) return { kind: "error", message: "No se pudo completar el inicio de sesión con el proveedor." };
-  return { kind: "session", access_token, refresh_token };
+  return code && !params.get("error") ? { kind: "code", code } : { kind: "error" };
 }

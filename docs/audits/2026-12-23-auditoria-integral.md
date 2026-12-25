@@ -656,7 +656,7 @@ Esta sección y la siguiente describen el commit auditado; los resultados finale
 - **Impacto:** El comerciante registraría datos en una cuenta ajena.
 - **Recomendación:** PKCE. Obliga a rehacer la recuperación de contraseña pedida desde Android y a probar los proveedores reales.
 - **Regresión:** Enlace con tokens = ignorado
-- **Estado:** Pendiente: PKCE exige probar los proveedores reales y rehacer la recuperación desde Android.
+- **Estado:** Resuelto en el retorno de Android (24 dic 2026): solo se acepta un código PKCE (`src/native/oauthPkce.js`). La web y la recuperación siguen igual. Falta probar Facebook en un teléfono real.
 
 #### SEC-02 · Cadena de suministro
 

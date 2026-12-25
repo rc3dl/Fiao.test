@@ -1,7 +1,7 @@
 // Backend de Supabase simulado para desarrollo y pruebas: HTTP local + Postgres en memoria con el SQL real del proyecto.
 // Implementa solo lo que usa src/ (Auth por correo y el subconjunto de PostgREST). Datos siempre sintéticos.
 import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { as, createUser } from "./localDb.mjs";
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -46,6 +46,7 @@ export async function startFakeSupabase({ db, port = 0, log = false, newAccount 
   const sessions = new Map(); // access_token -> userId
   const refresh = new Map(); // refresh_token -> userId
   const passwords = new Map(); // email -> { userId, password, confirmed }
+  const codes = new Map(); // código OAuth -> { userId, challenge }
   const faults = []; // { match: RegExp | string, action, times, status, ms }
   const requests = []; // registro { method, path, at } para comprobar cuántas veces se llamó
 
@@ -79,6 +80,13 @@ export async function startFakeSupabase({ db, port = 0, log = false, newAccount 
         const id = refresh.get(body.refresh_token);
         if (!id) return [400, { code: "refresh_token_not_found", msg: "Invalid Refresh Token" }];
         return [200, await newSession(id)];
+      }
+      if (url.searchParams.get("grant_type") === "pkce") {
+        const flow = codes.get(body.auth_code);
+        codes.delete(body.auth_code); // un solo uso, acierte o no
+        const challenge = createHash("sha256").update(String(body.code_verifier)).digest("base64url");
+        if (!flow || flow.challenge !== challenge) return [400, { code: "bad_code_verifier", msg: "code challenge does not match previously saved code verifier" }];
+        return [200, await newSession(flow.userId)];
       }
       const account = passwords.get(String(body.email || "").toLowerCase());
       if (!account || account.password !== body.password) return [400, { code: "invalid_credentials", msg: "Invalid login credentials" }];
@@ -230,6 +238,12 @@ export async function startFakeSupabase({ db, port = 0, log = false, newAccount 
       await db.query("update auth.users set raw_user_meta_data = $2::jsonb where id = $1", [userId, JSON.stringify(metadata)]);
       passwords.set(email.toLowerCase(), { userId, password, confirmed });
       return userId;
+    },
+    // Lo que haría el proveedor al aceptar: apunta el reto de la dirección que abrió la app y devuelve el código.
+    approveOAuth(authorizeUrl, userId) {
+      const code = randomUUID();
+      codes.set(code, { userId, challenge: new URL(authorizeUrl).searchParams.get("code_challenge") });
+      return code;
     },
     close: () => new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); }),
   };

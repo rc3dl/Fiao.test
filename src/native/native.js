@@ -2,7 +2,7 @@
 // Integración nativa de Android (Capacitor 8). Solo se carga dentro de la app.
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
-import { supabase } from "@/api/supabaseClient";
+import { isNetworkError, OFFLINE_MESSAGE } from "@/lib/apiError";
 import { NATIVE_REDIRECT } from "@/lib/env";
 import { withBase } from "@/lib/withBase";
 import { isOAuthExpected, OAUTH_STARTED_KEY, parseNativeAuthReturn } from "@/lib/oauthReturn";
@@ -16,7 +16,7 @@ const authError = (message) =>
 
 let lastOAuthUrl = null;
 
-// El proveedor devuelve a la app con tokens o con un código PKCE.
+// El proveedor devuelve a la app con un código de un solo uso (oauthPkce.js).
 async function finishNativeOAuth(url) {
   if (!url || url === lastOAuthUrl) return;
 
@@ -28,35 +28,15 @@ async function finishNativeOAuth(url) {
 
   lastOAuthUrl = url;
 
-  if (result.kind === "error") {
-    authError(result.message);
-    return;
-  }
+  const { finishOAuth, forgetOAuth } = await import("@/native/oauthPkce");
+  let error = null;
+  if (result.kind === "code") error = await finishOAuth(result.code).catch((e) => e);
+  else forgetOAuth();
 
-  try {
-    let error = null;
-
-    if (result.kind === "code") {
-      ({ error } = await supabase.auth.exchangeCodeForSession(result.code));
-    } else {
-      ({ error } = await supabase.auth.setSession({
-        access_token: result.access_token,
-        refresh_token: result.refresh_token,
-      }));
-    }
-
-    if (error) {
-      lastOAuthUrl = null;
-      authError(error.message);
-      return;
-    }
-
-    await Browser.close().catch(() => {});
-    window.location.assign(withBase("/dashboard"));
-  } catch (error) {
-    lastOAuthUrl = null;
-    authError(error?.message || "No se pudo completar el inicio de sesión.");
-  }
+  await Browser.close().catch(() => {});
+  if (result.kind === "code" && !error) return window.location.assign(withBase("/dashboard"));
+  // El detalle viene de fuera: no se enseña. Los textos son claves de traducción.
+  authError(error && isNetworkError(error) ? OFFLINE_MESSAGE : "We could not complete that. Try again in a moment.");
 }
 
 // Un enlace que abre la app: una pantalla (widget, accesos del icono) o el retorno del inicio de sesión.

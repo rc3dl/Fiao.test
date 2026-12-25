@@ -3,12 +3,17 @@ import assert from "node:assert/strict";
 import { parseNativeAuthReturn } from "../src/lib/oauthReturn.js";
 
 const R = "com.fiao.panama://auth";
-const ok = `${R}#access_token=AAA&refresh_token=BBB&token_type=bearer`;
 
-test("enlace correcto devuelve los tokens (fragmento o query)", () => {
-  assert.deepEqual(parseNativeAuthReturn(ok, R), { kind: "session", access_token: "AAA", refresh_token: "BBB" });
-  assert.equal(parseNativeAuthReturn(`${R}/#access_token=A&refresh_token=B`, R).kind, "session");
-  assert.equal(parseNativeAuthReturn(`${R}?access_token=A&refresh_token=B`, R).kind, "session");
+test("el código de un solo uso se lee de la consulta, también con el fragmento que añade Facebook", () => {
+  for (const url of [`${R}?code=CODE123`, `${R}/?code=CODE123`, `${R}?code=CODE123#_=_`]) {
+    assert.deepEqual(parseNativeAuthReturn(url, R), { kind: "code", code: "CODE123" }, url);
+  }
+});
+
+test("una sesión ya hecha no se acepta por el enlace, y su contenido no sale en el resultado", () => {
+  for (const url of [`${R}#access_token=SECRETO&refresh_token=B`, `${R}?access_token=SECRETO&refresh_token=B`, `${R}#code=SECRETO`]) {
+    assert.deepEqual(parseNativeAuthReturn(url, R), { kind: "error" }, url);
+  }
 });
 
 test("enlaces con otro host, ruta, esquema o credenciales se ignoran", () => {
@@ -26,17 +31,8 @@ test("enlaces con otro host, ruta, esquema o credenciales se ignoran", () => {
   ]) assert.equal(parseNativeAuthReturn(bad, R).kind, "ignore", String(bad));
 });
 
-test("error del proveedor y tokens ausentes dan un mensaje sin exponer tokens", () => {
-  assert.deepEqual(parseNativeAuthReturn(`${R}#error=access_denied&error_description=Cancelado`, R), { kind: "error", message: "Cancelado" });
-  const missing = parseNativeAuthReturn(`${R}#access_token=SECRETO`, R);
-  assert.equal(missing.kind, "error");
-  assert.ok(!JSON.stringify(missing).includes("SECRETO"));
-});
-
-test("enlace correcto admite el código de intercambio PKCE", () => {
-  assert.deepEqual(parseNativeAuthReturn(`${R}?code=CODE123`, R), { kind: "code", code: "CODE123" });
-});
-
-test("un retorno PKCE con error del proveedor se conserva como error", () => {
-  assert.deepEqual(parseNativeAuthReturn(`${R}?error=access_denied&error_description=Cancelado`, R), { kind: "error", message: "Cancelado" });
+test("si el proveedor informa un fallo, no hay código que canjear", () => {
+  for (const url of [`${R}?error=access_denied&error_description=x`, `${R}?error=x&code=C`, `${R}#error=access_denied`, R]) {
+    assert.deepEqual(parseNativeAuthReturn(url, R), { kind: "error" }, url);
+  }
 });
