@@ -178,7 +178,7 @@ export default function Profile() {
               <div className="flex items-center justify-between gap-3 py-3">
                 <p className="min-w-0 text-sm">
                   <span className="block font-semibold" style={{ color: "var(--text)" }}>{t("Guided tour")}</span>
-                  <span style={muted}>{t("A step-by-step walkthrough of every screen.")}</span>
+                  <span style={muted}>{t("The essentials in about two minutes.")}</span>
                 </p>
                 <button type="button" onClick={() => tour.start("all")} className="min-h-11 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold" style={yellowButton}>{t("Start tour")}</button>
               </div>

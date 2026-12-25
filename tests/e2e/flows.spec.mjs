@@ -36,6 +36,7 @@ test("fiado y abono: el saldo cambia y un doble clic no lo duplica", async ({ pa
   await page.locator("#fiado-amount").fill("12,50");
   await form(page).locator("button[type=submit]").dblclick();
   await expect(cardDebt(page)).toContainText("12.50");
+  await expect(form(page).getByRole("status")).toHaveText("Fiado de B/. 12.50 anotado a Cliente Demo Seis. Ahora debe B/. 12.50.");
   expect((await calls(`POST ${CREDIT}`)) - before).toBe(1);
 
   await page.locator("[data-tour=credit-tab-pago]").click();
@@ -43,7 +44,30 @@ test("fiado y abono: el saldo cambia y un doble clic no lo duplica", async ({ pa
   await expect(page.locator("#pay-amount-after")).toContainText("10.00"); // cómo quedará, antes de guardar
   await page.locator("form[data-tour=credit-payment] button[type=submit]").click();
   await expect(cardDebt(page)).toContainText("10.00");
+  await expect(page.locator("form[data-tour=credit-payment]").getByRole("status")).toHaveText("Pago de B/. 2.50 de Cliente Demo Seis registrado. Ahora debe B/. 10.00.");
   await expect(history(page).locator("li")).toHaveCount(2);
+
+  await page.getByText("¿Te equivocaste al anotar?").click();
+  await expect(page.getByText("Anoté un pago de más")).toBeVisible();
+});
+
+test("el recorrido rápido llega hasta el final enseñando la cuenta de un cliente", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Iniciar recorrido" }).click();
+  const card = page.locator("[data-tour-overlay]");
+  const seen = [];
+  for (let i = 0; i < 15 && (await card.count()); i += 1) {
+    seen.push(await card.getByRole("heading").first().innerText());
+    const last = card.getByRole("button", { name: "Finalizar" });
+    if (await last.count()) { await last.click(); break; }
+    await card.getByRole("button", { name: /^(Siguiente|Iniciar recorrido)$/ }).click();
+    await expect(card.getByRole("heading").first()).not.toHaveText(seen.at(-1), { timeout: 15_000 });
+  }
+  expect(seen).toContain("Registrar un fiado");
+  expect(seen).toContain("Historial de deuda");
+  expect(seen.at(-1)).toContain("listo para comenzar");
+  await expect(card).toHaveCount(0);
 });
 
 test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) => {

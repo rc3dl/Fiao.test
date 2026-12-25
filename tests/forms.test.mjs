@@ -9,11 +9,11 @@ import { isPasswordLink, parseAuthLink } from "../src/lib/authLink.js";
 import { createRequestKey } from "../src/lib/requestKey.js";
 
 test("importes: con separador de miles completo se entienden; si es ambiguo se pregunta", () => {
-  for (const [text, value] of [["1,450.50", 1450.5], ["1.450,50", 1450.5], ["B/. 12,5", 12.5], [" 7 ", 7], [",50", 0.5], ["12,345,678.90", 12345678.9]]) {
+  for (const [text, value] of [["1,450.50", 1450.5], ["1.450,50", 1450.5], ["B/. 12,5", 12.5], [" 7 ", 7], [",50", 0.5], ["12,345,678.90", 12345678.9], ["1 450.00", 1450]]) {
     assert.equal(parseAmount(text), value, text);
     assert.equal(amountProblem(text), "");
   }
-  for (const text of ["1,450", "1.450", "1,45,000.00", "12.345", "-3", "1e3", "doce"]) {
+  for (const text of ["1,450", "1.450", "1,45,000.00", "12.345", "7 5", "1 450", "-3", "1e3", "doce"]) {
     assert.ok(Number.isNaN(parseAmount(text)), text);
     assert.match(amountProblem(text), /thousands separator/);
   }

@@ -6,7 +6,7 @@ import { createRequestKey } from "@/lib/requestKey";
 import { confirmAction } from "@/native/confirm";
 import { useLanguage } from "@/contexts/LanguageContext";
 import AmountField from "@/components/credit/AmountField";
-import Note from "@/components/shared/Note";
+import SavedNote from "@/components/credit/SavedNote";
 import { muted, yellowButton } from "@/components/shared/styles";
 import { confirmHaptic } from "@/native/bridge";
 
@@ -16,7 +16,7 @@ const TYPES = [
 ];
 
 // Registrar un abono o cancelar toda la deuda. Como FiadoForm, se monta con key={cliente}.
-export default function PaymentForm({ client, onSettled }) {
+export default function PaymentForm({ client, entries, onSettled }) {
   const { t } = useLanguage();
   const [requestKey] = useState(() => createRequestKey());
   const [amountText, setAmountText] = useState("");
@@ -27,12 +27,17 @@ export default function PaymentForm({ client, onSettled }) {
   const save = useMutation({
     mutationKey: ["ledger-write"],
     mutationFn: addPayment,
-    onSuccess: (result) => {
+    onSuccess: (result, { amount, request_id }) => {
       requestKey.clear();
       confirmHaptic();
       setAmountText("");
       setType("partial"); // "pago total" no debe quedarse marcado para la próxima vez
-      setNote({ type: "ok", text: result?.status === "queued" ? "Payment saved on this phone. It will be confirmed when it syncs." : "Payment registered." });
+      setNote({
+        type: "ok",
+        text: result?.status === "queued" ? "Payment of {amount} from {name} saved on this phone. It will be confirmed when it syncs." : "Payment of {amount} registered from {name}.",
+        vars: { amount: money(amount), name: client.name },
+        id: result?.status === "queued" ? undefined : request_id, // sin confirmar no se afirma cuánto debe
+      });
     },
     onError: (e) => setNote({ type: "error", text: e.message }),
     onSettled,
@@ -96,7 +101,7 @@ export default function PaymentForm({ client, onSettled }) {
       <button type="submit" disabled={save.isPending || !owes} className="min-h-12 w-full rounded-full text-[0.9375rem] font-bold disabled:opacity-50" style={yellowButton}>
         {save.isPending ? t("Saving...") : t("Register Payment")}
       </button>
-      <Note note={note} />
+      <SavedNote note={note} client={client} entries={entries} />
     </form>
   );
 }

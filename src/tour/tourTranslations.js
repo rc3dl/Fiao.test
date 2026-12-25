@@ -3,10 +3,9 @@ export const TOUR_UI = {
   en: {
     guidedTour: "Guided tour",
     pageTour: "Tour of this page",
-    pageTourDescription: "Just the screen you're on",
-    fullTour: "Full tour",
-    fullTourDescription: "Every screen, about 5 minutes",
-    profileDescription: "A step-by-step walkthrough of every screen.",
+    pageTourDescription: "The screen you're on, in detail",
+    fullTour: "Quick tour",
+    fullTourDescription: "The essentials, about two minutes",
     startTour: "Start tour",
     maybeLater: "Maybe later",
     skipTour: "Skip tour",
@@ -20,10 +19,9 @@ export const TOUR_UI = {
   es: {
     guidedTour: "Recorrido guiado",
     pageTour: "Recorrido de esta página",
-    pageTourDescription: "Solo esta pantalla",
-    fullTour: "Recorrido completo",
-    fullTourDescription: "Todas las secciones, unos 5 minutos",
-    profileDescription: "Una guía paso a paso por cada sección de FIA'O.",
+    pageTourDescription: "Esta pantalla, con detalle",
+    fullTour: "Recorrido rápido",
+    fullTourDescription: "Lo esencial, unos dos minutos",
     startTour: "Iniciar recorrido",
     maybeLater: "Quizás después",
     skipTour: "Saltar recorrido",
@@ -52,9 +50,9 @@ const CHAPTERS_ES = {
 const STEPS_ES = {
   welcome: {
     title: "¡Te damos la bienvenida a FIA'O! 👋",
-    body: "Este recorrido guiado te muestra cada pantalla: **qué contiene** y **cómo utilizarla**. Dura unos cinco minutos y puedes salir cuando quieras.",
-    tip: "Puedes repetirlo cuando quieras desde el botón ? de la barra superior, ya sea completo o solo para la página actual.",
-    nativeTip: "Puedes repetirlo cuando quieras desde Más (abajo a la derecha) o desde Perfil, ya sea completo o solo para la página actual.",
+    body: "Veamos lo esencial: **agregar un cliente**, **anotar un fiado** y **registrar un pago**. Toma unos dos minutos y puedes saltarlo cuando quieras.",
+    tip: "Con el botón ? de la barra superior lo repites, o ves con más detalle la página en la que estás.",
+    nativeTip: "Desde Más (abajo a la derecha) lo repites, o ves con más detalle la página en la que estás.",
   },
   "nav-links": {
     title: "Barra de navegación",
@@ -66,18 +64,6 @@ const STEPS_ES = {
     title: "Notificaciones",
     body: "La campana te avisa sobre **cuentas vencidas** y **productos con pocas existencias**. El número indica cuántos asuntos requieren tu atención. Tócala para ver la lista e ir directamente al problema.",
     tip: "Puedes desactivar las alertas desde Perfil.",
-  },
-  "theme-toggle": {
-    title: "Modo claro u oscuro",
-    body: "Cambia la apariencia de la aplicación según te resulte más cómoda. FIA'O recuerda tu elección en este dispositivo.",
-  },
-  "profile-link": {
-    title: "Tu perfil",
-    body: "Aquí están los datos de tu negocio, las reglas de crédito, las notificaciones y la opción para **cerrar sesión**. Visitaremos esta sección al final del recorrido.",
-  },
-  "tour-button": {
-    title: "Repetir este recorrido",
-    body: "Pulsa el botón **?** cuando necesites una guía. Puedes repetir el **recorrido completo** o solo el de **la página actual**.",
   },
   "dash-stats": {
     title: "Tus números de un vistazo",
@@ -146,7 +132,11 @@ const STEPS_ES = {
   "credit-history": {
     title: "Historial de deuda",
     body: "Aquí aparecen todos los fiados y pagos, empezando por el más reciente. **Los pagos cubren primero el fiado más antiguo.** Cada fiado muestra si está **Pagado**, **Pendiente** o **Vencido**, junto con su fecha de pago.",
-    tip: "Los movimientos no se pueden editar ni eliminar. Si cometes un error, registra un nuevo movimiento para corregirlo y mantener un historial confiable.",
+    tip: "Lo anotado no se edita ni se borra. Si te equivocas, abre **¿Te equivocaste al anotar?** debajo del historial: cada caso se arregla distinto.",
+  },
+  "credit-fix": {
+    title: "Si te equivocaste al anotar",
+    body: "**De menos:** anota lo que faltó.\n\n**Un pago de más:** anota un fiado por la diferencia, con la fecha de pago que tenía la deuda.\n\n**Un fiado de más, repetido o a otro cliente:** abre esta lista antes de hacer nada, porque compensarlo con un pago cambia tus informes.",
   },
   "credit-new": {
     title: "Registrar un fiado",

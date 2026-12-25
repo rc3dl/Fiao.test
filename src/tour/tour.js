@@ -50,15 +50,15 @@ export function clearTourSeen(userId, storage) {
 // ------------------------------------------------------- Qué pasos se muestran
 export const isMobileWidth = (width) => width < DESKTOP_MIN_WIDTH;
 
-// scope "all"  = el tutorial completo
-// scope "page" = solo los pasos de la página donde estás (si esa página no tiene pasos, se usa el completo)
+// scope "all"  = el recorrido rápido: solo los pasos marcados essential
+// scope "page" = solo los pasos de la página donde estás (si esa página no tiene pasos, se usa el rápido)
 export function buildTour(allSteps, { scope = "all", pathname = "/dashboard", mobile = false } = {}) {
   const visible = allSteps.filter((s) => !(s.only === "desktop" && mobile) && !(s.only === "mobile" && !mobile));
   if (scope === "page") {
     const pageSteps = visible.filter((s) => s.path === pathname && !NON_PAGE_CHAPTERS.includes(s.chapter));
     if (pageSteps.length > 0) return pageSteps;
   }
-  return visible;
+  return visible.filter((s) => s.essential);
 }
 
 // ¿Esta página tiene un tutorial propio?

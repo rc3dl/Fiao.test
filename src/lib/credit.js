@@ -125,9 +125,11 @@ export function reminderText({ name, balance, store, language = "es" }) {
 
 // Lee un número escrito a mano, con punto o coma decimal y hasta 2 decimales. Devuelve NaN si no está claro.
 //   "12.5" y "12,50" -> 12.5   |   "1,450.00" y "1.450,00" -> 1450
+//   "7 5" -> NaN: ¿75 o 7.50? El espacio solo vale para separar miles ("1 450.00").
 //   "1,450" -> NaN: ¿mil cuatrocientos cincuenta o 1.45? Se pregunta en vez de anotar una deuda mil veces menor.
 export function parseDecimal(value) {
-  let text = String(value ?? "").replace(/\s/g, "");
+  let text = String(value ?? "").trim();
+  if (/^\d{1,3}(\s\d{3})+[.,]\d{1,2}$/.test(text)) text = text.replace(/\s/g, "");
   if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(text)) text = text.replaceAll(",", "");
   else if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text)) text = text.replaceAll(".", "");
   if (!/^(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)) return NaN;

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Banknote, ShoppingCart } from "lucide-react";
 import { annotateEntries, describeEntry, money, shortDate, shortYmd } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
+import FixHelp from "@/components/credit/FixHelp";
 import StatusBadge from "@/components/shared/StatusBadge";
 import SyncBadge from "@/native/SyncBadge";
 import { cardStyle, muted } from "@/components/shared/styles";
@@ -56,6 +57,7 @@ export default function DebtHistory({ client, entries }) {
           {showAll ? t("Show less") : t("View Full History ({count})", { count: history.length })}
         </button>
       )}
+      {history.length > 0 && <FixHelp />}
     </section>
   );
 }

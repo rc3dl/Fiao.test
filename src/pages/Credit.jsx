@@ -106,11 +106,11 @@ function Account({ client, entries, settings, first, saving, refresh, onChange }
         </div>
         {/* Los dos siguen montados: cambiar de pestaña no borra lo escrito */}
         <div hidden={action !== "fiado"}>
-          <FiadoForm client={client} limit={limit} settings={settings} onSettled={refresh} />
+          <FiadoForm client={client} entries={entries} limit={limit} settings={settings} onSettled={refresh} />
           <AutoBlock enabled={settings.auto_block} onSaved={refresh} />
         </div>
         <div hidden={action !== "pago"}>
-          <PaymentForm client={client} onSettled={refresh} />
+          <PaymentForm client={client} entries={entries} onSettled={refresh} />
         </div>
       </section>
 

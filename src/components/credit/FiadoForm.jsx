@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { addFiado } from "@/api/creditApi";
-import { addDays, amountProblem, checkFiado, parseAmount, shortYmd, todayPanama } from "@/lib/credit";
+import { addDays, amountProblem, checkFiado, money, parseAmount, shortYmd, todayPanama } from "@/lib/credit";
 import { createRequestKey } from "@/lib/requestKey";
 import { useLanguage } from "@/contexts/LanguageContext";
 import AmountField from "@/components/credit/AmountField";
-import Note from "@/components/shared/Note";
+import SavedNote from "@/components/credit/SavedNote";
 import { fieldClass, fieldStyle, labelClass, muted, redButton } from "@/components/shared/styles";
 import { confirmHaptic } from "@/native/bridge";
 
 // Anotar un fiado. La pantalla lo monta con key={cliente}: al cambiar de cliente empieza vacío.
 // Se manda siempre el cliente que se ve en este formulario.
-export default function FiadoForm({ client, limit, settings, onSettled }) {
+export default function FiadoForm({ client, entries, limit, settings, onSettled }) {
   const { t, locale } = useLanguage();
   const [requestKey] = useState(() => createRequestKey());
   const [amountText, setAmountText] = useState("");
@@ -23,13 +23,18 @@ export default function FiadoForm({ client, limit, settings, onSettled }) {
   const save = useMutation({
     mutationKey: ["ledger-write"],
     mutationFn: addFiado,
-    onSuccess: (result) => {
+    onSuccess: (result, { amount, request_id }) => {
       requestKey.clear();
       confirmHaptic();
       setAmountText("");
       setDescription("");
       setDue("");
-      setNote({ type: "ok", text: result?.status === "queued" ? "Credit saved on this phone. It will be confirmed when it syncs." : "Credit registered." });
+      setNote({
+        type: "ok",
+        text: result?.status === "queued" ? "Credit of {amount} for {name} saved on this phone. It will be confirmed when it syncs." : "Credit of {amount} registered for {name}.",
+        vars: { amount: money(amount), name: client.name },
+        id: result?.status === "queued" ? undefined : request_id, // sin confirmar no se afirma cuánto debe
+      });
     },
     onError: (e) => setNote({ type: "error", text: e.message }),
     onSettled, // también si falla: la respuesta pudo perderse y el fiado estar guardado
@@ -62,7 +67,7 @@ export default function FiadoForm({ client, limit, settings, onSettled }) {
       <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-full text-[0.9375rem] font-bold disabled:opacity-60" style={redButton}>
         {save.isPending ? t("Saving...") : t("Register Credit")}
       </button>
-      <Note note={note} />
+      <SavedNote note={note} client={client} entries={entries} />
     </form>
   );
 }

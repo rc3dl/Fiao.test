@@ -6,6 +6,7 @@
 //   path         página donde ocurre (el tutorial navega solo hasta ahí)
 //   target       cuál elemento se resalta: coincide con data-tour="..." en el código de la página
 //   mobileTarget elemento alternativo en pantallas pequeñas (menos de 1024 px)
+//   essential    true = sale en el recorrido rápido; los demás, solo en "Recorrido de esta página"
 //   only         "desktop" = el paso solo se muestra en pantallas grandes
 //   title, body  el texto. En body: **negrita** y una línea en blanco separa párrafos
 //   mobileBody   texto alternativo en pantallas pequeñas
@@ -24,19 +25,21 @@ export const TOUR_STEPS = [
   // ------------------------------------------------------------------ Welcome
   {
     id: "welcome",
+    essential: true,
     chapter: "Welcome",
     type: "intro",
     path: "/dashboard",
     title: "Welcome to FIA'O 👋",
     body:
-      "This guided tour walks you through every screen: **what it shows** and **how to use it**. It takes about five minutes and you can leave at any moment.",
-    tip: "You can replay it later with the ? button in the top bar, either the full tour or just the page you're on.",
-    nativeTip: "You can replay it later from More (bottom right) or from Profile, either the full tour or just the page you're on.",
+      "Let's see the essentials: **add a customer**, **write a fiado** and **register a payment**. It takes about two minutes and you can skip it whenever you like.",
+    tip: "The ? button in the top bar replays it, and also explains the page you're on in more detail.",
+    nativeTip: "From More (bottom right) you can replay it, or see the page you're on in more detail.",
   },
 
   // --------------------------------------------------------------- Navigation
   {
     id: "nav-links",
+    essential: true,
     chapter: "Navigation",
     path: "/dashboard",
     target: "nav-links",
@@ -52,7 +55,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "bell",
-    chapter: "Navigation",
+    chapter: "Dashboard",
     path: "/dashboard",
     target: "bell",
     placement: "bottom",
@@ -61,41 +64,11 @@ export const TOUR_STEPS = [
       "The bell warns you about **overdue accounts** and **products running low**. The number is how many things need your attention. Tap it to see the list and jump straight to the problem.",
     tip: "You can turn the alerts off in Profile.",
   },
-  {
-    id: "theme-toggle",
-    chapter: "Navigation",
-    only: "desktop",
-    path: "/dashboard",
-    target: "theme-toggle",
-    placement: "bottom",
-    title: "Light or dark mode",
-    body: "Switch the look of the app to whatever is easier on your eyes. FIA'O remembers your choice on this device.",
-  },
-  {
-    id: "profile-link",
-    chapter: "Navigation",
-    only: "desktop",
-    path: "/dashboard",
-    target: "profile-link",
-    placement: "bottom",
-    title: "Your profile",
-    body: "Your store details, credit rules, notifications and **Log out** live here. We'll visit it at the end of the tour.",
-  },
-  {
-    id: "tour-button",
-    chapter: "Navigation",
-    only: "desktop",
-    path: "/dashboard",
-    target: "tour-button",
-    placement: "bottom",
-    title: "Replay this tour",
-    body:
-      "Click the **?** button whenever you want a refresher. You can replay the **full tour** or just the **page you're on**.",
-  },
 
   // ---------------------------------------------------------------- Dashboard
   {
     id: "dash-stats",
+    essential: true,
     chapter: "Dashboard",
     path: "/dashboard",
     target: "dash-stats",
@@ -138,6 +111,7 @@ export const TOUR_STEPS = [
   // ------------------------------------------------------------------ Clients
   {
     id: "clients-new",
+    essential: true,
     chapter: "Clients",
     path: "/clients",
     target: "clients-new",
@@ -184,6 +158,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "clients-reminder",
+    essential: true,
     chapter: "Clients",
     path: "/clients",
     target: "clients-reminder",
@@ -208,6 +183,7 @@ export const TOUR_STEPS = [
   // ------------------------------------------------------------------- Credit
   {
     id: "credit-customer",
+    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-customer",
@@ -226,6 +202,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-card",
+    essential: true, // abre la cuenta: sin él, los pasos siguientes no encuentran los formularios
     chapter: "Credit",
     path: "/credit",
     target: "credit-card",
@@ -238,6 +215,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-new",
+    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-new",
@@ -264,6 +242,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-payment",
+    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-payment",
@@ -276,6 +255,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-history",
+    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-history",
@@ -284,7 +264,19 @@ export const TOUR_STEPS = [
     title: "Debt history",
     body:
       "Every credit and payment, newest first. **Payments cover the oldest credit first.** Each credit shows **Paid**, **Pending** or **Overdue**, with its due date.",
-    tip: "Entries can't be edited or deleted. If you make a mistake, register a new entry to fix it: that keeps your notebook trustworthy.",
+    tip: "Entries can't be edited or deleted. If you make a mistake, open **Did you write something wrong?** below the history: each case is fixed differently.",
+  },
+
+  {
+    id: "credit-fix",
+    chapter: "Credit",
+    path: "/credit",
+    target: "credit-fix",
+    skipIfMissing: true,
+    placement: "top",
+    title: "If you wrote something wrong",
+    body:
+      "**Too little:** add what was missing.\n\n**A payment that was too high:** add a fiado for the difference, with the due date the debt had.\n\n**A fiado that was too high, repeated or on another customer:** open this list before doing anything, because making up for it with a payment changes your reports.",
   },
 
   // ----------------------------------------------------------------- Products
@@ -458,6 +450,7 @@ export const TOUR_STEPS = [
   // --------------------------------------------------------------------- Done
   {
     id: "done",
+    essential: true,
     chapter: "Done",
     type: "outro",
     path: "/dashboard",

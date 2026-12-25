@@ -33,7 +33,7 @@ export default function MobileShell() {
   const sync = useSyncState();
   const [moreOpen, setMoreOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(null); // { text, ms }
   const lastBack = useRef(0);
   const moreRef = useRef(false);
   moreRef.current = moreOpen;
@@ -124,8 +124,7 @@ export default function MobileShell() {
         // Pantalla principal: hace falta pulsar dos veces para salir.
         if (Date.now() - lastBack.current < 2000) return; // sin stop = cierra la app
         lastBack.current = Date.now();
-        setToast(t("Press back again to exit"));
-        setTimeout(() => setToast(""), 2000);
+        setToast({ text: t("Press back again to exit"), ms: 2000 });
         return stop();
       }
       if (!["/", "/login"].includes(pathname)) { window.history.back(); return stop(); }
@@ -161,13 +160,17 @@ export default function MobileShell() {
 
   // Mensajes cortos que llegan de otras partes de la app: errores al volver del inicio de sesión (native.js), el widget…
   useEffect(() => {
-    const onToast = (e) => {
-      setToast(t(String(e.detail || "")));
-      setTimeout(() => setToast(""), 4000);
-    };
+    const onToast = (e) => setToast({ text: t(String(e.detail || "")), ms: 4000 });
     window.addEventListener("fiao:toast", onToast);
     return () => window.removeEventListener("fiao:toast", onToast);
   }, [t]);
+
+  // Cada aviso dura lo suyo: uno nuevo no se va con el reloj del anterior.
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), toast.ms);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // Teclado: se esconde la barra inferior y el campo activo se mantiene a la vista.
   useEffect(() => {
@@ -200,7 +203,7 @@ export default function MobileShell() {
       {showDock && <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />}
       <UpdateGate enabled={isAuthenticated} online={sync.online} />
       <ConfirmSheet />
-      {toast && <div role="status" className="fiao-toast">{toast}</div>}
+      {toast?.text && <div role="status" className="fiao-toast">{toast.text}</div>}
     </>
   );
 }
