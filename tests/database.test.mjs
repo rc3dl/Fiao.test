@@ -221,6 +221,6 @@ async function shape(db) {
 
 test("las migraciones se pueden repetir y dejan la base igual que schema.sql", async () => {
   const expected = await shape(await createDb({ files: LATEST }));
-  const upgraded = await shape(await createDb({ files: [SCHEMA, migration("003_sync_and_archive_guards"), migration("004_grants_and_sync_errors"), migration("004_grants_and_sync_errors")] }));
+  const upgraded = await shape(await createDb({ files: [SCHEMA, migration("003a_server_guards"), migration("003a_server_guards"), migration("003_sync_and_archive_guards"), migration("004_grants_and_sync_errors"), migration("004_grants_and_sync_errors")] }));
   for (const part of Object.keys(expected)) assert.deepEqual(upgraded[part], expected[part], part);
 });
