@@ -50,3 +50,95 @@ test("Android: lo que se toca mide al menos 48 px", async ({ page }) => {
     expect.soft(await small(), path).toEqual([]);
   }
 });
+
+// Un dedo de verdad (toques del navegador). steps: posiciones verticales; hold: pausa en ms antes de soltar.
+async function finger(page, x, steps, { gap = 16, hold = 0 } = {}) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+  await send("touchStart", steps[0]);
+  for (const y of steps.slice(1)) {
+    await page.waitForTimeout(gap);
+    await send("touchMove", y);
+  }
+  await page.waitForTimeout(hold);
+  await send("touchEnd");
+}
+const down = (from, distance, count = 12) => Array.from({ length: count + 1 }, (_, i) => from + (distance * i) / count);
+const topOf = async (sheet) => Math.round((await sheet.boundingBox()).y);
+async function settled(sheet) {
+  let last = NaN;
+  await expect.poll(async () => { const now = await topOf(sheet); const same = now === last; last = now; return same; }).toBe(true);
+  return last;
+}
+
+test("Android: la hoja «Más» sigue al dedo, vuelve si se suelta pronto y se cierra con un gesto", async ({ page }) => {
+  await signIn(page);
+  const sheet = page.getByRole("dialog", { name: "Más" });
+  await page.locator("[data-tour=nav-menu]").getByRole("button", { name: "Más" }).click();
+  const top = await settled(sheet);
+
+  await finger(page, 180, down(top + 12, 70), { hold: 150 }); // corto y sin impulso
+  await expect(sheet).toBeVisible();
+  await expect.poll(() => topOf(sheet)).toBe(top);
+
+  await finger(page, 180, down(top + 12, 120, 2), { gap: 0 }); // corto y rápido
+  await expect(sheet).toHaveCount(0);
+
+  await page.locator("[data-tour=nav-menu]").getByRole("button", { name: "Más" }).click();
+  await settled(sheet);
+  await finger(page, 180, down(top + 12, 330), { hold: 150 }); // más de la mitad, despacio
+  await expect(sheet).toHaveCount(0);
+});
+
+test("Android: una hoja con contenido largo primero se desplaza y solo arriba del todo se arrastra", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 420 });
+  await signIn(page);
+  await page.locator("[data-tour=nav-menu]").getByRole("button", { name: "Más" }).click();
+  const sheet = page.getByRole("dialog", { name: "Más" });
+  const top = await settled(sheet);
+  await sheet.evaluate((el) => el.scrollTo(0, 120));
+  await finger(page, 180, down(top + 150, 60), { hold: 150 });
+  await expect(sheet).toBeVisible();
+  expect(await topOf(sheet)).toBe(top);
+  expect(await sheet.evaluate((el) => el.scrollTop)).toBeLessThan(120);
+});
+
+test("Android: mientras se guarda, la hoja no se cierra arrastrando", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/clients");
+  await page.locator("[data-tour=clients-new]").click();
+  const sheet = page.locator('.fixed.inset-0 > [role="dialog"]');
+  const top = await settled(sheet);
+  await sheet.evaluate((el) => el.setAttribute("data-busy", ""));
+  await finger(page, 180, down(top + 8, 300, 4));
+  await expect.poll(() => topOf(sheet)).toBe(top);
+  await sheet.evaluate((el) => el.removeAttribute("data-busy"));
+  await finger(page, 180, down(top + 8, 300, 4));
+  await expect(sheet).toHaveCount(0);
+});
+
+test("Android: los cinco nombres de la barra caben, en los dos idiomas y con letra grande", async ({ page }) => {
+  await signIn(page);
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const language of ["es", "en"]) {
+      await page.evaluate((lang) => localStorage.setItem("fiao-language", lang), language);
+      for (const size of ["", "15px"]) {
+        await page.goto("/clients");
+        const dock = page.locator("[data-tour=nav-menu]");
+        await expect(dock.locator(".fiao-tab-label")).toHaveCount(5);
+        if (size) {
+          await page.addStyleTag({ content: `.fiao-tab-label { font-size: ${size} !important }` });
+          await dock.evaluate((el) => { el.style.width = `${el.offsetWidth - 1}px`; }); // el observador vuelve a medir
+          await page.waitForTimeout(100);
+        }
+        const over = await dock.evaluate((el) => [...el.querySelectorAll(".fiao-tab")].filter((tab) => {
+          const label = tab.querySelector(".fiao-tab-label").getBoundingClientRect();
+          const box = tab.getBoundingClientRect();
+          return label.left < box.left || label.right > box.right || label.width < 10;
+        }).map((tab) => tab.textContent));
+        expect(over, `${width} ${language} ${size}`).toEqual([]);
+      }
+    }
+  }
+});

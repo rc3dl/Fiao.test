@@ -202,7 +202,7 @@ html.is-native.has-dock:not([data-kb]) .fiao-sale-bar { --sale-bottom: calc(var(
 html.is-native {
   --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --dock-h: 60px;
+  --dock-h: 64px;
   --dock-bg: #2D2926;
   --dock-fg: #F4EAD5;
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
@@ -295,14 +295,13 @@ html.is-native [data-tour="bell"] [role="dialog"] {
   bottom: calc(var(--sab) + 10px);
   z-index: 40;
 
-  width: calc(100% - 40px);
-  max-width: 400px;
+  width: calc(100% - 24px);
+  max-width: 420px;
   box-sizing: border-box;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   padding: 6px;
 
   transform: translateX(-50%);
@@ -315,19 +314,21 @@ html.is-native [data-tour="bell"] [role="dialog"] {
   animation: fiao-dock-in 0.5s var(--ease-out) backwards; /* "both" dejaría fija la posición final y no se podría ocultar con el teclado */
 }
 
+/* La píldora ocupa una de las cinco partes y se mueve con transform: nada cambia de tamaño al pasar de pestaña */
+.fiao-dock-mark {
+  position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5);
+  border-radius: 24px; background-color: #F9D103; transition: transform 0.28s var(--ease-out);
+}
 .fiao-tab {
-  flex: 1 1 0; min-width: 0; height: 48px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 24px; color: var(--dock-fg); opacity: 0.7;
-  transition: flex-grow 0.28s var(--ease-out), background-color 0.2s, color 0.25s, opacity 0.2s, transform 0.12s;
+  position: relative; flex: 1 1 0; min-width: 0; height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border-radius: 24px; color: var(--dock-fg); transition: color 0.2s, transform 0.12s;
 }
-.fiao-tab.is-active { flex-grow: 2.7; background-color: #F9D103; color: #2D2926; opacity: 1; gap: 6px; }
+.fiao-tab.is-active { color: #2D2926; }
 .fiao-tab-label {
-  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
-  font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
-  transition: max-width 0.28s var(--ease-out), opacity 0.2s;
+  white-space: nowrap; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em;
+  transform: scale(var(--label-scale, 1));
 }
-.fiao-tab.is-active .fiao-tab-label { max-width: 86px; opacity: 1; }
 html[data-kb] .fiao-dock { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 html[data-kb] :is([data-tour="clients-new"], [data-tour="products-add"]) { opacity: 0; pointer-events: none; }
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, Wallet, Users, Package, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -11,38 +11,45 @@ const TABS = [
 ];
 const MORE_PATHS = ["/reports", "/contact", "/profile"];
 
-// Barra inferior flotante: la pestaña activa se expande en una píldora amarilla con su nombre.
+// Con la letra del teléfono muy grande, los cinco nombres encogen juntos antes que cortarse.
+function useFittedLabels(language) {
+  const nav = useRef(/** @type {HTMLElement | null} */ (null));
+  useLayoutEffect(() => {
+    const node = nav.current;
+    if (!node) return undefined;
+    const fit = () => {
+      const labels = /** @type {HTMLElement[]} */ ([...node.querySelectorAll(".fiao-tab-label")]);
+      const scale = Math.min(1, ...labels.map((el) => (el.parentElement.clientWidth - 4) / el.offsetWidth));
+      node.style.setProperty("--label-scale", String(scale));
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [language]);
+  return nav;
+}
+
+// Barra inferior flotante: cinco pestañas con su nombre; la píldora amarilla se desliza hasta la activa.
 export default function BottomDock({ moreOpen, onMore }) {
   const { pathname } = useLocation();
-  const { t } = useLanguage();
-  const moreActive = moreOpen || MORE_PATHS.includes(pathname);
+  const { t, language } = useLanguage();
+  const nav = useFittedLabels(language);
+  const index = moreOpen || MORE_PATHS.includes(pathname) ? TABS.length : TABS.findIndex(({ path }) => path === pathname);
+  const tab = (i) => `fiao-tab ${i === index ? "is-active" : ""}`;
 
   return (
-    <nav data-tour="nav-menu" className="fiao-dock" aria-label={t("nav.toggleMenu")}>
-      {TABS.map(({ path, icon: Icon, label }) => {
-        const active = !moreOpen && pathname === path;
-        return (
-          <Link
-            key={path}
-            to={path}
-            aria-current={active ? "page" : undefined}
-            aria-label={t(label)}
-            className={`fiao-tab ${active ? "is-active" : ""}`}
-          >
-            <Icon className="w-[22px] h-[22px] flex-shrink-0" strokeWidth={active ? 2.5 : 2} />
-            <span className="fiao-tab-label">{t(label)}</span>
-          </Link>
-        );
-      })}
-      <button
-        type="button"
-        onClick={onMore}
-        aria-label={t("More")}
-        aria-haspopup="dialog"
-        aria-expanded={moreOpen}
-        className={`fiao-tab ${moreActive ? "is-active" : ""}`}
-      >
-        <LayoutGrid className="w-[22px] h-[22px] flex-shrink-0" strokeWidth={moreActive ? 2.5 : 2} />
+    <nav ref={nav} data-tour="nav-menu" className="fiao-dock" aria-label={t("nav.toggleMenu")}>
+      {index >= 0 && <span className="fiao-dock-mark" aria-hidden="true" style={{ transform: `translateX(${index * 100}%)` }} />}
+      {TABS.map(({ path, icon: Icon, label }, i) => (
+        <Link key={path} to={path} aria-current={i === index ? "page" : undefined} className={tab(i)}>
+          <Icon className="w-5 h-5 flex-shrink-0" strokeWidth={i === index ? 2.5 : 2} aria-hidden="true" />
+          <span className="fiao-tab-label">{t(label)}</span>
+        </Link>
+      ))}
+      <button type="button" onClick={onMore} aria-haspopup="dialog" aria-expanded={moreOpen} className={tab(TABS.length)}>
+        <LayoutGrid className="w-5 h-5 flex-shrink-0" strokeWidth={index === TABS.length ? 2.5 : 2} aria-hidden="true" />
         <span className="fiao-tab-label">{t("More")}</span>
       </button>
     </nav>

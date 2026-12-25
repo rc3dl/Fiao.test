@@ -24,6 +24,7 @@ export default function Modal({ title, onClose, busy = false, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-busy={busy ? "" : undefined}
         tabIndex={-1}
         className="w-full max-w-md rounded-2xl p-6 max-h-[90vh] overflow-y-auto outline-none"
         style={{ backgroundColor: "var(--surface)", boxShadow: "0 20px 50px rgba(0,0,0,0.35)" }}

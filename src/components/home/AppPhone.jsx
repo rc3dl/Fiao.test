@@ -24,8 +24,10 @@ export default function AppPhone({ demo, label }) {
             entries={demo.entries} names={demo.names} lowStock={[]} clients={demo.clients} today={demo.today}
           />
           <div className="fiao-dock">
-            <span className="fiao-tab is-active"><House className="h-[22px] w-[22px]" strokeWidth={2.5} /><span className="fiao-tab-label">{t("nav.home")}</span></span>
-            {[Wallet, Users, Package, LayoutGrid].map((Icon, i) => <span key={i} className="fiao-tab"><Icon className="h-[22px] w-[22px]" /></span>)}
+            <span className="fiao-dock-mark" />
+            {[[House, "nav.home"], [Wallet, "nav.credit"], [Users, "nav.clients"], [Package, "nav.products"], [LayoutGrid, "More"]].map(([Icon, label], i) => (
+              <span key={label} className={`fiao-tab ${i ? "" : "is-active"}`}><Icon className="h-5 w-5" strokeWidth={i ? 2 : 2.5} /><span className="fiao-tab-label">{t(label)}</span></span>
+            ))}
           </div>
         </div>
       </div>

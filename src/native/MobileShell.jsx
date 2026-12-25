@@ -17,6 +17,7 @@ import { useSyncState } from "@/offline/useSyncState";
 import { summarize } from "@/lib/credit";
 import { appReady, clearSummary, publishSummary, setNativeTheme } from "@/native/bridge";
 import { listenGoTo } from "@/native/goTo";
+import { useSheetDrag } from "@/native/useSheetDrag";
 
 const APP_PATHS = ["/dashboard", "/credit", "/clients", "/products", "/reports", "/contact", "/profile"];
 const DIALOG = '.fixed.inset-0 > [role="dialog"]';
@@ -68,6 +69,7 @@ export default function MobileShell() {
   }, [isLoadingAuth]);
 
   useEffect(() => { setNativeTheme(isDark); }, [isDark]);
+  useSheetDrag();
 
   // Pantalla pedida desde el widget, los accesos del icono o la notificación. Sin sesión, el portero la recuerda y pide entrar.
   useEffect(() => {
