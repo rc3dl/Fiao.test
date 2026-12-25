@@ -5,6 +5,9 @@ import { createServer } from "vite";
 
 let server, alerts;
 before(async () => {
+  // vite.config.js detiene GitHub Actions si faltan estas variables; aquí no se conecta a nada.
+  process.env.VITE_SUPABASE_URL = "http://127.0.0.1";
+  process.env.VITE_SUPABASE_ANON_KEY = "test-anon-key";
   server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
   alerts = await server.ssrLoadModule("/src/lib/alerts.js");
 });
