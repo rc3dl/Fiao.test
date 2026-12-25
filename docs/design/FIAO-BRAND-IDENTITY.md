@@ -1,6 +1,6 @@
 # FIA'O — Manual de identidad visual
 
-**Estado: provisional / pendiente de aprobación.**
+**Estado: dirección visual A — «Libreta viva» aprobada por el usuario el 25 de diciembre de 2026.** Este documento sigue siendo una referencia técnica basada en el código; sus medidas observadas, contrastes y variantes no equivalen a un manual de marca externo aprobado en cada detalle.
 
 No es un rebranding ni un trabajo de un especialista en marca. Recoge lo que hay en el código para que se pueda diseñar sin inventar la identidad otra vez.
 
@@ -22,6 +22,13 @@ Etiquetas usadas:
 ---
 
 ## 1. Esencia, público y contexto
+
+### Dirección visual aprobada
+
+**A — «Libreta viva».** Evolución progresiva de la identidad FIA'O que ya existe; no es un rebranding ni permiso para reconstruir el producto con una plantilla SaaS. Conservar la personalidad comercial y cercana del rojo, amarillo, crema, carbón, Poppins, tarjetas, píldoras, puntada, resaltador y modo oscuro cálido. Buscar una experiencia más pulida, profesional, cálida y consistente entre web y Android, sin llenar todas las pantallas de efectos.
+
+**Límites aprobados:** no usar una O amarilla aislada como icono independiente; conservar el logotipo FIA'O completo y su O como parte del wordmark. Evitar el motivo de toldo/awning de tienda detectado en la investigación de la otra aplicación «Fiao: ventas y fiados». No añadir adornos, efectos ni recursos solo por tendencia.
+
 
 | Dato | Valor | Origen |
 |---|---|---|
@@ -85,7 +92,7 @@ Archivo maestro editable (AI, Figma u otro): **pendiente**; no está en el repos
 
 **Usos a evitar (propuesta):** deformar, recolorear fuera de las variantes de la tabla, poner el logo blanco sobre crema o blanco, cambiar el apóstrofo o la O, añadir sombras o degradados.
 
-**La O como recurso** (`BrandRing.jsx`, `.fiao-ring`): aro grande recortado por el borde de una sección con `overflow-hidden`. Grosor = 19 % del tamaño. Amarillo `#F9D103` o `--page-ring` (casi invisible, de fondo). Usos: portada (600 px y 460 px) y panel (620 px).
+**La O como recurso** (`BrandRing.jsx`, `.fiao-ring`): aro grande recortado por el borde de una sección con `overflow-hidden`. Grosor = 19 % del tamaño. Amarillo `#F9D103` o `--page-ring` (casi invisible, de fondo). Usos: portada (600 px y 460 px) y panel (620 px). Es un motivo decorativo, no sustituye el logotipo completo ni autoriza una O aislada como icono de app.
 
 ## 4. Color
 
@@ -219,7 +226,7 @@ Densidad: amplia en portada y cifra principal; compacta en listas (renglones).
 | Fotos de producto | Las pone cada comercio por URL | No son activos de FIA'O |
 
 - Recursos gráficos propios: aro «O», puntada, resaltador, renglones, píldoras, iniciales en círculo rojo (`Avatar.jsx`).
-- Fotografía e ilustración: **no hay**. Estilo **pendiente** (usuario y especialista).
+- Fotografía: se aprueba como requisito buscar imágenes HD auténticas de comercios panameños y personas chino-panameñas en contextos comerciales locales, con representación respetuosa y sin estereotipos. Priorizar fotografía original con autorización; admitir recursos con licencia explícita que permita el uso previsto. No inventar clientes, testimonios, avales ni escenas presentadas como reales. La colección visual disponible todavía debe investigarse y verificarse: esta aprobación no significa que ya existan fotos autorizadas en el repo.
 - Demostraciones: se usa el producto real con datos de ejemplo (`AppPhone.jsx`, `DemoPage.jsx`).
 - Hay emoji 🎉 en textos de estado vacío y en el tutorial. Mantener o quitar: **pendiente**.
 - La cabecera de acceso Android tiene dos brillos radiales (`.fiao-auth-hero`). No extenderlos (propuesta).
@@ -235,7 +242,7 @@ Principio acordado: **«lo que se toca es tarjeta; lo que se lee es renglón».*
 
 | Pantalla | Qué manda | Estado |
 |---|---|---|
-| Portada | Título y producto real; superficies rojo → blanco → crema → carbón → rojo → crema → rojo | Implementado, sin aprobar |
+| Portada | Título y producto real; superficies rojo → blanco → crema → carbón → rojo → crema → rojo | Implementado; la dirección visual A está aprobada, la ejecución concreta se sigue puliendo |
 | Panel | Deuda pendiente, barra vencido / a tiempo, «Anotar fiado» y «Registrar pago», a quién cobrar | Implementado |
 | Fiados | Una cuenta por cliente: saldo, formulario e historial (`.fiao-account`) | Implementado |
 | Clientes | Lista de tarjetas y cobros | Implementado |
