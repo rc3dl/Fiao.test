@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyPending } from "../src/offline/overlay.js";
+import { applyPending, hasUnconfirmed } from "../src/offline/overlay.js";
 
 const base = () => ({
   clients: [{ id: "c1", name: "Ana", phone: "6000", credit_limit: 50, archived: false }],
@@ -82,4 +82,10 @@ test("el overlay calcula el vencimiento con la fecha de Panamá, no con la de UT
   ]);
   assert.equal(out.entries.find((e) => e.id === "e9").due_date, "2026-11-27");
   assert.equal(out.entries.find((e) => e.id === "s9").due_date, "2026-11-27");
+});
+
+test("cambios sin confirmar de un cliente: cuentan los pendientes, en conflicto y rechazados; no los aplicados, descartados, ajenos ni recordatorios", () => {
+  const op = (status, type = "credit.pago", id = "c1") => ({ group: `clients:${id}`, type, status });
+  for (const status of ["pending", "syncing", "conflict", "rejected"]) assert.equal(hasUnconfirmed([op(status)], "c1"), true, status);
+  for (const other of [op("applied"), op("discarded"), op("pending", "reminder.log"), op("pending", "credit.pago", "c2")]) assert.equal(hasUnconfirmed([other], "c1"), false);
 });

@@ -13,6 +13,10 @@ const mark = (row, op) => {
   return { ...row, _sync: op.status === "conflict" ? "conflict" : "pending" };
 };
 
+// ¿Hay algo de este cliente que el servidor no ha confirmado, o que rechazó y nadie ha resuelto?
+export const hasUnconfirmed = (ops, clientId) =>
+  ops.some((op) => op.group === `clients:${clientId}` && op.type !== "reminder.log" && !["applied", "discarded"].includes(op.status));
+
 // data = { clients, products, entries, profile }
 export function applyPending(data, ops) {
   let clients = [...(data.clients || [])];

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, reminderLabel, findTwin } from "../src/lib/credit.js";
+import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, reminderLabel, findTwin, accountText, receiptText, waLink, lastEntry } from "../src/lib/credit.js";
 
 const f = (id, amount, created_at, due_date) => ({ id, kind: "fiado", amount, created_at, due_date });
 const p = (id, amount, created_at) => ({ id, kind: "pago", amount, created_at, due_date: null });
@@ -113,6 +113,41 @@ test("el último recordatorio se cuenta en días de Panamá", () => {
   assert.equal(reminderLabel("2026-11-15T04:30:00Z", say, TODAY), "You opened WhatsApp today", "en Panamá aún es 14");
   assert.equal(reminderLabel("2026-11-14T04:30:00Z", say, TODAY), "You opened WhatsApp yesterday");
   assert.equal(reminderLabel("2026-11-11T15:00:00Z", say, TODAY), "You opened WhatsApp 3 days ago");
+});
+
+test("cuenta por WhatsApp: los renglones suman el total, y lo anterior a los cinco últimos va en un saldo", () => {
+  const row = (n, kind, amount, description) => ({ id: String(n), kind, amount, description, created_at: `2026-11-0${n}T15:00:00Z` });
+  const say = (text) => ({ "Partial payment": "Pago parcial", "Credit sale": "Venta fiada" })[text] ?? text;
+  const make = (entries, balance = computeClientStats(entries).balance) => accountText({ name: "Rosa Pérez", balance, entries, store: "Tienda", language: "es", locale: "es-PA", t: say });
+  const cents = (line) => (line.includes("−") ? -1 : 1) * Math.round(Number(line.split("B/. ")[1].replace(",", "")) * 100);
+  const five = [row(1, "fiado", 0.1, "Pan & café 100% #1"), row(2, "fiado", 0.2, "Dos\nlíneas"), row(3, "pago", 0.05, "Partial payment"), row(4, "fiado", 1450, null), row(5, "fiado", 3, "👨‍👩‍👧".repeat(70))];
+  for (const entries of [five.slice(0, 1), five, [...five, row(6, "pago", 0.3, "Partial payment")], [...five, row(6, "fiado", 2, "x"), row(7, "pago", 1455.25, "Partial payment")]]) {
+    const lines = make([...entries].reverse()).split("\n");
+    const total = lines.findIndex((l) => l.startsWith("Total pendiente"));
+    const rows = lines.slice(2, total - 1);
+    assert.equal(rows.reduce((sum, l) => sum + cents(l), 0), cents(lines[total]), lines.join("|"));
+    assert.equal(rows.some((l) => l.startsWith("Saldo anterior")), entries.length > 5);
+    assert.ok(rows.length <= 6);
+  }
+  const text = make(five);
+  assert.match(text, /Dos líneas: \+ B\/\. 0\.20/);
+  assert.match(text, /Pago parcial: − B\/\. 0\.05/);
+  assert.ok(text.includes(`${"👨‍👩‍👧".repeat(7)}…`), "un emoji no se parte");
+  const link = waLink("6000-0001", text);
+  assert.ok(waLink("6000-0001", make(five.map((e) => ({ ...e, description: "👨‍👩‍👧".repeat(70) })))).length < 2500, "el enlace no se dispara");
+  assert.equal(new URL(link).searchParams.get("text"), text, "&, #, % y tildes llegan enteros");
+  assert.equal(make(five, 1), "", "si no cuadra, no se manda");
+  assert.equal(make([], 0), "");
+  assert.equal(waLink("123", "hola"), "", "sin un teléfono válido no se abre");
+});
+
+test("constancia de un pago: importe, día en Panamá y lo que queda", () => {
+  const entry = { id: "b", kind: "pago", amount: 10, created_at: "2026-11-15T04:30:00Z" };
+  const make = (balance, language, locale) => receiptText({ name: "Rosa Pérez", entry, balance, store: "Tienda", language, locale });
+  assert.match(make(15, "es", "es-PA"), /^Hola Rosa, recibimos tu pago de B\/\. 10\.00 el 14.NOV en Tienda\. Te quedan B\/\. 15\.00 por pagar\./);
+  assert.match(make(0, "es", "es-PA"), /No debes nada/);
+  assert.match(make(0, "en", "en-GB"), /^Hi Rosa, we received your payment of B\/\. 10\.00 on 14 NOV at Tienda\. You owe nothing now\./);
+  assert.equal(lastEntry([entry, { ...entry, id: "a" }, { ...entry, id: "c", created_at: "2026-11-01T00:00:00Z" }]).id, "b");
 });
 
 test("cliente repetido: mismo nombre sin tildes o mismo teléfono con o sin 507; un teléfono vacío o a medias no cuenta", () => {

@@ -41,7 +41,7 @@ export default function Privacy() {
         {
           heading: "WhatsApp y otros servicios externos",
           paragraphs: [
-            "Los recordatorios de cobro no se envían automáticamente. Cuando eliges abrir un recordatorio, FIA'O prepara un enlace a WhatsApp con el número y el texto correspondiente. Tú revisas el mensaje y decides si lo envías. Al abrir ese enlace, WhatsApp procesa la información conforme a sus propias condiciones y políticas.",
+            "Los recordatorios de cobro no se envían automáticamente. Cuando eliges abrir un recordatorio, FIA'O prepara un enlace a WhatsApp con el número y el texto correspondiente: el total, la constancia de un pago o, si tú lo activas, los últimos movimientos de esa cuenta. El detalle de los movimientos no se copia en tu historial de recordatorios. Tú revisas el mensaje y decides si lo envías. Al abrir ese enlace, WhatsApp procesa la información conforme a sus propias condiciones y políticas.",
             "La autenticación, la base de datos y el almacenamiento de archivos utilizan servicios de Supabase. El inicio de sesión con Google es opcional. Estos proveedores procesan los datos técnicos necesarios para prestar sus servicios y se rigen por sus propias políticas."
           ]
         },
@@ -118,7 +118,7 @@ export default function Privacy() {
         {
           heading: "WhatsApp and other third-party services",
           paragraphs: [
-            "Payment reminders are not sent automatically. When you choose to open a reminder, FIA'O prepares a WhatsApp link with the relevant number and message text. You review the message and decide whether to send it. Once you open that link, WhatsApp processes the information under its own terms and policies.",
+            "Payment reminders are not sent automatically. When you choose to open a reminder, FIA'O prepares a WhatsApp link with the relevant number and message text: the total, the confirmation of a payment or, if you turn it on, the latest entries of that account. The details of the entries are not copied into your reminder history. You review the message and decide whether to send it. Once you open that link, WhatsApp processes the information under its own terms and policies.",
             "Authentication, the database, and file storage use Supabase services. Sign-in with Google is optional. These providers process the technical information needed to deliver their services and are subject to their own policies."
           ]
         },

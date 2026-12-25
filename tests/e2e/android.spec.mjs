@@ -168,3 +168,41 @@ test("Android: los cinco nombres de la barra caben, en los dos idiomas y con let
     }
   }
 });
+
+test("Android sin conexión: se crea un cliente, se le fía y se le cobra; lo no confirmado no sale por WhatsApp hasta sincronizar", async ({ page, context }) => {
+  await signIn(page);
+  await page.goto("/credit?new=fiado");
+  const picker = page.locator("[data-tour=credit-customer]");
+  await expect(picker.locator("button").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+
+  await picker.locator("input[type=search]").fill("Olga Nueva");
+  await picker.getByRole("button", { name: "Crear a Olga Nueva" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nuevo cliente" });
+  await dialog.getByPlaceholder("6123-4567").fill("6999-0009");
+  await dialog.getByRole("button", { name: "Agregar cliente" }).click();
+  const card = page.locator("[data-tour=credit-card]");
+  await expect(card).toContainText("Olga Nueva");
+  await page.locator("#fiado-amount").fill("8");
+  await page.locator("[data-tour=credit-new] button[type=submit]").click();
+  await expect(card).toContainText("8.00");
+  await page.locator("[data-tour=credit-tab-pago]").click();
+  await page.locator("#pay-amount").fill("3");
+  await page.locator("[data-tour=credit-payment] button[type=submit]").click();
+  await expect(card).toContainText("5.00");
+  await expect(page.getByRole("button", { name: "Dar constancia al cliente" })).toHaveCount(0);
+
+  await card.getByRole("button", { name: "Recordar por WhatsApp" }).click();
+  const sheet = page.locator("[data-tour=clients-reminder]");
+  await sheet.getByRole("switch").click();
+  await expect(sheet).toContainText("tiene cambios sin confirmar");
+  await expect(sheet.getByRole("button", { name: "Abrir en WhatsApp" })).toBeDisabled();
+
+  await context.setOffline(false);
+  await expect(sheet.locator("[data-message]")).toContainText("Total pendiente: B/. 5.00", { timeout: 30_000 });
+  await expect(sheet.locator("[data-message]")).toContainText("− B/. 3.00");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/android-detalle.png` });
+  await page.goto("/clients");
+  await expect(page.getByRole("link", { name: "Olga Nueva" })).toHaveCount(1);
+});

@@ -118,7 +118,7 @@ export function validatePhone(value) {
 // En Panamá los números tienen 8 dígitos y el código del país es 507.
 export function waLink(phone, text) {
   let digits = (phone || "").replace(/\D/g, "");
-  if (!digits) return "";
+  if (!digits || validatePhone(phone)) return "";
   if (digits.length === 8) digits = `507${digits}`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
@@ -130,6 +130,51 @@ export function reminderText({ name, balance, store, language = "es" }) {
     return `Hi ${first}, this is a friendly reminder that you have an outstanding balance of ${money(balance)} at ${store || "our store"}. Thank you, and we hope to see you soon!`;
   }
   return `Hola ${first}, te recordamos que tienes ${money(balance)} pendiente en ${store || "nuestro negocio"}. ¡Gracias y te esperamos!`;
+}
+
+// El movimiento más reciente de UN cliente.
+export const lastEntry = (entries) => [...entries].sort(byDate).at(-1);
+
+// Lo que se anotó, en un renglón y sin cortar un emoji por la mitad. Los compuestos pesan mucho en el enlace: cuentan por lo que ocupan.
+function oneLine(text, max = 60) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  const letters = typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter().segment(clean), (s) => s.segment) : Array.from(clean);
+  if (clean.length <= max) return clean;
+  let short = "";
+  for (const letter of letters) {
+    if (short.length + letter.length >= max) break;
+    short += letter;
+  }
+  return `${short}…`;
+}
+
+// La cuenta de UN cliente para WhatsApp: sus últimos movimientos, lo que ya debía antes de ellos y el total.
+// "" si los renglones no suman el saldo: una cuenta que no cuadra no se manda.
+export function accountText({ name, balance, entries, store, language = "es", locale, t, count = 5 }) {
+  const es = language !== "en";
+  const cents = (e) => (e.kind === "pago" ? -1 : 1) * toCents(e.amount);
+  const sorted = [...entries].sort(byDate);
+  const recent = sorted.slice(-count);
+  const before = sorted.slice(0, -count).reduce((sum, e) => sum + cents(e), 0);
+  if (recent.length === 0 || before + recent.reduce((sum, e) => sum + cents(e), 0) !== toCents(balance)) return "";
+  return [
+    es ? `Hola ${firstName(name)}, esta es tu cuenta en ${store || "nuestro negocio"}:` : `Hi ${firstName(name)}, this is your account at ${store || "our store"}:`,
+    "",
+    ...(sorted.length > count ? [`${es ? "Saldo anterior" : "Previous balance"}: ${money(before / 100)}`] : []),
+    ...recent.map((e) => `${shortDate(e.created_at, locale)} · ${oneLine(describeEntry(e, t))}: ${e.kind === "pago" ? "−" : "+"} ${money(e.amount)}`),
+    "",
+    es ? `Total pendiente: ${money(balance)}\n¡Gracias y te esperamos!` : `Total owed: ${money(balance)}\nThank you, and we hope to see you soon!`,
+  ].join("\n");
+}
+
+// Constancia de un pago ya guardado, con lo que queda después de él. No es una factura ni un recibo fiscal.
+export function receiptText({ name, entry, balance, store, language = "es", locale }) {
+  const paid = money(entry.amount);
+  const day = shortDate(entry.created_at, locale);
+  if (language === "en") {
+    return `Hi ${firstName(name)}, we received your payment of ${paid} on ${day} at ${store || "our store"}. ${balance > 0 ? `You still owe ${money(balance)}` : "You owe nothing now"}. Thank you!`;
+  }
+  return `Hola ${firstName(name)}, recibimos tu pago de ${paid} el ${day} en ${store || "nuestro negocio"}. ${balance > 0 ? `Te quedan ${money(balance)} por pagar` : "No debes nada"}. ¡Gracias!`;
 }
 
 // ---------------------------------------------------------------------------

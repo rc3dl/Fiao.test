@@ -83,6 +83,57 @@ test("guardar mi libreta: baja un Excel cuya deuda es la del panel", async ({ pa
   await expect(page.getByText(`Las deudas del archivo suman ${owed}`)).toBeVisible();
 });
 
+test("cuenta clara: el detalle es opcional, no se guarda en el historial, y un pago deja constancia", async ({ page }) => {
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  const logged = [];
+  page.on("request", (r) => r.method() === "POST" && r.url().includes("/rest/v1/reminders") && logged.push(r.postDataJSON()));
+  await signIn(page);
+  await openCustomer(page, "Cliente Demo Dos");
+  await page.locator("#fiado-amount").fill("7");
+  await page.locator("#fiado-desc").fill("Arroz & café");
+  await form(page).locator("button[type=submit]").click();
+  await expect(form(page)).toContainText("Ahora debe");
+  await expect(page.getByRole("button", { name: "Dar constancia al cliente" })).toHaveCount(0); // solo para pagos
+  const owed = (await cardDebt(page).innerText()).match(/B\/\. [\d,.]+\d/)[0];
+
+  await page.getByRole("button", { name: "Recordar por WhatsApp" }).click();
+  const dialog = page.getByRole("dialog");
+  const message = dialog.locator("[data-message]");
+  await expect(message).toContainText(`tienes ${owed} pendiente`);
+  await dialog.getByRole("switch", { name: "Incluir el detalle de la cuenta" }).click();
+  await expect(message).toContainText("Arroz & café: + B/. 7.00");
+  await expect(message).toContainText(`Total pendiente: ${owed}`);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/detalle.png` });
+  const [chat] = await Promise.all([page.waitForEvent("popup"), dialog.getByRole("button", { name: "Abrir en WhatsApp" }).click()]);
+  expect(new URL(chat.url()).searchParams.get("text")).toContain("Arroz & café");
+  await expect(dialog).toContainText("Abriste WhatsApp hoy");
+  expect(logged).toHaveLength(1);
+  expect(JSON.stringify(logged)).not.toContain("Arroz");
+  await page.keyboard.press("Escape");
+
+  await page.locator("[data-tour=credit-tab-pago]").click();
+  await page.locator("#pay-amount").fill("2");
+  const pay = page.locator("form[data-tour=credit-payment]");
+  await pay.locator("button[type=submit]").click();
+  await page.getByRole("button", { name: "Dar constancia al cliente" }).click();
+  await expect(message).toContainText("recibimos tu pago de B/. 2.00");
+  const left = (await cardDebt(page).innerText()).match(/B\/\. [\d,.]+\d/)[0];
+  await expect(message).toContainText(`Te quedan ${left} por pagar`);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/constancia.png` });
+  const [second] = await Promise.all([page.waitForEvent("popup"), dialog.getByRole("button", { name: "Abrir en WhatsApp" }).click()]);
+  expect(second.url()).toContain("wa.me/507");
+  await page.keyboard.press("Escape");
+  expect(logged).toHaveLength(1); // la constancia no es un recordatorio de cobro
+
+  // Con otro movimiento después, ese saldo ya no es el que dejó el pago
+  await page.locator("[data-tour=credit-tab-fiado]").click();
+  await page.locator("#fiado-amount").fill("1");
+  await form(page).locator("button[type=submit]").click();
+  await expect(form(page)).toContainText("Ahora debe");
+  await page.locator("[data-tour=credit-tab-pago]").click();
+  await expect(page.getByRole("button", { name: "Dar constancia al cliente" })).toHaveCount(0);
+});
+
 test("hoy toca cobrar: lo que vence hoy sale aparte de lo atrasado, y se ve a quién se le abrió WhatsApp", async ({ page }) => {
   await page.context().route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
   await signIn(page);
@@ -282,6 +333,20 @@ test.describe("con fallos de red", () => {
     await page.goto("/clients");
     await expect(page.locator("[data-tour=clients-table]").getByRole("link", { name: "Rita Nueva" })).toHaveCount(1);
     await expect(page.locator("[data-tour=clients-table]").getByRole("link", { name: "Sara Nueva" })).toHaveCount(1);
+  });
+
+  test("si la cuenta no se puede leer, el detalle no sale y el total sigue disponible", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/clients");
+    const panel = page.locator("[data-tour=clients-reminder]");
+    await expect(panel.locator("[data-message]")).toContainText("te recordamos");
+    await fail({ match: "GET /rest/v1/credit_entries", action: "status", status: 500, times: -1 });
+    await panel.getByRole("switch").click();
+    await expect(panel).toContainText("No pudimos preparar el detalle");
+    await expect(panel.locator("[data-message]")).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Abrir en WhatsApp" })).toBeDisabled();
+    await panel.getByRole("switch").click();
+    await expect(panel.locator("[data-message]")).toContainText("te recordamos");
   });
 
   test("la libreta no se descarga si una parte no se pudo leer", async ({ page }) => {
