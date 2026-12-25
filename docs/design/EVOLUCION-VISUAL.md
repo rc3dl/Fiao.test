@@ -2,7 +2,7 @@
 
 Diciembre de 2026. Partida: `8961ed9`. Implementado en web y Android. El usuario aprobó el 25-12-2026 la dirección A — «Libreta viva»: evolución gradual de la identidad actual, sin rediseño radical.
 
-- Cómo debe verse FIA'O: [manual de identidad](FIAO-BRAND-IDENTITY.md) (provisional).
+- Referencia visual/técnica: [manual de identidad](FIAO-BRAND-IDENTITY.md). La dirección A «Libreta viva» está aprobada; algunos detalles secundarios del manual siguen pendientes.
 - Android: [arquitectura, estado y pruebas](ANDROID-ARQUITECTURA.md).
 
 ## 1. Punto de partida
