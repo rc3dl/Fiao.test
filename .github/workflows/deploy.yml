@@ -63,6 +63,29 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
+  # La app Android: Kotlin, sus pruebas y Android Lint. El APK es de prueba, sin secretos ni la firma real, y no se guarda ni se publica.
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci --no-audit --no-fund
+      - run: npm run android
+        env:
+          VITE_SUPABASE_URL: https://build-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: build-placeholder-anon-key
+      - run: bash ./gradlew assembleDebug testDebugUnitTest lintDebug
+        working-directory: android
+
   build:
     needs: verify
     if: github.event_name != 'pull_request'
