@@ -518,6 +518,7 @@ Object.assign(translations.es.copy, {
   "You need to update to keep using FIA'O.": "Necesitas actualizar para seguir usando FIA'O.",
   "This record was changed on another device. Review it in Sync.": "Este registro se cambió en otro dispositivo. Revísalo en Sincronización.",
   "or with email": "o con tu correo",
+  "Other ways to sign in could not be loaded.": "No se pudieron cargar las otras formas de entrar.",
   "purchase": "compra",
   "We could not open your account": "No pudimos abrir tu cuenta",
   "Your session is still open. You don't need to sign in again.": "Tu sesión sigue abierta. No hace falta que vuelvas a entrar.",

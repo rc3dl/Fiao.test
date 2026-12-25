@@ -73,6 +73,7 @@ export async function startFakeSupabase({ db, port = 0, log = false, newAccount 
     const userId = sessions.get(token) || null;
     const path = url.pathname.replace("/auth/v1", "");
     if (path === "/health") return [200, { name: "local" }];
+    if (path === "/settings") return [200, { external: { email: true, google: true, facebook: true, apple: false, azure: false } }];
     if (path === "/token") {
       if (url.searchParams.get("grant_type") === "refresh_token") {
         const id = refresh.get(body.refresh_token);

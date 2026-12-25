@@ -206,3 +206,32 @@ test("la libreta de la portada y su teléfono muestran las mismas cuentas", asyn
   await page.getByRole("button", { name: "Empezar de nuevo" }).click();
   await expect(balance).toHaveText("B/. 10.15");
 });
+
+test.describe("botones de acceso", () => {
+  test.use({ failOnConsoleError: false });
+  const social = (page) => page.locator("button.oauth-provider-button");
+
+  test("solo salen los proveedores activos, y el formulario no salta al llegar la respuesta", async ({ page }) => {
+    await fail({ match: "/auth/v1/settings", action: "wait", ms: 1200, times: 1 });
+    await page.goto("/login");
+    const email = page.locator("input[type=email]");
+    const before = await email.boundingBox();
+    await expect(social(page)).toHaveText([/Google/, /Facebook/]);
+    expect((await email.boundingBox()).y).toBe(before.y);
+  });
+
+  test("si no se pueden averiguar, el correo funciona y se puede reintentar", async ({ page }) => {
+    await fail({ match: "/auth/v1/settings", action: "drop", times: -1 });
+    await page.goto("/login");
+    const retry = page.getByRole("button", { name: "Intentar de nuevo" });
+    await expect(retry).toBeVisible();
+    await expect(social(page)).toHaveCount(0);
+    await fail();
+    await retry.click();
+    await expect(social(page)).toHaveCount(2);
+    // Con una respuesta ya conocida, un fallo posterior no quita los botones.
+    await fail({ match: "/auth/v1/settings", action: "status", status: 500, times: -1 });
+    await page.reload();
+    await expect(social(page)).toHaveCount(2);
+  });
+});

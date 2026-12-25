@@ -191,7 +191,7 @@ In **Authentication**:
 
 ### 4. Social sign-in (optional)
 
-FIA'O includes Google, Apple, Facebook, and Microsoft (Azure) sign-in buttons. The buttons are always visible; a provider works only after you configure it in Supabase:
+FIA'O includes Google, Apple, Facebook, and Microsoft (Azure) sign-in. The app reads the public `/auth/v1/settings` endpoint and shows only the providers enabled in Supabase; if it cannot be read, it uses the last known answer or offers to try again, and email sign-in always works. To enable one:
 
 1. Open **Authentication → Sign In / Providers** in your Supabase project.
 2. Enable the provider you want to use and enter its Client ID and Client Secret.

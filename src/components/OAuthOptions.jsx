@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import GoogleIcon from "@/components/GoogleIcon";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const PROVIDERS = [
+export const PROVIDERS = [
   { id: "google", name: "Google", mark: "G" },
   { id: "apple", name: "Apple", mark: "A" },
   { id: "facebook", name: "Facebook", mark: "f" },
@@ -45,18 +45,21 @@ function ProviderMark({ provider }) {
   );
 }
 
-export default function OAuthOptions({ onSelect, loadingProvider = null }) {
+// active = ids activos en Supabase, o null mientras se averigua (se guarda el sitio para que el formulario no salte).
+export default function OAuthOptions({ active, onSelect, loadingProvider = null }) {
   const { language } = useLanguage();
   const es = language === "es";
   const actionLabel = es ? "Continuar con" : "Continue with";
+  const providers = PROVIDERS.filter((provider) => active?.includes(provider.id));
 
   return (
-    <section className="mb-5" aria-label={es ? "Métodos de acceso" : "Sign-in methods"}>
+    <section className="mb-5" aria-label={es ? "Métodos de acceso" : "Sign-in methods"} aria-busy={!active}>
       <p className="mb-3 text-center text-xs font-semibold text-muted-foreground">
         {es ? "Continúa con" : "Continue with"}
       </p>
-      <div className="grid grid-cols-2 gap-2.5">
-        {PROVIDERS.map((provider) => {
+      <div className={`grid gap-2.5 ${providers.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+        {!active && [0, 1].map((i) => <span key={i} aria-hidden="true" className="oauth-provider-button min-h-11 rounded-xl border opacity-50" />)}
+        {providers.map((provider) => {
           const busy = loadingProvider === provider.id;
           const disabled = Boolean(loadingProvider);
           return (
