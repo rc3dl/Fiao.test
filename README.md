@@ -33,7 +33,7 @@ It is a student project, built to be free to run: the whole stack below works on
 | Screen | What it does |
 |---|---|
 | **Landing page** | Public home page that explains the product. |
-| **Sign up / Log in** | Email and password, with a 6-digit code sent by email to verify the account, and password reset by email. Google, Apple, Facebook, and Microsoft sign-in are available when enabled in Supabase. |
+| **Sign up / Log in** | Email and password, with a 6-digit code sent by email to verify the account, and password reset by email. Google sign-in is available when enabled in Supabase. |
 | **Setup** | First-time screen shown before the dashboard: asks for your name, store name, optional phone/RUC/address, and your credit rules. It only appears while the profile is incomplete. |
 | **Dashboard** | Live numbers (outstanding debt, payments today, customers with debt, overdue accounts), who to collect first, recent activity, low-stock alert and shortcuts to record a credit or a payment. |
 | **Clients** | Create, edit, search, filter (On Time / Pending / Overdue) and archive customers. Prepares a WhatsApp reminder for customers who owe. |
@@ -190,16 +190,16 @@ In **Authentication**:
 
 ### 4. Social sign-in (optional)
 
-FIA'O includes Google, Apple, Facebook, and Microsoft (Azure) sign-in. The app reads the public `/auth/v1/settings` endpoint and shows only the providers enabled in Supabase; if it cannot be read, it uses the last known answer or offers to try again, and email sign-in always works. To enable one:
+FIA'O offers Google sign-in besides email. Facebook was removed because Meta requires a verified business before customers can use it. The app reads the public `/auth/v1/settings` endpoint and shows the Google button only if it is enabled in Supabase; if it cannot be read, it uses the last known answer or offers to try again, and email sign-in always works. To enable Google:
 
 1. Open **Authentication → Sign In / Providers** in your Supabase project.
-2. Enable the provider you want to use and enter its Client ID and Client Secret.
-3. In the provider's developer console, register Supabase's callback URL: `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
+2. Enable Google and enter its Client ID and Client Secret.
+3. In Google Cloud, register Supabase's callback URL: `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
 4. Add the website address and `com.fiao.panama://auth` to Supabase **Authentication → URL Configuration → Redirect URLs**.
 
 **Google on Android** uses the phone's own account picker instead of the browser (`src/native/googleAuth.js`). It needs two OAuth clients in Google Cloud: a *Web* client, whose ID is written in that file and must be the one configured in Supabase, and an *Android* client with the package name `com.fiao.panama` and the SHA-1 of the key that signs the APK. If either does not match, Google closes the picker with an error.
 
-Provider availability is controlled in Supabase; no build-time feature flag or rebuild is needed when enabling a configured provider. See the [Supabase social sign-in guide](https://supabase.com/docs/guides/auth/social-sign-in) for provider-specific setup.
+Google can be turned on or off in Supabase without a rebuild. Another provider must also be added to `PROVIDERS` in `src/components/OAuthOptions.jsx`. See the [Supabase social sign-in guide](https://supabase.com/docs/guides/auth/social-sign-in) for provider-specific setup.
 
 ### Quick check
 

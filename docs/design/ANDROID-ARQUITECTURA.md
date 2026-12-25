@@ -137,7 +137,7 @@ Una entrega se retira si se pierde o duplica un movimiento pendiente, si la sesi
 
 ## 7. Permisos y peso
 
-- Se quitaron las alarmas exactas y los identificadores de publicidad que traía el SDK de Facebook, que no se usaba. Entrar con Facebook sigue funcionando por el navegador.
+- Se quitaron las alarmas exactas y los identificadores de publicidad que traía el SDK de Facebook, que no se usaba. Entrar con Facebook se retiró el 25-12-2026: Meta exige verificar un negocio.
 - Se añadió uno: instalar actualizaciones de FIA'O. Android lo pide en el momento.
 - Los de huella y credenciales vienen de las librerías de inicio con Google; el de servicio en primer plano, de Glance. FIA'O no los usa por su cuenta.
 - APK de publicación reducido: **4.4 MB**.
@@ -165,7 +165,7 @@ Emulador Android 15 (API 35, WebView 124), datos ficticios y servidor simulado. 
 - Un teléfono real: tacto, vibración, batería y lanzadores de otras marcas.
 - Lector de pantalla (TalkBack) en la pantalla de actualización y el widget.
 - El APK firmado con la clave de FIA'O.
-- Entrar con Google, Facebook, Apple o Microsoft de verdad.
+- Entrar con Google de verdad.
 - WebView 140 o superior, y Android 7 a 14.
 - La hora exacta del recordatorio: Android puede retrasarlo hasta una hora.
 

@@ -22,7 +22,7 @@ const config: CapacitorConfig = {
       style: 'DARK',
     },
 
-    // Solo Google usa el SDK del teléfono; Facebook, Apple y Microsoft entran por el navegador (src/api/authClient.js).
+    // Solo se ofrece Google, con el SDK del teléfono. Otro proveedor entraría por el navegador (src/api/authClient.js).
     // Sin esto el APK llevaría el SDK de Facebook sin usarlo, con sus permisos de publicidad.
     SocialLogin: {
       providers: { google: true, facebook: false, apple: true, twitter: true },

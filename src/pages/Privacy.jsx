@@ -42,7 +42,7 @@ export default function Privacy() {
           heading: "WhatsApp y otros servicios externos",
           paragraphs: [
             "Los recordatorios de cobro no se envían automáticamente. Cuando eliges abrir un recordatorio, FIA'O prepara un enlace a WhatsApp con el número y el texto correspondiente. Tú revisas el mensaje y decides si lo envías. Al abrir ese enlace, WhatsApp procesa la información conforme a sus propias condiciones y políticas.",
-            "La autenticación, la base de datos y el almacenamiento de archivos utilizan servicios de Supabase. El inicio de sesión con Google, Facebook u otro proveedor puede estar disponible si se habilita en la configuración. Estos proveedores procesan los datos técnicos necesarios para prestar sus servicios y se rigen por sus propias políticas."
+            "La autenticación, la base de datos y el almacenamiento de archivos utilizan servicios de Supabase. El inicio de sesión con Google es opcional. Estos proveedores procesan los datos técnicos necesarios para prestar sus servicios y se rigen por sus propias políticas."
           ]
         },
         {
@@ -119,7 +119,7 @@ export default function Privacy() {
           heading: "WhatsApp and other third-party services",
           paragraphs: [
             "Payment reminders are not sent automatically. When you choose to open a reminder, FIA'O prepares a WhatsApp link with the relevant number and message text. You review the message and decide whether to send it. Once you open that link, WhatsApp processes the information under its own terms and policies.",
-            "Authentication, the database, and file storage use Supabase services. Sign-in with Google, Facebook or another provider may be available when enabled in the configuration. These providers process the technical information needed to deliver their services and are subject to their own policies."
+            "Authentication, the database, and file storage use Supabase services. Sign-in with Google is optional. These providers process the technical information needed to deliver their services and are subject to their own policies."
           ]
         },
         {
@@ -165,7 +165,7 @@ export default function Privacy() {
   return (
     <LegalPageLayout
       title={es ? "Política de privacidad" : "Privacy policy"}
-      updated={es ? "Última actualización: 14 de noviembre de 2026" : "Last updated: November 14, 2026"}
+      updated={es ? "Última actualización: 25 de diciembre de 2026" : "Last updated: December 25, 2026"}
       intro={es
         ? "Aquí explicamos qué información puede utilizar FIA'O, para qué se emplea y qué opciones tienes al usar la web y la aplicación Android."
         : "This page explains what information FIA'O may use, why it is used, and what options you have when using the website and Android app."}

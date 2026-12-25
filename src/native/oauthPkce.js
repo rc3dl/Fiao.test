@@ -1,4 +1,4 @@
-// Entrar con Facebook (y, si se activan, Apple o Microsoft) en Android, con PKCE.
+// Entrar en Android con un proveedor que no sea Google, con PKCE. Hoy no se ofrece ninguno (ver OAuthOptions.jsx).
 // La vuelta llega por com.fiao.panama://auth, un enlace que otra app instalada también podría registrar. Antes traía la sesión
 // entera; ahora trae un código de un solo uso que no vale nada sin la clave que guarda este teléfono.
 // Es un cliente aparte porque la recuperación de contraseña se pide aquí y se termina en el navegador, que no tendría esa clave.

@@ -211,12 +211,12 @@ test.describe("botones de acceso", () => {
   test.use({ failOnConsoleError: false });
   const social = (page) => page.locator("button.oauth-provider-button");
 
-  test("solo salen los proveedores activos, y el formulario no salta al llegar la respuesta", async ({ page }) => {
+  test("solo sale Google aunque el servidor ofrezca Facebook, y el formulario no salta al llegar la respuesta", async ({ page }) => {
     await fail({ match: "/auth/v1/settings", action: "wait", ms: 1200, times: 1 });
     await page.goto("/login");
     const email = page.locator("input[type=email]");
     const before = await email.boundingBox();
-    await expect(social(page)).toHaveText([/Google/, /Facebook/]);
+    await expect(social(page)).toHaveText([/Google/]);
     expect((await email.boundingBox()).y).toBe(before.y);
   });
 
@@ -228,11 +228,11 @@ test.describe("botones de acceso", () => {
     await expect(social(page)).toHaveCount(0);
     await fail();
     await retry.click();
-    await expect(social(page)).toHaveCount(2);
+    await expect(social(page)).toHaveCount(1);
     // Con una respuesta ya conocida, un fallo posterior no quita los botones.
     await fail({ match: "/auth/v1/settings", action: "status", status: 500, times: -1 });
     await page.reload();
-    await expect(social(page)).toHaveCount(2);
+    await expect(social(page)).toHaveCount(1);
   });
 });
 
