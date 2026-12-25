@@ -91,8 +91,8 @@ The browser talks directly to Supabase, and Row Level Security decides what each
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/rc3dl/Fiao.test.git
-cd Fiao.test
+git clone https://github.com/rc3dl/Fia-O.git
+cd Fia-O
 npm install
 ```
 
@@ -439,4 +439,4 @@ No license has been chosen yet. Until one is added, all rights are reserved by t
 
 ## Project status and database compatibility
 
-[`Fia-O`](https://github.com/rc3dl/Fia-O) is the original, official repository. `Fiao.test` is where changes are tried out and verified; it does not replace it. Before deploying against an existing Supabase project, review the migration order, which old app versions stop working, and the Android release setup in [`docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md`](docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md). Do not run the complete `supabase/schema.sql` against a database that already contains data; use reviewed, pending migrations only.
+Before deploying against an existing Supabase project, review the migration order, which old app versions stop working, and the Android release setup in [`docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md`](docs/ESTADO_Y_COMPATIBILIDAD_SUPABASE.md). Do not run the complete `supabase/schema.sql` against a database that already contains data; use reviewed, pending migrations only.

@@ -44,9 +44,7 @@ El estado de cada hallazgo está en la sección 13; los resultados, en la 16; lo
 
 **Límites.** No se conectó a Supabase remoto ni se usaron cuentas o datos reales. No se probó en un teléfono ni se compiló un APK. «Android» en este informe significa código nativo leído o simulado.
 
-**Papel del repositorio.** El usuario confirmó (24-12-2026) que `Fia-O` es el oficial y `Fiao.test` sirve para verificar. La documentación de `Fiao.test` decía lo contrario y se ha corregido.
-
-**`Fia-O` está igual de afectado.** Comparado al cierre: su `main` (`9eb3e79`) y el commit auditado comparten 207 de sus 208 archivos. Solo cambian la portada y el mapa de tiendas. Los hallazgos valen también para `Fia-O`, salvo los del mapa, y allí no se ha corregido nada.
+**Alcance.** Al cierre, el commit auditado y `9eb3e79` de `Fia-O` compartían 207 de sus 208 archivos: solo cambiaban la portada y el mapa de tiendas. Los hallazgos valían para los dos, salvo los del mapa.
 
 ## 3. Inventario de módulos y mapa del proyecto
 
@@ -1044,7 +1042,7 @@ Esta sección y la siguiente describen el commit auditado; los resultados finale
 
 **Decisiones que corresponden al dueño**
 
-1. **Cómo pasan estas mejoras a `Fia-O`**, que es el repositorio oficial y parte del mismo código.
+1. **Paso de estas mejoras a `Fia-O`.** Resuelto el 25-12-2026: el dueño copia los archivos.
 2. **Precio de una venta hecha sin conexión** (INT-05): ¿el que vio el comerciante o el que tenga el servidor al sincronizar?
 3. **«1,450»** (INT-03): hoy se rechaza por ambiguo. ¿Se quiere aceptar como mil cuatrocientos cincuenta?
 4. **Stock editado desde dos equipos:** gana el último. ¿Se quiere un ajuste por diferencia (+5, −2)?
@@ -1061,8 +1059,8 @@ Esta sección y la siguiente describen el commit auditado; los resultados finale
 
 **Ahora (días)**
 
-1. Revisar el PR, con la CI en verde, y probar la web publicada en `Fiao.test`.
-2. Leer qué migraciones tiene el proyecto real y, con copia de seguridad, aplicar las que falten y la 004. El `Fia-O` actual es compatible; solo dejan de vender las versiones anteriores al 14-11-2026.
+1. Revisar el PR, con la CI en verde, y probar la web publicada.
+2. Leer qué migraciones tiene el proyecto real y, con copia de seguridad, aplicar las que falten y la 004. El código actual es compatible; solo dejan de vender las versiones anteriores al 14-11-2026.
 3. Probar en un teléfono: vender y cobrar sin señal, cerrar la app, volver a conectar.
 4. Proteger `main`: PR obligatorio con las comprobaciones en verde (CI-02).
 
@@ -1129,7 +1127,7 @@ No se instaló ninguna skill ni herramienta global.
 
 ## 18. Cambios aplicados
 
-Todo está en la rama `mejoras/auditoria-2026-12` de `Fiao.test`, **sin fusionar en `main` y sin desplegar**.
+Se hizo en la rama `mejoras/auditoria-2026-12`, fusionada en `main` el 24-12-2026 (PR 18).
 
 | Bloque | Qué cambió | Archivos principales | Prueba de regresión |
 |---|---|---|---|

@@ -1,20 +1,15 @@
 # Estado del proyecto y compatibilidad de Supabase
 
-**Documento de referencia del repositorio Fiao.test.**  
-Actualizado: 25 de diciembre de 2026 (003a aplicada en la base real).
+**Documento de referencia de FIA'O.**  
+Actualizado: 25 de diciembre de 2026 (003a aplicada en la base real; Android 1.0.9 publicada).
 
-## 1. Papel de cada repositorio
-
-- **`rc3dl/Fia-O`** es el repositorio original y oficial.
-- **`rc3dl/Fiao.test`** (este) sirve para probar los cambios y comprobar que todo funciona. No sustituye a `Fia-O`.
-
-El 24 de diciembre de 2026, antes de las mejoras de la auditoría, los dos tenían el mismo código y el mismo SQL, salvo el mapa de tiendas de la portada, que solo está aquí. Todavía no se ha definido cómo pasan los cambios de este repositorio a `Fia-O`.
+## 1. Antes de publicar
 
 Antes de publicar una versión, se deben ejecutar las comprobaciones disponibles en el proyecto (pruebas, lint, typecheck y build) y revisar sus resultados. Que las pruebas hayan pasado anteriormente no garantiza que sigan pasando después de cambios nuevos.
 
 ## 2. Compatibilidad de la base de datos
 
-Fiao.test incorpora sincronización offline y ventas fiadas idempotentes. Estas funciones requieren que el esquema de Supabase corresponda a esta versión del cliente.
+FIA'O incorpora sincronización offline y ventas fiadas idempotentes. Estas funciones requieren que el esquema de Supabase corresponda a esta versión del cliente.
 
 ### Migraciones importantes
 
@@ -37,7 +32,7 @@ El dueño autorizó los cambios que no pudieran perder datos y fueran una mejora
 - **003a: aplicada.** El servidor impide archivar un cliente con deuda, ningún movimiento queda con fecha futura, `client_balances` calcula lo vencido como la app, la hora de los mensajes de contacto la pone el servidor y hay seis índices nuevos. Las filas, los saldos, las políticas y los permisos quedaron idénticos (huellas comparadas dentro de la transacción; clientes, productos, movimientos y perfiles, también con otra lectura después). No lleva copia de datos porque no cambia ninguna fila: lo que reemplazó está en `supabase/rollback/003a_server_guards.sql`. No figura en el historial de migraciones de Supabase, porque se ejecutó como SQL.
 - **003 y 004 completas: denegadas por ahora.** Con `apply_sync_op`, un APK 1.0.8 o anterior mostraría como rechazado un pago que sí se guardó, y la persona podría anotarlo dos veces. Además, la 003 rechazaría un movimiento sin enviar de un cliente archivado, y la base tiene dos.
 
-Condiciones para la 003 y la 004: cada teléfono en uso con un APK que incluya `cf79973` y sin cambios pendientes, conflictos ni rechazos (el 1.0.8 publicado se compiló antes de ese arreglo y no sirve; hace falta uno nuevo, con número mayor); aplicar las dos en una sola transacción, porque la 003 sola da por definitivo un fallo pasajero; y la copia comprobada que se describe aquí abajo.
+Condiciones para la 003 y la 004: cada teléfono en uso con un APK que incluya `cf79973` y sin cambios pendientes, conflictos ni rechazos (la 1.0.9, publicada el 25 de diciembre de 2026, lo incluye; la 1.0.8 y las anteriores no); aplicar las dos en una sola transacción, porque la 003 sola da por definitivo un fallo pasajero; y la copia comprobada que se describe aquí abajo.
 
 **Aplicar la 003 y la 004 es un cambio crítico sobre datos reales.** Necesita la aprobación expresa del dueño, una copia de seguridad comprobada, un recuento de filas y saldos antes y después, y un ensayo previo.
 
@@ -45,7 +40,7 @@ La 001 actualiza la RPC `register_fiado_sale` para recibir una clave de solicitu
 
 La 004 no cambia firmas ni datos: un fallo técnico temporal deja la operación en la cola en vez de darla por rechazada, los permisos de cada tabla quedan escritos de forma explícita, no se admiten movimientos con fecha futura, la vista `client_balances` calcula lo vencido con la misma regla que la app (el saldo no cambia) y se crean `app_releases` y su bucket si faltan. Puede aplicarse antes o después de publicar la web y su cabecera explica cómo revertirla. **A 24 de diciembre de 2026 solo se ha probado en una base local en memoria; no se ha aplicado en ningún proyecto de Supabase.**
 
-El código actual de `Fia-O` ya usa la firma nueva (desde el 14 de noviembre de 2026), así que estas migraciones son compatibles con él. Dejan de poder vender las versiones **anteriores a esa fecha**, por ejemplo un APK antiguo, porque llamaban a `register_fiado_sale` con cuatro argumentos.
+El código usa la firma nueva desde el 14 de noviembre de 2026, así que estas migraciones son compatibles con él. Dejan de poder vender las versiones **anteriores a esa fecha**, por ejemplo un APK antiguo, porque llamaban a `register_fiado_sale` con cuatro argumentos.
 
 ### Procedimiento de transición recomendado
 
