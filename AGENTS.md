@@ -6,7 +6,7 @@ FIA'O es una aplicación para pequeños comercios de Panamá: clientes, fiados/c
 
 Empieza por `README.md` (instalación, variables de entorno, despliegue y Android).
 
-Antes de tocar interfaz, estilos, recursos o componentes, lee `docs/design/FIAO-BRAND-IDENTITY.md` (manual provisional, pendiente de aprobación).
+Antes de tocar interfaz, estilos, recursos o componentes, lee `docs/design/FIAO-BRAND-IDENTITY.md` y `docs/ALCANCE-APROBADO-FIAO.md`. La dirección visual A — «Libreta viva» — está aprobada; el manual recoge los tokens y el estado técnico observado, no convierte cada detalle histórico en una decisión inmutable.
 
 ## Arquitectura
 
@@ -75,3 +75,13 @@ Se leen solo en `src/lib/env.js`. Local y Android: `.env.local` (copia `.env.exa
 ## Informe de cambios
 
 Indica el requisito, los archivos tocados, la verificación y los pendientes. Distingue revisión estática de prueba real.
+
+
+## Guardia de riesgo y protección de la web
+
+- Antes de planificar y después de implementar cualquier cambio que pueda afectar dinero, datos, privacidad, acceso/Auth, seguridad, sincronización, permisos, servicios remotos, firma o distribución, invoca `.claude/agents/guardia-de-riesgo.md` con el plan exacto y luego con el diff completo. Es un revisor independiente, de solo lectura; no implementa, no ejecuta y no sustituye la autorización del usuario.
+- Invoca también al guardia para cambios con riesgo de regresión web: rutas, `basename`/Pages, `vercel.json`, configuración Vite/build, variables de entorno, componentes compartidos, estilos globales/tokens, responsive, formularios, navegación, estados de carga/error, exportaciones y dependencias. Que un cambio parezca visual no significa que no pueda romper la web.
+- Si el cambio afecta interfaz compartida, comprueba web y Android por separado: no resuelvas Android alterando el navegador. Respeta `IS_NATIVE`, `BASE_URL`, el routing y los límites definidos en este archivo.
+- El agente principal ejecuta las pruebas; el guardia solo inspecciona código y evidencia. No presentes la revisión del guardia como prueba de ejecución.
+- Para cambios visuales, usa el revisor visual disponible cuando corresponda y aporta capturas Playwright válidas de escritorio y móvil de las páginas realmente modificadas. La revisión visual no sustituye lint, pruebas, build ni al guardia.
+- Un solo agente escritor trabaja en `main`; los subagentes investigan o revisan y devuelven hallazgos, sin hacer commits paralelos.
