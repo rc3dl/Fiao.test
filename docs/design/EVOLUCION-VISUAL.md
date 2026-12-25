@@ -1,6 +1,6 @@
 # Evolución visual de FIA'O — qué se hizo y por qué
 
-Diciembre de 2026. Partida: `8961ed9`. Implementado en web y Android; **la dirección visual sigue pendiente de tu aprobación**.
+Diciembre de 2026. Partida: `8961ed9`. Implementado en web y Android. El usuario aprobó el 25-12-2026 la dirección A — «Libreta viva»: evolución gradual de la identidad actual, sin rediseño radical.
 
 - Cómo debe verse FIA'O: [manual de identidad](FIAO-BRAND-IDENTITY.md) (provisional).
 - Android: [arquitectura, estado y pruebas](ANDROID-ARQUITECTURA.md).
@@ -34,7 +34,7 @@ Dos rediseños anteriores fallaron por lo mismo: quitaron el campo rojo, las pí
 | Portada: mapa ficticio antes que el producto, teléfono dibujado, seis tarjetas iguales | Resuelto |
 | Perfil, Contacto, legales y 404 con relleno y otra forma | Resuelto |
 | 77 traducciones sin uso, muchas del texto genérico antiguo | Quitadas |
-| No se puede anular un movimiento mal anotado | **Pendiente**: exige cambiar la base de datos y tu permiso |
+| Anulación de movimientos | **Aprobada por el usuario**; diseño técnico e implementación pendientes. Debe conservar el historial y esperar revisión del guardia, compatibilidad de migraciones y autorización separada para cualquier cambio remoto |
 
 ## 4. Componentes externos
 
@@ -81,3 +81,12 @@ Corregido en la última revisión: nombres de cliente cortados al elegir la cuen
 Sin comprobar: teléfono real, lector de pantalla, estados de error y vacíos en la última crítica, y contraste dentro de los gráficos.
 
 **Visto y no tocado:** los filtros de Informes ocupan tres filas en el teléfono; en el móvil, la lista de WhatsApp de Clientes repite la lista principal.
+
+
+## 7. Aprobaciones posteriores a esta evolución
+
+El 25-12-2026 el usuario aprobó la dirección visual A — «Libreta viva». Esta aprobación no significa que todo elemento histórico del manual sea inmutable: conserva la identidad reconocible y mejora su ejecución de forma gradual. Se prohíbe utilizar una O amarilla aislada como icono independiente y se desaconseja el toldo de tienda como motivo de marca.
+
+También se aprobaron requisitos de fotografía HD auténtica de comercios panameños y personas chino-panameñas en contextos comerciales, siempre con autorización o licencia adecuada, representación respetuosa y sin testimonios ni hechos inventados.
+
+Las funcionalidades aprobadas se detallan en `docs/ALCANCE-APROBADO-FIAO.md`; están aprobadas como alcance de producto, no registradas como implementadas.
