@@ -517,6 +517,7 @@ Object.assign(translations.es.copy, {
   "The APK link is not from FIA'O's approved storage. The download was not opened.": "El enlace del APK no pertenece al almacenamiento autorizado de FIA'O. No se abrió la descarga.",
   "You need to update to keep using FIA'O.": "Necesitas actualizar para seguir usando FIA'O.",
   "This record was changed on another device. Review it in Sync.": "Este registro se cambió en otro dispositivo. Revísalo en Sincronización.",
+  "you@example.com": "nombre@correo.com",
   "or with email": "o con tu correo",
   "Other ways to sign in could not be loaded.": "No se pudieron cargar las otras formas de entrar.",
   "purchase": "compra",

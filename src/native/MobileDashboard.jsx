@@ -1,8 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { TrendingUp, Banknote, ArrowRight, ShoppingCart, Users } from "lucide-react";
+import { TrendingUp, Banknote, ArrowRight, Plus, ShoppingCart, Users } from "lucide-react";
 import DebtBar from "@/components/shared/DebtBar";
 import QueryNotice from "@/components/shared/QueryNotice";
+import { yellowButton } from "@/components/shared/styles";
 import { longToday, money, initials, pendingFor, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -49,6 +50,16 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
         </section>
       </div>
 
+      {/* Lo más frecuente, sin buscarlo en el menú */}
+      <div data-tour="dash-quick" className="mt-4 grid grid-cols-2 gap-2.5">
+        <Link to="/credit?new=fiado" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-bold" style={yellowButton}>
+          <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> {t("Add a fiado")}
+        </Link>
+        <Link to="/credit?new=pago" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-white/70 px-3 text-[15px] font-bold text-white">
+          <Banknote className="h-4 w-4" aria-hidden="true" /> {t("Register Payment")}
+        </Link>
+      </div>
+
       {lowStock.length > 0 && (
         <Link to="/products" className="mt-4 rounded-3xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
           <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
@@ -66,7 +77,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           <div data-tour="dash-collect" className="mt-7">
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3 px-1">
               <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t("Who to collect")}</h2>
-              <Link to="/clients" className="text-sm font-semibold flex items-center gap-1 text-white/90">
+              <Link to="/clients" className="fiao-more text-sm font-semibold flex items-center gap-1 text-white/90">
                 {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -98,7 +109,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           <div data-tour="dash-activity" className="mt-7 rounded-3xl p-4" style={card}>
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-bold text-lg" style={{ color: "var(--text)", fontFamily: "Poppins" }}>{t("Recent activity")}</h2>
-              <Link to="/credit" className="text-sm font-semibold flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
+              <Link to="/credit" className="fiao-more text-sm font-semibold flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
                 {t("Debts & payments")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

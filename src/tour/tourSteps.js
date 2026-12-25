@@ -129,7 +129,6 @@ export const TOUR_STEPS = [
     chapter: "Dashboard",
     path: "/dashboard",
     target: "dash-quick",
-    skipIfMissing: true, // en la app Android los accesos están en la barra inferior
     placement: "bottom",
     title: "What you do most",
     body:
@@ -193,13 +192,14 @@ export const TOUR_STEPS = [
     body:
       "When someone owes you, FIA'O prepares a friendly **WhatsApp message** with their name, the amount and your store name. Review it, press the button and WhatsApp opens with the message ready: you just hit send.",
     missingBody:
-      "Nobody owes you right now, so there is nothing to remind. When a customer owes money, a **reminder card** appears here with a ready-to-send WhatsApp message.",
+      "Open the account of a customer who owes you and press **Remind by WhatsApp**: the message comes ready with their name and the amount. You review it and send it.",
   },
   {
     id: "clients-collections",
     chapter: "Clients",
     path: "/clients",
     target: "clients-collections",
+    skipIfMissing: true, // en el teléfono el recordatorio está en la cuenta de cada cliente
     placement: "left",
     title: "Friendly Collections",
     body: "The customers who most need a nudge: **overdue** first, then the biggest debts. Click one to prepare their reminder.",

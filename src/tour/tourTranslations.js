@@ -120,7 +120,7 @@ const STEPS_ES = {
   "clients-reminder": {
     title: "Recordatorios de pago",
     body: "Cuando alguien te debe dinero, FIA'O prepara un **mensaje de WhatsApp** con su nombre, el monto y el nombre de tu negocio. Revísalo y pulsa el botón para abrir WhatsApp con el mensaje listo; solo tendrás que enviarlo.",
-    missingBody: "Ahora mismo nadie te debe dinero, así que no hay recordatorios pendientes. Cuando un cliente tenga una deuda, aquí aparecerá una **tarjeta de recordatorio** con un mensaje listo para enviar por WhatsApp.",
+    missingBody: "Abre la cuenta de un cliente que te deba y pulsa **Recordar por WhatsApp**: el mensaje sale listo con su nombre y el monto. Tú lo revisas y lo envías.",
   },
   "clients-collections": {
     title: "Cobros amigables",

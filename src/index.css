@@ -232,7 +232,10 @@ html.is-native main h1 { font-size: 1.6rem; line-height: 1.12; letter-spacing: -
 html.is-native main > div { padding-top: 0.25rem; padding-bottom: 0.75rem; }
 
 /* Botones cómodos de tocar + respuesta al pulsar */
-html.is-native main button[class*="px-"]:not([class*="w-"]) { min-height: 38px; }
+/* La letra base de 14.5 px encoge todo lo medido en rem: lo que se toca se fija en px (48, como pide Android) */
+html.is-native :is(button, a, select, input:not([type="checkbox"], [type="radio"])):is(.min-h-10, .min-h-11, .min-h-12, .h-10, .h-11, .h-12) { min-height: 48px; }
+html.is-native :is(button, a):is(.w-10, .w-11, .w-12) { min-width: 48px; }
+html.is-native main button[class*="px-"]:not([class*="w-"]) { min-height: 48px; }
 html.is-native button, html.is-native a { transition: transform 0.12s var(--ease-out), opacity 0.15s; }
 html.is-native button:active:not(:disabled), html.is-native a:active { transform: scale(0.97); }
 
@@ -240,7 +243,11 @@ html.is-native button:active:not(:disabled), html.is-native a:active { transform
 html.is-native .fiao-client a:active { transform: none; }
 
 /* Cada pantalla entra con un suave deslizamiento */
-html.is-native main { animation: fiao-rise 0.26s var(--ease-out) both; }
+/* "backwards" y no "both": un transform que se queda puesto ancla los botones flotantes a la página y no a la pantalla */
+html.is-native main { animation: fiao-rise 0.26s var(--ease-out) backwards; }
+/* La primera pantalla ya la presenta el logo de arranque: aparece quieta. Con duración 0 (y no sin animación) nada se
+   repite cuando MobileShell quita la clase. */
+html.is-starting :is(main, .fiao-dock, .fiao-hero, .fiao-rise, .fiao-pop, .fiao-client, .fiao-auth-logo, .fiao-auth-panel) { animation-duration: 0s !important; animation-delay: 0s !important; }
 
 /* ---- Campana de avisos (va en el encabezado del Dashboard) ---- */
 /* ---- Barra superior (Android) ---- */
@@ -252,6 +259,12 @@ html.is-native main { animation: fiao-rise 0.26s var(--ease-out) both; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 .fiao-topbar-mid { flex: 1; min-width: 0; display: flex; }
+/* Se ven de 40 px (y el logo de 18), pero se tocan como de 48 */
+.fiao-topbar > a, html.is-native [data-tour="bell"] > button { position: relative; min-width: 0; min-height: 0; }
+.fiao-topbar > a::after, html.is-native [data-tour="bell"] > button::after { content: ""; position: absolute; inset: -4px; }
+.fiao-more { position: relative; }
+.fiao-more::after { content: ""; position: absolute; inset: -15px -8px; }
+.fiao-topbar > a:first-child::after { inset: -15px -4px; }
 .fiao-icon-btn { width: 40px; height: 40px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background-color: rgba(255, 255, 255, 0.16); flex-shrink: 0; }
 /* Indicador de conexión y sincronización: solo aparece si hay algo que saber */
 .fiao-pill {
@@ -391,6 +404,7 @@ html.is-native [data-tour="products-content"] { padding: 16px !important; border
 html.is-native :is([data-tour="clients-new"], [data-tour="products-add"]) {
   position: fixed; right: 16px; bottom: calc(var(--dock-h) + var(--sab) + 28px); z-index: 35;
   height: 48px; padding: 0 20px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35); transition: opacity 0.2s, transform 0.12s;
+  animation: fiao-fade 0.2s 0.26s backwards; /* mientras la pantalla se desliza, su sitio aún no es el definitivo */
 }
 
 @keyframes fiao-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -451,7 +465,7 @@ html.is-native .fiao-auth-panel .space-y-4 > * + * { margin-top: 1.25rem; }
 html.is-native .fiao-auth-panel .space-y-2 > * + * { margin-top: 0.5rem; }
 html.is-native .fiao-auth-panel label { font-size: 0.86rem; font-weight: 600; }
 html.is-native .fiao-auth-panel input { height: 50px; border-radius: 16px; }
-html.is-native .fiao-auth-panel button[type="submit"] { height: 50px; margin-top: 0.4rem; }
+html.is-native .fiao-auth-panel button[type="submit"] { height: 50px; }
 html.is-native .fiao-auth-panel [role="alert"] { border-radius: 14px; }
 html.is-native .fiao-auth-panel a { padding-block: 0.35rem; display: inline-block; }
 

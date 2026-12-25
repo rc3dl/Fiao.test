@@ -50,13 +50,16 @@ export default function MobileShell() {
   }, [pathname]);
 
   // El logo de arranque se va cuando la primera pantalla ya existe, ni antes (se vería vacía) ni después.
+  // Esa primera pantalla sale quieta (is-starting): el logo ya hizo la entrada y repetirla se veía como un tirón.
   // Con un temporizador: mientras Android muestra el logo, el WebView no dibuja y requestAnimationFrame no llega nunca.
   useEffect(() => {
     if (isLoadingAuth) return undefined;
     let timer = 0;
     const check = () => {
-      if (document.querySelector('main, [role="main"]')) appReady();
-      else timer = window.setTimeout(check, 30);
+      if (document.querySelector('main, [role="main"]')) {
+        appReady();
+        timer = window.setTimeout(() => document.documentElement.classList.remove("is-starting"), 1200);
+      } else timer = window.setTimeout(check, 30);
     };
     check();
     return () => clearTimeout(timer);

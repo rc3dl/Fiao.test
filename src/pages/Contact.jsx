@@ -114,7 +114,7 @@ export default function Contact() {
                     type="email"
                     value={email}
                     onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setNote(null); }}
-                    placeholder="you@example.com"
+                    placeholder={t("you@example.com")}
                     maxLength={CONTACT_LIMITS.email}
                     className={fieldClass}
                     style={fieldStyle}

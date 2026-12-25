@@ -24,7 +24,7 @@ export function EmailField({ value, onChange, label = "Email", autoFocus = true,
           autoComplete="email"
           autoCapitalize="none"
           autoFocus={autoFocus && !IS_NATIVE}
-          placeholder="you@example.com"
+          placeholder={t("you@example.com")}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={invalid || undefined}

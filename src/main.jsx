@@ -15,7 +15,7 @@ applyTheme(initialTheme())
 
 // Solo en la app Android: activa los estilos móviles antes del primer pintado.
 if (IS_NATIVE) {
-  document.documentElement.classList.add('is-native')
+  document.documentElement.classList.add('is-native', 'is-starting')
   import('@/native/native').then((m) => m.initNative()).catch(() => {})
 }
 

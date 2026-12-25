@@ -4,10 +4,11 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { money, pendingFor } from "@/lib/credit";
 
 // A quién recordarle y con qué mensaje: se elige a la persona y debajo sale lo que se le va a enviar.
+// Solo al lado de la lista: en el teléfono repetía a los mismos deudores, y el recordatorio está en la cuenta de cada uno.
 export default function Collections({ debtors, selected, onSelect }) {
   const { t } = useLanguage();
   return (
-    <section data-tour="clients-collections" className="min-w-0 rounded-[28px] p-5 sm:p-6" style={cardStyle}>
+    <section data-tour="clients-collections" className="hidden min-w-0 rounded-[28px] p-5 sm:p-6 lg:block" style={cardStyle}>
       <h2 className="mb-4 text-lg font-bold" style={{ color: "var(--text)" }}>{t("Remind by WhatsApp")}</h2>
       {!selected ? (
         <p className="text-sm" style={muted}>{t("Nobody owes you right now. 🎉")}</p>

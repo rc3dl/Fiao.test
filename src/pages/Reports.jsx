@@ -128,7 +128,7 @@ export default function Reports() {
           {/* Filters */}
           <div data-tour="reports-filters" className="mb-5 rounded-[28px] p-4 sm:p-5" style={card}>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap gap-2">
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
                 {PRESETS.map((p) => (
                   <Chip key={p.key} active={activePreset === p.key} onClick={() => choosePreset(p.key)}>{t(p.label)}</Chip>
                 ))}
