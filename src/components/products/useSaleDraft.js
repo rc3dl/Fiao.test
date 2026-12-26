@@ -12,7 +12,8 @@ export function useSaleDraft() {
     ...draft,
     requestKey,
     update: (changes) => setDraft((current) => ({ ...current, ...changes })),
-    setQty: (id, value) => setDraft((current) => ({ ...current, cart: { ...current.cart, [id]: value } })),
+    // value puede ser una función de la cantidad anterior: dos toques seguidos suman dos aunque la pantalla vaya atrasada.
+    setQty: (id, value) => setDraft((current) => ({ ...current, cart: { ...current.cart, [id]: typeof value === "function" ? value(current.cart[id]) : value } })),
     reset: () => {
       requestKey.clear();
       setDraft(EMPTY);

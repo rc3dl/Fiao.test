@@ -72,11 +72,11 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
     setMessage(null);
     draft.setQty(id, value);
   };
-  const bump = (product, delta) => {
-    const current = parseQty(cart[product.id]);
+  const bump = (product, delta) => setQty(product.id, (before) => {
+    const current = parseQty(before);
     const next = Math.max(0, (Number.isNaN(current) ? 0 : current) + delta);
-    setQty(product.id, next === 0 ? "" : formatQty(next));
-  };
+    return next === 0 ? "" : formatQty(next);
+  });
 
   const submit = (e) => {
     e.preventDefault();

@@ -286,7 +286,8 @@ test("venta fiada: descuenta existencias y suma a la deuda", async ({ page }) =>
   await page.locator("[data-tour=products-tab-fiado]").click();
   const who = page.locator("#sale-customer");
   await expect(who.getByRole("button", { name: "Cambiar cliente" })).toHaveCount(0); // nadie elegido por adelantado
-  await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).dblclick();
+  // Dos toques antes de que la pantalla se redibuje, como en un teléfono cargado: cuentan los dos.
+  await page.getByRole("button", { name: "Añadir una unidad de Arroz demo" }).evaluate((b) => { b.click(); b.click(); });
   await who.locator("input[type=search]").fill("demo seis");
   await who.getByRole("button", { name: /^(?!Crear).*Cliente Demo Seis/ }).click();
   await expect(who).toContainText("Debe ahora B/. 0.00");
