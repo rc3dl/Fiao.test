@@ -14,7 +14,7 @@ import UpdateGate from "@/native/UpdateGate";
 import { SyncSheet } from "@/native/SyncStatus";
 import { startOffline, stopOffline } from "@/offline";
 import { useSyncState } from "@/offline/useSyncState";
-import { summarize } from "@/lib/credit";
+import { dateInPanama, widgetTotals } from "@/lib/credit";
 import { appReady, clearSummary, publishSummary, setNativeTheme } from "@/native/bridge";
 import { listenGoTo } from "@/native/goTo";
 import { useSheetDrag } from "@/native/useSheetDrag";
@@ -150,12 +150,11 @@ export default function MobileShell() {
       .catch(() => {});
   }, [isAuthenticated, isLoadingAuth, authError, dash, language]);
 
-  // El widget recibe solo totales de la tienda, y la hora a la que se leyeron del servidor.
+  // Los widgets reciben solo totales de la tienda, y la hora a la que se leyeron del servidor.
   useEffect(() => {
     if (!isAuthenticated || !dash) return;
-    const { outstanding, overdue } = summarize(dash.clients, dash.entries);
     const readAt = sync.online || !sync.pulledAt ? dataUpdatedAt : new Date(sync.pulledAt).getTime();
-    publishSummary({ outstanding: Math.round(outstanding * 100), overdue: Math.round(overdue * 100), pending: sync.pending, at: readAt, language });
+    publishSummary({ ...widgetTotals(dash.clients, dash.entries, dateInPanama(dataUpdatedAt)), pending: sync.pending, at: readAt, language });
   }, [isAuthenticated, dash, dataUpdatedAt, sync.online, sync.pending, sync.pulledAt, language]);
 
   // Mensajes cortos que llegan de otras partes de la app: errores al volver del inicio de sesión (native.js), el widget…

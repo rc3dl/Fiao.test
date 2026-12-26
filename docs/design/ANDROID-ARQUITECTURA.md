@@ -70,7 +70,7 @@ MainActivity (Java)                MainActivity (Kotlin) ── splash de Androi
 |---|---|
 | `appReady` | Nada: la primera pantalla ya está dibujada |
 | `confirmHaptic` | Nada |
-| `publishSummary` | Total pendiente y vencido en centavos, cuántos cambios faltan por subir, hora, idioma |
+| `publishSummary` | Total pendiente y vencido en centavos, cuántos cambios faltan por subir, hora, idioma. Del día, con su fecha: cuántos clientes van atrasados, cuánto y cuántos vencen, cobrado y fiado |
 | `clearSummary` | Nada: se cerró la sesión |
 | `addWidget` | Nada: Android pregunta si lo pone |
 | `shareFile` | Un PDF o Excel ya hecho; se valida tipo y nombre |
@@ -82,7 +82,7 @@ MainActivity (Java)                MainActivity (Kotlin) ── splash de Androi
 |---|---|---|
 | Movimientos, clientes, productos | Supabase | IndexedDB, para leer sin red |
 | Cambios sin subir | Cola en IndexedDB (`src/offline/engine.js`) | Ninguna |
-| Total del widget | Se calcula en React | `SharedPreferences` privadas; se borra al salir y a los dos días pide abrir la app |
+| Totales de los widgets | Se calcula en React | `SharedPreferences` privadas; se borra al salir y a los dos días pide abrir la app |
 
 **Cola sin conexión, tal como es.** Cada operación tiene `id` (la clave que evita duplicados), `seq` (orden), `type`, `payload`, `group`, `status` (`pending`, `syncing`, `applied`, `conflict`, `rejected`…), `attempts`, `next_try_at` y `last_error`. Se envía con la función `apply_sync_op`. Si falla, espera 4 s, 8 s, 16 s… hasta 5 minutos. Los conflictos y rechazos esperan a la persona y frenan lo que depende de ellos.
 
@@ -100,7 +100,7 @@ Todo lo que se guarda en el teléfono se escribe en el disco antes de darlo por 
 | Vibración al guardar | Plugin | Kotlin | Se llama; no se puede sentir en un emulador |
 | Compartir informes | Plugin | Kotlin | Probado con PDF y Excel |
 | Accesos del icono: fiado, pago, clientes | Plugin | Android | Probado |
-| Widget | Glance | Kotlin | Probado en varios tamaños |
+| Widgets (Te deben, Anotar rápido, Por cobrar, Tu día) | Glance | Kotlin | Probados en varios tamaños |
 | Recordatorio de las 9:00 | Pulir | Plugin de Capacitor | Probado, también con la app cerrada |
 | Actualización | Compose | Kotlin | Probada con casos buenos y malos |
 | Cola en Room + WorkManager | Posponer | — | Ver abajo |

@@ -17,7 +17,7 @@ export const setNativeTheme = (dark) => quiet(Fiao?.setTheme({ dark }));
 // Vibración corta al quedar guardado un movimiento.
 export const confirmHaptic = () => quiet(Fiao?.confirmHaptic());
 
-// Totales para el widget, en céntimos. Se llama cuando la app ya sabe la cifra nueva.
+// Totales y recuentos para los widgets, en céntimos (widgetTotals en src/lib/credit.js). Se llama cuando la app ya sabe la cifra nueva.
 export const publishSummary = (summary) => quiet(Fiao?.publishSummary(summary));
 export const clearSummary = () => quiet(Fiao?.clearSummary());
 

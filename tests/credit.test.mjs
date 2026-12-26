@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, alsoDueToday, reminderLabel, findTwin, accountText, receiptText, waLink, lastEntry } from "../src/lib/credit.js";
+import { widgetTotals, computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, alsoDueToday, reminderLabel, findTwin, accountText, receiptText, waLink, lastEntry } from "../src/lib/credit.js";
 
 const f = (id, amount, created_at, due_date) => ({ id, kind: "fiado", amount, created_at, due_date });
 const p = (id, amount, created_at) => ({ id, kind: "pago", amount, created_at, due_date: null });
@@ -179,4 +179,21 @@ test("el resumen separa lo vencido de lo que aún está a tiempo, en centavos ex
   assert.equal(s.outstanding, 5.3);
   assert.equal(s.overdue, 0.3);
   assert.equal(s.overdueCustomers, 2);
+});
+
+test("widgets: totales y recuentos del día al que pertenecen los datos, y ningún nombre", () => {
+  const people = [
+    { name: "Vencido y vence hoy", entries: [f("a", 10.1, "2026-10-01T15:00:00Z", "2026-10-16"), f("b", 5.2, "2026-11-01T15:00:00Z", TODAY), p("pa", 0.1, "2026-11-14T15:00:00Z")] },
+    { name: "Solo vence hoy", entries: [f("c", 4, "2026-11-01T15:00:00Z", TODAY)] },
+    { name: "Fiado hoy", entries: [f("d", 0.3, "2026-11-15T04:59:00Z", "2026-11-29")] }, // 23:59 del 14 en Panamá
+    { name: "Mañana", entries: [f("e", 9, "2026-11-15T05:00:00Z", "2026-11-30")] }, // 00:00 del 15
+    { name: "Saldado hoy", archived: true, entries: [f("g", 2, "2026-11-02T15:00:00Z", "2026-11-20"), p("pg", 2, "2026-11-14T16:00:00Z")] },
+  ];
+  const clients = people.map(({ name, entries }) => ({ name, ...computeClientStats(entries, TODAY) }));
+  const entries = people.flatMap((c) => c.entries);
+  const totals = widgetTotals(clients, entries, TODAY);
+  assert.deepEqual(totals, { outstanding: 2850, overdue: 1000, day: TODAY, lateCount: 1, dueToday: 920, dueTodayCount: 2, collected: 210, issued: 30 });
+  const panel = summarize(clients, entries, TODAY);
+  assert.equal(totals.collected, Math.round(panel.paymentsToday * 100), "igual que «Pagos de hoy» del panel");
+  assert.equal(totals.lateCount, panel.overdueCustomers);
 });

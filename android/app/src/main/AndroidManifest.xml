@@ -42,7 +42,7 @@
             android:theme="@style/AppTheme.Nativa" />
         <receiver android:name=".actualizar.ResultadoReceiver" android:exported="false" />
 
-        <!-- Widget de la pantalla de inicio (Glance) -->
+        <!-- Widgets de la pantalla de inicio (Glance) -->
         <receiver
             android:name=".widget.ResumenWidgetReceiver"
             android:exported="true"
@@ -51,6 +51,33 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resumen" />
+        </receiver>
+        <receiver
+            android:name=".widget.AnotarWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_anotar_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_anotar" />
+        </receiver>
+        <receiver
+            android:name=".widget.CobrarWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_cobrar_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_cobrar" />
+        </receiver>
+        <receiver
+            android:name=".widget.DiaWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_dia_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dia" />
         </receiver>
 
         <provider

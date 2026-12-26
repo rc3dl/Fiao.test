@@ -6,6 +6,24 @@
     <string name="custom_url_scheme" translatable="false">com.fiao.panama</string>
     <string name="widget_nombre">Lo que te deben</string>
     <string name="widget_descripcion">El total pendiente de tu tienda y accesos para anotar un fiado o un pago.</string>
+    <string name="widget_anotar_nombre">Anotar rápido</string>
+    <string name="widget_anotar_descripcion">Botones para anotar un fiado o un pago, sin enseñar cifras.</string>
+    <string name="widget_cobrar_nombre">Por cobrar</string>
+    <string name="widget_cobrar_descripcion">Cuántos clientes van atrasados y cuánto suman, sin nombres.</string>
+    <string name="widget_dia_nombre">Tu día</string>
+    <string name="widget_dia_descripcion">Lo que cobraste y lo que fiaste en el día.</string>
+    <string name="w_por_cobrar">Por cobrar</string>
+    <string name="w_nadie_atrasado">Nadie va atrasado</string>
+    <string name="w_vence_el">Vence %1$s: %2$s</string>
+    <string name="w_cobrado">Cobraste</string>
+    <string name="w_fiaste">Fiaste</string>
+    <string name="w_fiaste_corto">Fiaste %1$s</string>
+    <string name="w_entrar_corto">Entra a FIA\'O para usar este widget</string>
+    <plurals name="w_atrasados">
+        <item quantity="one">%1$d atrasado</item>
+        <item quantity="many">%1$d atrasados</item>
+        <item quantity="other">%1$d atrasados</item>
+    </plurals>
     <string name="w_te_deben">Te deben</string>
     <string name="w_debian">Debían al %1$s</string>
     <string name="w_nadie">Nadie te debe</string>
@@ -17,6 +35,7 @@
     <string name="w_sin_subir">%1$d sin subir</string>
     <string name="w_entrar">Entra a FIA\'O para ver lo que te deben</string>
     <string name="w_viejo">Abre FIA\'O para actualizar</string>
+    <string name="w_ocultas">cifras ocultas</string>
     <string name="w_mostrar">Mostrar cifras</string>
     <string name="w_ocultar">Ocultar cifras</string>
     <string name="atajo_fiado">Anotar fiado</string>

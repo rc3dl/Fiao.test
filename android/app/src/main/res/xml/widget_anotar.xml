@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_anotar_descripcion"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="180dp" android:minHeight="48dp"
+    android:targetCellWidth="3" android:targetCellHeight="1"
+    android:minResizeWidth="110dp" android:minResizeHeight="48dp"
+    android:maxResizeWidth="530dp" android:maxResizeHeight="220dp"
+    android:previewImage="@drawable/muestra_anotar"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

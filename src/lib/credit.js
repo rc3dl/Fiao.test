@@ -293,6 +293,25 @@ export function summarize(clients, entries, today = todayPanama()) {
   };
 }
 
+// Lo que reciben los widgets de Android: totales y recuentos del negocio, en céntimos. Nunca nombres.
+// Con un solo cliente atrasado, el total vencido es lo que debe esa persona, aunque no se diga quién: por eso se pueden ocultar.
+// day = el día en que se calcularon esos clientes, no el de publicarlos: lo de ayer sigue siendo de ayer.
+export function widgetTotals(clients, entries, day) {
+  const sum = (list, value) => list.reduce((s, item) => s + toCents(value(item)), 0);
+  const due = clients.filter((c) => c.dueToday > 0);
+  const moves = entries.filter((e) => dateInPanama(e.created_at) === day);
+  return {
+    outstanding: sum(clients, (c) => c.balance),
+    overdue: sum(clients, (c) => c.overdue),
+    day,
+    lateCount: clients.filter((c) => c.overdue > 0).length,
+    dueToday: sum(due, (c) => c.dueToday),
+    dueTodayCount: due.length,
+    collected: sum(moves.filter((e) => e.kind === "pago"), (e) => e.amount),
+    issued: sum(moves.filter((e) => e.kind === "fiado"), (e) => e.amount),
+  };
+}
+
 // "14 JUL" a partir de una fecha-hora de la base de datos (hora de Panamá).
 export function shortDate(timestamp, locale = "en-GB") {
   return dayMonth(new Date(timestamp), locale, "America/Panama");

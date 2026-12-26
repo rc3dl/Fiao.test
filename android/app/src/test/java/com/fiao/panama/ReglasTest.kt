@@ -5,6 +5,7 @@ import com.fiao.panama.actualizar.DatosApk
 import com.fiao.panama.actualizar.Motivo
 import com.fiao.panama.actualizar.revisarApk
 import com.fiao.panama.actualizar.sha256
+import com.fiao.panama.widget.Dia
 import com.fiao.panama.widget.Resumen
 import com.fiao.panama.widget.balboas
 import org.junit.Assert.assertEquals
@@ -77,5 +78,26 @@ class ReglasTest {
         val dia = 24 * 60 * 60 * 1000L
         assertFalse(bueno.viejo(1_000 + 2 * dia))
         assertTrue(bueno.viejo(1_001 + 2 * dia))
+    }
+
+    @Test fun `lo del dia que no cuadra se descarta sin tumbar el total`() {
+        val dia = Dia("2026-12-25", 2, 1115, 1, 500, 700)
+        fun con(d: Dia?, vencido: Long = 28140) = Resumen.validar(38020, vencido, 0, 1_000, "es", d)!!.dia
+        assertEquals(dia, con(dia))
+        assertNull("APK actualizado y todavia sin abrir", con(null))
+        listOf("2026-02-30", "2026-13-01", "25/12/2026", "", "2026-12-25x").forEach { assertNull(it, con(dia.copy(fecha = it))) }
+        assertNull("hay vencido y nadie atrasado", con(dia.copy(atrasados = 0)))
+        assertNull("atrasados sin nada vencido", con(dia, vencido = 0))
+        assertNull("vence mas de lo que queda", con(dia.copy(vence = 9881)))
+        assertNull(con(dia.copy(vencen = 0)))
+        listOf(dia.copy(cobrado = -1), dia.copy(fiado = -1), dia.copy(vence = -1), dia.copy(atrasados = -1)).forEach { assertNull(con(it)) }
+        assertNull(Dia.de("2026-12-25", 1, null, 0, 0, 0))
+    }
+
+    @Test fun `el dia termina a medianoche de Panama`() {
+        val dia = Dia("2026-12-25", 0, 0, 0, 0, 0)
+        val medianoche = 1_798_261_200_000L // 26 dic 2026, 00:00 en Panama (05:00 UTC)
+        assertTrue(dia.esHoy(medianoche - 1))
+        assertFalse(dia.esHoy(medianoche))
     }
 }

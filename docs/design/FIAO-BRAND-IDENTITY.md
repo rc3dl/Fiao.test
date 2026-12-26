@@ -328,7 +328,7 @@ Observado en el producto (la voz formal está **pendiente**, decide el usuario):
 | Botón Compose | Píldora, alto 54 dp, borde 1.5 dp en el secundario | `marca/Tema.kt` |
 | Widget | Hoja 24 dp, puntada a 6 dp (6/5), botones 24 dp de radio y 48 dp de alto | `drawable/widget_*.xml`, `ResumenWidget.kt` |
 
-El widget muestra totales, nunca nombres; las cifras se pueden ocultar.
+Los widgets muestran totales y recuentos, nunca nombres; las cifras se pueden ocultar en todos a la vez. Con un solo cliente atrasado, el total vencido es lo que debe esa persona. La letra de los widgets con cifras crece hasta un 15 % con la del teléfono: con más se pisarían los renglones. «Anotar rápido» no lleva hoja en los tamaños pequeños, para que los botones no bajen de 48 dp.
 
 ## 14. Correspondencia con el código
 

@@ -7,7 +7,7 @@
     android:targetCellWidth="4" android:targetCellHeight="2"
     android:minResizeWidth="120dp" android:minResizeHeight="50dp"
     android:maxResizeWidth="530dp" android:maxResizeHeight="320dp"
-    android:previewLayout="@layout/widget_muestra"
+    android:previewImage="@drawable/muestra_resumen"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="43200000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen|not_keyguard" />

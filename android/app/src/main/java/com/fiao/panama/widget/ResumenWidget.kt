@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.text.format.DateFormat
+import android.util.Log
 import android.util.TypedValue
 import androidx.compose.runtime.Composable
 import androidx.core.content.res.ResourcesCompat
@@ -38,6 +39,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -80,12 +82,22 @@ class ResumenWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(LINEA, PEQUENO, ANCHO, MEDIANO, ALTO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent {
-            val cambios by ResumenGuardado.cambios.collectAsState()
-            val (resumen, ocultas) = remember(cambios) { ResumenGuardado.leer(context) to ResumenGuardado.ocultas(context) }
-            GlanceTheme { Tarjeta(resumen, ocultas) }
-        }
+        provideContent { ConResumen { resumen, ocultas -> Tarjeta(resumen, ocultas) } }
     }
+}
+
+@Composable
+internal fun ConResumen(contenido: @Composable (Resumen?, Boolean) -> Unit) {
+    val context = LocalContext.current
+    val cambios by ResumenGuardado.cambios.collectAsState()
+    val (resumen, ocultas) = remember(cambios) { ResumenGuardado.leer(context) to ResumenGuardado.ocultas(context) }
+    GlanceTheme { contenido(resumen, ocultas) }
+}
+
+/** Un widget que nadie puso no cuesta nada: Glance solo pinta los que están en la pantalla de inicio. */
+suspend fun repintarWidgets(context: Context) {
+    listOf(ResumenWidget(), AnotarWidget(), CobrarWidget(), DiaWidget())
+        .forEach { widget -> runCatching { widget.updateAll(context) }.onFailure { Log.w("FiaoWidget", "No se pudo repintar", it) } } // uno que falle no frena a los demás
 }
 
 class ResumenWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -96,12 +108,12 @@ class ResumenWidgetReceiver : GlanceAppWidgetReceiver() {
 class AlternarCifras : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         ResumenGuardado.alternarOcultas(context)
-        ResumenWidget().update(context, glanceId)
+        repintarWidgets(context) // el ojo vale para todos
     }
 }
 
 /** Solo abre una pantalla; el fiado o el pago se escribe y se confirma dentro de la app. */
-private fun abrir(context: Context, destino: String) =
+internal fun abrir(context: Context, destino: String) =
     actionStartActivity(
         Intent(Intent.ACTION_VIEW, "com.fiao.panama://app/$destino".toUri(), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -109,7 +121,7 @@ private fun abrir(context: Context, destino: String) =
 
 /** El color de día y el de noche viajan juntos: el lanzador elige sin tener que volver a dibujar el widget. */
 @Composable
-private fun color(id: Int): ColorProvider {
+internal fun color(id: Int): ColorProvider {
     val context = LocalContext.current
     @Suppress("DEPRECATION")
     fun de(oscuro: Boolean) = androidx.compose.ui.graphics.Color(context.recursosEn(null, oscuro).getColor(id))
@@ -165,11 +177,7 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
                 if (linea || ancho) Cifra(cifra, cuerpo, sitio)
             }
             if (!linea) {
-                val nombre = textos.getString(if (ocultas) R.string.w_mostrar else R.string.w_ocultar)
-                val toque = if (ancho) GlanceModifier.size(48.dp) else GlanceModifier.width(48.dp).height(36.dp)
-                Box(toque.clickable(actionRunCallback<AlternarCifras>()).semantics { contentDescription = nombre }, contentAlignment = if (ancho) Alignment.Center else Alignment.CenterEnd) {
-                    Image(ImageProvider(if (ocultas) R.drawable.ic_ojo_cerrado else R.drawable.ic_ojo), contentDescription = null, modifier = GlanceModifier.size(22.dp))
-                }
+                Ojo(resumen.idioma, ocultas, ancho)
             }
         }
         if (!linea && !ancho) Cifra(cifra, cuerpo, sitio)
@@ -198,18 +206,27 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
     }
 }
 
+@Composable
+internal fun Ojo(idioma: String, ocultas: Boolean, ancho: Boolean) {
+    val nombre = LocalContext.current.recursosEn(idioma).getString(if (ocultas) R.string.w_mostrar else R.string.w_ocultar)
+    val toque = if (ancho) GlanceModifier.size(48.dp) else GlanceModifier.width(48.dp).height(36.dp)
+    Box(toque.clickable(actionRunCallback<AlternarCifras>()).semantics { contentDescription = nombre }, contentAlignment = if (ancho) Alignment.Center else Alignment.CenterEnd) {
+        Image(ImageProvider(if (ocultas) R.drawable.ic_ojo_cerrado else R.drawable.ic_ojo), contentDescription = null, modifier = GlanceModifier.size(22.dp))
+    }
+}
+
 /**
  * La cifra con la letra de FIA'O. Glance solo sabe usar la del sistema, así que se dibuja y el lanzador le pone el color.
  * Crece con el tamaño de letra del teléfono y, si no cabe, encoge antes que cortarse. TalkBack lee el texto.
  */
 @Composable
-private fun Cifra(texto: String, cuerpo: Float, sitio: Dp) {
+internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color.fiao_texto, tope: Float = Float.MAX_VALUE, letra: Int = R.font.poppins_negrita, nombre: String = texto) {
     val context = LocalContext.current
     val pantalla = context.resources.displayMetrics
-    val pincel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    val pincel = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
         color = Color.WHITE
-        typeface = ResourcesCompat.getFont(context, R.font.poppins_negrita)
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla)
+        typeface = ResourcesCompat.getFont(context, letra)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla).coerceAtMost(cuerpo * tope * pantalla.density)
     }
     val cabe = sitio.value * pantalla.density
     val mide = pincel.measureText(texto)
@@ -220,7 +237,7 @@ private fun Cifra(texto: String, cuerpo: Float, sitio: Dp) {
     val mapa = createBitmap(ceil(pincel.measureText(texto)).toInt().coerceAtLeast(1), ceil(alto).toInt())
     Canvas(mapa).drawText(texto, 0f, arriba, pincel)
     Image(
-        ImageProvider(mapa), contentDescription = texto, contentScale = ContentScale.FillBounds, colorFilter = ColorFilter.tint(color(R.color.fiao_texto)),
+        ImageProvider(mapa), contentDescription = nombre, contentScale = ContentScale.FillBounds, colorFilter = ColorFilter.tint(color(tinta)),
         modifier = GlanceModifier.width((mapa.width / pantalla.density).dp).height((mapa.height / pantalla.density).dp),
     )
 }
@@ -234,10 +251,10 @@ private fun Boton(texto: String, fondo: Int, tinta: Int, destino: String, modifi
 }
 
 /** "Al 24 dic, 5:40 p. m. · 2 sin subir": la cifra es una foto y siempre dice de cuándo, con el día: el widget puede seguir a la vista al día siguiente. */
-private fun pie(context: Context, resumen: Resumen): String {
+internal fun pie(context: Context, resumen: Resumen, hora: Boolean = true): String {
     val textos = context.recursosEn(resumen.idioma)
     if (resumen.viejo(System.currentTimeMillis())) return textos.getString(R.string.w_viejo)
-    val partes = mutableListOf(textos.getString(R.string.w_al, fecha(resumen, "dMMM hmm a")))
+    val partes = mutableListOf(textos.getString(R.string.w_al, fecha(resumen, if (hora) "dMMM hmm a" else "dMMM")))
     if (resumen.sinSubir > 0) partes += textos.getString(R.string.w_sin_subir, resumen.sinSubir)
     return partes.joinToString(" · ")
 }

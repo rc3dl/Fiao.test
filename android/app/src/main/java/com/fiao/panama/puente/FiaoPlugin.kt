@@ -10,16 +10,16 @@ import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.webkit.WebView
 import androidx.core.content.FileProvider
-import androidx.glance.appwidget.updateAll
 import com.fiao.panama.MainActivity
 import com.fiao.panama.actualizar.ActualizarActivity
 import com.fiao.panama.actualizar.Actualizador
 import com.fiao.panama.actualizar.Anuncio
 import com.fiao.panama.marca.TemaGuardado
+import com.fiao.panama.widget.Dia
 import com.fiao.panama.widget.Resumen
 import com.fiao.panama.widget.ResumenGuardado
-import com.fiao.panama.widget.ResumenWidget
 import com.fiao.panama.widget.ResumenWidgetReceiver
+import com.fiao.panama.widget.repintarWidgets
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -88,10 +88,11 @@ class FiaoPlugin : Plugin() {
 
     @PluginMethod
     fun publishSummary(call: PluginCall) {
-        val resumen = Resumen.validar(call.getLongOrNull("outstanding"), call.getLongOrNull("overdue"), call.getInt("pending"), call.getLongOrNull("at"), call.getString("language"))
+        val dia = Dia.de(call.getString("day"), call.getInt("lateCount"), call.getLongOrNull("dueToday"), call.getInt("dueTodayCount"), call.getLongOrNull("collected"), call.getLongOrNull("issued"))
+        val resumen = Resumen.validar(call.getLongOrNull("outstanding"), call.getLongOrNull("overdue"), call.getInt("pending"), call.getLongOrNull("at"), call.getString("language"), dia)
             ?: return call.reject("Invalid summary")
         tareas.launch {
-            if (ResumenGuardado.guardar(context, resumen)) ResumenWidget().updateAll(context)
+            if (ResumenGuardado.guardar(context, resumen)) repintarWidgets(context)
             call.resolve()
         }
     }
@@ -100,10 +101,9 @@ class FiaoPlugin : Plugin() {
     fun clearSummary(call: PluginCall) {
         tareas.launch {
             compartidos().deleteRecursively() // al cerrar sesión no quedan archivos con la cuenta
-            if (ResumenGuardado.leer(context) != null) {
-                ResumenGuardado.borrar(context)
-                ResumenWidget().updateAll(context)
-            }
+            if (ResumenGuardado.hayDatos(context)) ResumenGuardado.borrar(context)
+            // Siempre, aunque ya no haya datos: si Android mató la app entre borrar y repintar, las cifras seguirían a la vista.
+            repintarWidgets(context)
             call.resolve()
         }
     }

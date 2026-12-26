@@ -2,6 +2,23 @@
 <resources>
     <string name="widget_nombre">What you\'re owed</string>
     <string name="widget_descripcion">Your store\'s outstanding total, plus shortcuts to add a fiado or a payment.</string>
+    <string name="widget_anotar_nombre">Quick add</string>
+    <string name="widget_anotar_descripcion">Buttons to add a fiado or a payment, with no amounts on show.</string>
+    <string name="widget_cobrar_nombre">To collect</string>
+    <string name="widget_cobrar_descripcion">How many customers are behind and how much it adds up to, without names.</string>
+    <string name="widget_dia_nombre">Your day</string>
+    <string name="widget_dia_descripcion">What you collected and gave on credit during the day.</string>
+    <string name="w_por_cobrar">To collect</string>
+    <string name="w_nadie_atrasado">Nobody is behind</string>
+    <string name="w_vence_el">Due %1$s: %2$s</string>
+    <string name="w_cobrado">Collected</string>
+    <string name="w_fiaste">On credit</string>
+    <string name="w_fiaste_corto">On credit %1$s</string>
+    <string name="w_entrar_corto">Sign in to FIA\'O to use this widget</string>
+    <plurals name="w_atrasados">
+        <item quantity="one">%1$d behind</item>
+        <item quantity="other">%1$d behind</item>
+    </plurals>
     <string name="w_te_deben">Owed to you</string>
     <string name="w_debian">Owed %1$s</string>
     <string name="w_nadie">Nobody owes you</string>
@@ -13,6 +30,7 @@
     <string name="w_sin_subir">%1$d not uploaded</string>
     <string name="w_entrar">Sign in to FIA\'O to see what you\'re owed</string>
     <string name="w_viejo">Open FIA\'O to refresh</string>
+    <string name="w_ocultas">amounts hidden</string>
     <string name="w_mostrar">Show amounts</string>
     <string name="w_ocultar">Hide amounts</string>
     <string name="atajo_fiado">Add a fiado</string>
