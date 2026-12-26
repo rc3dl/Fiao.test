@@ -88,9 +88,12 @@ function Account({ client, entries, settings, first, saving, refresh, onChange }
   const [action, setAction] = useState(first);
   const [dialog, setDialog] = useState(""); // "" | "edit" | "remind"
   const limit = effectiveLimit(client, settings);
+  // El sello «Al día» espera a que el servidor confirme: un pago sin enviar todavía podría rechazarse.
+  const own = entries.filter((e) => e.client_id === client.id);
+  const settled = client.balance <= 0 && own.length > 0 && !own.some((e) => e._sync);
   return (
     <div className="fiao-account">
-      <CustomerCard client={client} limit={limit} locked={saving} onChange={onChange} onEdit={() => setDialog("edit")} onRemind={() => setDialog("remind")} />
+      <CustomerCard client={client} settled={settled} limit={limit} locked={saving} onChange={onChange} onEdit={() => setDialog("edit")} onRemind={() => setDialog("remind")} />
 
       <section data-tour="credit-forms" className="min-w-0 rounded-[28px] p-5 sm:p-6 lg:sticky lg:top-24" style={{ ...cardStyle, gridArea: "forms" }}>
         <div data-tour="credit-tabs" className="mb-5 grid grid-cols-2 gap-1 rounded-full p-1" style={{ backgroundColor: "var(--border-cream)" }}>

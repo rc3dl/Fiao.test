@@ -1,7 +1,8 @@
 import { ReminderMessage } from "@/components/clients/Reminder";
+import OwedSince from "@/components/shared/OwedSince";
 import { cardStyle, muted } from "@/components/shared/styles";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { money, pendingFor } from "@/lib/credit";
+import { money } from "@/lib/credit";
 import { useLastReminders } from "@/lib/useLastReminders";
 
 // A quién recordarle y con qué mensaje: se elige a la persona y debajo sale lo que se le va a enviar.
@@ -13,7 +14,7 @@ export default function Collections({ debtors, selected, onSelect }) {
     <section data-tour="clients-collections" className="hidden min-w-0 rounded-[28px] p-5 sm:p-6 lg:block" style={cardStyle}>
       <h2 className="mb-4 text-lg font-bold" style={{ color: "var(--text)" }}>{t("Remind by WhatsApp")}</h2>
       {!selected ? (
-        <p className="text-sm" style={muted}>{t("Nobody owes you right now. 🎉")}</p>
+        <p className="text-sm" style={muted}>{t("Nobody owes you right now.")}</p>
       ) : (
         <>
           <div className="mb-4 space-y-2">
@@ -30,7 +31,7 @@ export default function Collections({ debtors, selected, onSelect }) {
                   <span className="min-w-0 truncate text-sm font-semibold" style={{ color: "var(--text)" }}>{c.name}</span>
                   <span className="fiao-num whitespace-nowrap text-sm font-bold" style={{ color: "var(--text)" }}>{money(c.balance)}</span>
                 </span>
-                <span className="block text-xs" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>
+                <OwedSince client={c} />
                 {reminders.label(c.id) && <span className="block text-xs" style={muted}>{reminders.label(c.id)}</span>}
               </button>
             ))}

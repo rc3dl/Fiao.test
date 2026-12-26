@@ -610,3 +610,22 @@ test.describe("enlaces de contraseña que no valen", () => {
     await expect(page.locator("input[type=password]")).toHaveCount(0);
   });
 });
+
+test("al saldar una cuenta sale el sello «Al día», y el fiado queda como pagado sin tacharse", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/credit?new=fiado");
+  await page.locator("[data-tour=credit-pick]").filter({ hasText: "Cliente Demo Seis" }).click();
+  await expect(page.locator("form[data-tour=credit-new]")).toBeVisible();
+  await expect(page.locator(".fiao-stamp")).toHaveCount(0); // sin movimientos no hay nada que sellar
+  await page.locator("#fiado-amount").fill("7");
+  await page.locator("form[data-tour=credit-new] button[type=submit]").click();
+  await expect(page.locator("[data-tour=credit-history] li")).toHaveCount(1);
+  await expect(page.locator(".fiao-stamp")).toHaveCount(0);
+  await page.locator("[data-tour=credit-tab-pago]").click();
+  await page.locator("#pay-amount").fill("7");
+  await page.locator("form[data-tour=credit-payment] button[type=submit]").click();
+  await expect(page.locator(".fiao-stamp-in")).toHaveText("Al día");
+  const row = page.locator("[data-tour=credit-history] li").last();
+  await expect(row).toContainText("Pagado");
+  expect(await row.evaluate((li) => [...li.querySelectorAll("*")].some((n) => getComputedStyle(n).textDecorationLine.includes("line-through")))).toBe(false);
+});

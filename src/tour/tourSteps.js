@@ -454,7 +454,7 @@ export const TOUR_STEPS = [
     chapter: "Done",
     type: "outro",
     path: "/dashboard",
-    title: "You're ready to go 🎉",
+    title: "You're ready to go",
     body:
       "A simple routine:\n\n**1.** Add your customers.\n\n**2.** Register credits and payments as they happen.\n\n**3.** Check the dashboard every day to see who to collect.",
     tip: "Replay the tour any time with the ? button in the top bar.",

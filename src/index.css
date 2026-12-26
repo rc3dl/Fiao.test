@@ -96,7 +96,7 @@
   --surface: #FFFBEB;      --surface-alt: #FFFDF0;     --white: #FFFFFF;
   --text: #2D2926;         --text-muted: #6B6357;      --text-faint: #766C58;
   --accent-text: #B91C1C;  --on-yellow: #2D2926;       --btn-solid: #2D2926;
-  --avatar-bg: #F0E6C5;
+  --avatar-bg: #F0E6C5;    --margin-line: #E3A19B;
   --border-cream: #F0E6C5; --field-border: #9C8F70;    /* el borde de los campos se ve (3:1); el de las tarjetas solo separa */
   --shadow-card: 0 1px 2px rgba(70, 8, 8, 0.22), 0 8px 20px rgba(70, 8, 8, 0.14);
   --ok-bg: #D1FAE5;   --ok-text: #065F46;
@@ -112,7 +112,7 @@
   --surface: #27201C;      --surface-alt: #221B18;     --white: #352C27;
   --text: #F2E9DA;         --text-muted: #CBBDA6;      --text-faint: #A89B86;
   --accent-text: #F0897F;  --on-yellow: #2D2926;       --btn-solid: #B91C1C;
-  --avatar-bg: #54473F;
+  --avatar-bg: #54473F;    --margin-line: #8A4A44;
   --border-cream: #403631; --field-border: #8A7B6E;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
   --ok-bg: #143D2E;   --ok-text: #86E0B7;
@@ -131,7 +131,20 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 @media (hover: hover) { :is(button, a).rounded-full:not(:disabled):hover { filter: brightness(0.95); } }
 :is(button, a).rounded-full:not(:disabled):active { transform: scale(0.98); }
 /* Las cifras se comparan en columna */
-.fiao-num { font-variant-numeric: tabular-nums; }
+/* Importes en columna: Poppins no tiene cifras de ancho igual, así que estas van aparte (scripts/cifras-poppins.py). La cifra grande sigue en Poppins. */
+@font-face { font-family: "FIAO Cifras"; font-weight: 400; font-display: swap; src: url("./assets/fonts/fiao-cifras-400.woff2") format("woff2"); unicode-range: U+30-39; }
+@font-face { font-family: "FIAO Cifras"; font-weight: 500; font-display: swap; src: url("./assets/fonts/fiao-cifras-500.woff2") format("woff2"); unicode-range: U+30-39; }
+@font-face { font-family: "FIAO Cifras"; font-weight: 600; font-display: swap; src: url("./assets/fonts/fiao-cifras-600.woff2") format("woff2"); unicode-range: U+30-39; }
+@font-face { font-family: "FIAO Cifras"; font-weight: 700; font-display: swap; src: url("./assets/fonts/fiao-cifras-700.woff2") format("woff2"); unicode-range: U+30-39; }
+@font-face { font-family: "FIAO Cifras"; font-weight: 800; font-display: swap; src: url("./assets/fonts/fiao-cifras-800.woff2") format("woff2"); unicode-range: U+30-39; }
+.fiao-num:not(.tracking-tight, .fiao-amount) { font-family: "FIAO Cifras", Poppins, system-ui, sans-serif; }
+/* La línea roja del margen de la libreta: la fecha a la izquierda, lo anotado a la derecha */
+.fiao-margin { position: relative; }
+.fiao-margin::before { content: ""; position: absolute; top: 0; bottom: 0; left: 3.125rem; width: 2px; background-color: var(--margin-line); }
+/* Sello de cuenta saldada: se estampa una vez, cuando la deuda llega a cero con la cuenta abierta */
+.fiao-stamp { display: inline-block; padding: 0.3rem 0.9rem; border: 3px solid var(--ok-text); border-radius: 12px; color: var(--ok-text); font-size: 1.25rem; font-weight: 800; line-height: 1.2; transform: rotate(-5deg); }
+.fiao-stamp-in { animation: fiao-stamp 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fiao-stamp { from { opacity: 0; transform: rotate(-5deg) scale(1.35); } }
 ::selection { background-color: #F9D103; color: #2D2926; }
 /* La O amarilla del logo, en grande. Se recorta contra el borde de su sección (que lleva overflow-hidden). */
 .fiao-ring { position: absolute; border-radius: 9999px; aspect-ratio: 1; pointer-events: none; border-style: solid; }

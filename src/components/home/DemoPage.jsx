@@ -18,7 +18,7 @@ export default function DemoPage({ demo, className = "" }) {
           <h2 className="text-base font-bold leading-tight">Marisol Vega</h2>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>{t("Owes")}</p>
         </div>
-        <p role="status" className="fiao-num text-2xl font-extrabold leading-none"><span className="sr-only">{es ? "Marisol debe " : "Marisol owes "}</span><span className="fiao-marker">{money(marisol.balance)}</span></p>
+        <p role="status" className="fiao-num text-2xl font-extrabold leading-none tracking-tight"><span className="sr-only">{es ? "Marisol debe " : "Marisol owes "}</span><span className="fiao-marker">{money(marisol.balance)}</span></p>
       </div>
 
       <ul className="fiao-ruled mt-3 h-[7.5rem] overflow-hidden text-sm">

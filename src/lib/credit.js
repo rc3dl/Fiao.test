@@ -386,15 +386,17 @@ export function describeEntry(entry, t) {
 const whole = (value) => money(value).replace(" ", "\u00a0");
 
 // Cuándo vence lo que debe un cliente, con su plural.
+const dueToday = (client, t) => t("{amount} due today", { amount: whole(client.dueToday) });
+// Un atrasado que además tiene algo que vence hoy: va aparte, porque eso todavía no está vencido. "" si no hay nada.
+export const alsoDueToday = (client, t) => (client.overdue > 0 && client.dueToday > 0 ? dueToday(client, t) : "");
+
 // `short`: en una lista que ya se titula «Atrasados» basta «38 días · B/. 73.70», que cabe en un renglón del teléfono.
 export function pendingFor(client, t, short = false) {
-  const today = client.dueToday > 0 && t("{amount} due today", { amount: whole(client.dueToday) });
   if (client.overdue > 0) {
     const text = short ? ["1 day · {amount}", "{days} days · {amount}"] : ["1 day late · {amount}", "{days} days late · {amount}"];
-    const late = t(text[client.daysOverdue === 1 ? 0 : 1], { days: client.daysOverdue, amount: whole(client.overdue) });
-    return today ? `${late} · ${today}` : late;
+    return t(text[client.daysOverdue === 1 ? 0 : 1], { days: client.daysOverdue, amount: whole(client.overdue) });
   }
-  if (today) return client.dueToday < client.balance ? today : t("Due today");
+  if (client.dueToday > 0) return client.dueToday < client.balance ? dueToday(client, t) : t("Due today");
   if (client.daysToDue === 1) return t("Due tomorrow");
   if (client.daysToDue > 1) return t("Due in {days} days", { days: client.daysToDue });
   if (!(client.daysPending > 0)) return t("Pending since today");

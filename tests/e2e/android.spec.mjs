@@ -203,6 +203,18 @@ test("Android sin conexión: se crea un cliente, se le fía y se le cobra; lo no
   await expect(sheet.locator("[data-message]")).toContainText("Total pendiente: B/. 5.00", { timeout: 30_000 });
   await expect(sheet.locator("[data-message]")).toContainText("− B/. 3.00");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/android-detalle.png` });
+
+  // El sello «Al día» no se adelanta: sale cuando el pago que salda la cuenta queda confirmado.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await context.setOffline(true);
+  await page.locator("#pay-amount").fill("5");
+  await page.locator("[data-tour=credit-payment] button[type=submit]").click();
+  await expect(card).toContainText(/B\/\.\s0\.00/);
+  await expect(card.locator(".fiao-stamp")).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(card.locator(".fiao-stamp")).toHaveText("Al día", { timeout: 30_000 });
+
   await page.goto("/clients");
   await expect(page.getByRole("link", { name: "Olga Nueva" })).toHaveCount(1);
 });

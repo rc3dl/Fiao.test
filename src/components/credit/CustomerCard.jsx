@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlertTriangle, ArrowLeftRight, MessageCircle, Pencil } from "lucide-react";
 import Avatar from "@/components/shared/Avatar";
 import { money, percentUsed } from "@/lib/credit";
@@ -7,9 +8,12 @@ import { cardStyle, innerCardStyle, muted } from "@/components/shared/styles";
 const small = "inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold sm:px-4";
 
 // La cuenta de un cliente: cuánto debe, cuánto le queda y qué se puede hacer con él.
-export default function CustomerCard({ client, limit, locked, onChange, onEdit, onRemind }) {
+export default function CustomerCard({ client, settled, limit, locked, onChange, onEdit, onRemind }) {
   const { t } = useLanguage();
   const used = percentUsed(client.balance, limit);
+  // El sello se estampa si la cuenta se salda aquí; si ya estaba al día al abrirla, está quieto.
+  const [owedBefore, setOwedBefore] = useState(false);
+  if (client.balance > 0 && !owedBefore) setOwedBefore(true);
   const room = Math.max(0, limit - client.balance);
   return (
     <section data-tour="credit-card" className="fiao-stitch min-w-0 rounded-[28px] px-6 py-5 sm:px-9 sm:py-8" style={{ ...cardStyle, gridArea: "account" }}>
@@ -29,6 +33,7 @@ export default function CustomerCard({ client, limit, locked, onChange, onEdit, 
       <p className="fiao-num mt-2 break-words text-[2.6rem] font-extrabold leading-tight tracking-tight sm:text-5xl" style={{ color: "var(--text)" }}>
         <span className={client.balance > 0 ? "fiao-marker" : undefined}>{money(client.balance)}</span>
       </p>
+      {settled && <p className="mt-3"><span className={`fiao-stamp ${owedBefore ? "fiao-stamp-in" : ""}`}>{t("On Time")}</span></p>}
       {client.overdue > 0 && (
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>
           <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" /> {money(client.overdue)} {t("is overdue.")}

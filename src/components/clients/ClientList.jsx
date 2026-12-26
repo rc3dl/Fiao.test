@@ -2,8 +2,9 @@ import { ChevronRight, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Avatar from "@/components/shared/Avatar";
+import OwedSince from "@/components/shared/OwedSince";
 import { muted } from "@/components/shared/styles";
-import { money, pendingFor } from "@/lib/credit";
+import { money } from "@/lib/credit";
 import SyncBadge from "@/native/SyncBadge";
 
 // Cada cliente es una tarjeta: tocarla abre su cuenta (deuda, historial y formularios). Editar va aparte.
@@ -22,7 +23,7 @@ export default function ClientList({ clients, onEdit }) {
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-0 sm:w-56 sm:flex-shrink-0 sm:flex-col sm:items-end">
               {c.balance > 0 ? <span className="fiao-num text-lg font-extrabold leading-tight" style={{ color: "var(--text)" }}>{money(c.balance)}</span> : <span className="text-sm" style={muted}>{t("No debt")}</span>}
-              {c.balance > 0 && <span className="text-xs font-medium" style={{ color: c.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(c, t)}</span>}
+              {c.balance > 0 && <OwedSince client={c} className="font-medium" />}
               <SyncBadge status={c._sync} />
             </div>
           </div>

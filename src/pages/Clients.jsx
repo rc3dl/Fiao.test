@@ -37,7 +37,7 @@ export default function Clients() {
   const debtors = useMemo(() => rankDebtors(clients), [clients]);
   const target = debtors.find((c) => c.id === reminderId) || debtors[0];
   const owed = useMemo(() => summarize(clients, []).outstanding, [clients]);
-  const lead = !query.data || clients.length === 0 ? "" : debtors.length === 0 ? t("Nobody owes you right now. 🎉")
+  const lead = !query.data || clients.length === 0 ? "" : debtors.length === 0 ? t("Nobody owes you right now.")
     : t(debtors.length === 1 ? "1 customer owes you {amount}" : "{count} customers owe you {amount}", { count: debtors.length, amount: money(owed) });
 
   return (

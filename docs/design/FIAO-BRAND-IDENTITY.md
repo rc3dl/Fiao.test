@@ -189,7 +189,7 @@ El foco oscuro sobre rojo mide 2.23, pero se ve por el halo amarillo (4.36).
 | Meta | 11–12 px | `MobileDashboard.jsx` |
 | Pantallas Compose | 14, 15, 16 y 30 sp; interlineado 1.4 | `Tema.kt`, `ActualizarActivity.kt` |
 
-Reglas implementadas: cifras con `.fiao-num` (tabulares), `text-wrap: balance` en títulos, raíz Android a 14.5 px y campos a 16 px.
+Reglas implementadas: cifras con `.fiao-num` (en columna, con «FIAO Cifras»), `text-wrap: balance` en títulos, raíz Android a 14.5 px y campos a 16 px.
 
 No hay una escala tipográfica formal (tokens): **pendiente**.
 
@@ -228,7 +228,9 @@ Densidad: amplia en portada y cifra principal; compacta en listas (renglones).
 - Recursos gráficos propios: aro «O», puntada, resaltador, renglones, píldoras, iniciales en círculo arena (`Avatar.jsx`; el rojo queda para lo vencido).
 - Fotografía: se aprueba como requisito buscar imágenes HD auténticas de comercios panameños y personas chino-panameñas en contextos comerciales locales, con representación respetuosa y sin estereotipos. Priorizar fotografía original con autorización; admitir recursos con licencia explícita que permita el uso previsto. No inventar clientes, testimonios, avales ni escenas presentadas como reales. La colección visual disponible todavía debe investigarse y verificarse: esta aprobación no significa que ya existan fotos autorizadas en el repo.
 - Demostraciones: se usa el producto real con datos de ejemplo (`AppPhone.jsx`, `DemoPage.jsx`).
-- Hay emoji 🎉 en textos de estado vacío y en el tutorial. Mantener o quitar: **pendiente**.
+- Sin emoji en estados vacíos ni en el tutorial: cada teléfono los dibuja a su manera. Cuando nadie debe se dice en grande (`AllSettled.jsx`), y una cuenta saldada lleva el sello «Al día» (`.fiao-stamp`), que se estampa una sola vez.
+- Los importes en columna usan «FIAO Cifras», las diez cifras de Poppins con el mismo ancho (`scripts/cifras-poppins.py`, SIL OFL). La cifra principal sigue en Poppins.
+- El historial de un cliente lleva la fecha al margen, tras una línea roja. Lo pagado baja el tono y dice «Pagado»; tachar queda reservado para lo anulado.
 - La cabecera de acceso Android tiene dos brillos radiales (`.fiao-auth-hero`). No extenderlos (propuesta).
 
 ## 8. Composición

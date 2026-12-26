@@ -213,7 +213,7 @@ const STEPS_ES = {
     body: "Envía un mensaje con tus preguntas o ideas. Tu **nombre** y **correo electrónico** aparecen completados, y te responderemos por correo.",
   },
   done: {
-    title: "¡Ya estás listo para comenzar! 🎉",
+    title: "¡Ya estás listo para comenzar!",
     body: "Una rutina sencilla:\n\n**1.** Agrega tus clientes.\n\n**2.** Registra los fiados y pagos a medida que ocurren.\n\n**3.** Revisa el panel principal todos los días para saber a quién cobrar.",
     tip: "Puedes repetir el recorrido cuando quieras con el botón ? de la barra superior.",
     nativeTip: "Puedes repetir el recorrido cuando quieras desde Más.",

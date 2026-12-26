@@ -8,12 +8,14 @@ import { ArrowRight, Banknote, Package, Plus } from "lucide-react";
 import ActivityList from "@/components/shared/ActivityList";
 import Avatar from "@/components/shared/Avatar";
 import BrandRing from "@/components/shared/BrandRing";
+import AllSettled from "@/components/shared/AllSettled";
 import DebtBar from "@/components/shared/DebtBar";
+import OwedSince from "@/components/shared/OwedSince";
 import PageHeading from "@/components/shared/PageHeading";
 import { cardStyle as card, innerCardStyle as inner, yellowButton } from "@/components/shared/styles";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchDashboard } from "@/api/dashboardApi";
-import { collectGroups, collectTitle, longToday, money, pendingFor, summarize, rankDebtors, todayPanama, firstName } from "@/lib/credit";
+import { collectGroups, collectTitle, longToday, money, summarize, rankDebtors, todayPanama, firstName } from "@/lib/credit";
 import { formatQty } from "@/lib/products";
 import { useLastReminders } from "@/lib/useLastReminders";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -96,7 +98,7 @@ export default function Dashboard() {
                 <PanelTitle to="/clients" link={t("All clients")}>{t(collectTitle(groups))}</PanelTitle>
                 {debtors.length === 0 ? (
                   <>
-                    <p style={{ color: "var(--text-muted)" }}>{clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}</p>
+                    {clients.length === 0 ? <p style={{ color: "var(--text-muted)" }}>{t("Add your first customer to get started.")}</p> : <AllSettled />}
                     {clients.length === 0 && <Link to="/clients" className="mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" style={yellowButton}>{t("Go to Clients")}</Link>}
                   </>
                 ) : (
@@ -113,7 +115,7 @@ export default function Dashboard() {
                                 <Avatar name={d.name} className="h-10 w-10 text-xs" />
                                 <span className="min-w-0 flex-1">
                                   <span className="line-clamp-2 break-words font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
-                                  <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t)}</span>
+                                  <OwedSince client={d} />
                                   {reminders.label(d.id) && <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</span>}
                                 </span>
                                 <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>

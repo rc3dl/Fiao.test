@@ -2,10 +2,12 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Banknote, ArrowRight, Plus, ShoppingCart } from "lucide-react";
 import Avatar from "@/components/shared/Avatar";
+import AllSettled from "@/components/shared/AllSettled";
+import OwedSince from "@/components/shared/OwedSince";
 import { OwedBar } from "@/components/shared/DebtBar";
 import QueryNotice from "@/components/shared/QueryNotice";
 import { yellowButton } from "@/components/shared/styles";
-import { collectGroups, collectTitle, longToday, money, pendingFor, relativeDay } from "@/lib/credit";
+import { collectGroups, collectTitle, longToday, money, relativeDay } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const card = { backgroundColor: "var(--surface)" };
@@ -63,17 +65,17 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
       {!waiting && (
         <>
           {/* A quién cobrar: los mismos grupos y renglones que en la web */}
-          <div data-tour="dash-collect" className="mt-7">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3 px-1">
+          <div data-tour="dash-collect" className="mt-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-2.5 px-1">
               <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t(collectTitle(groups))}</h2>
               <Link to="/clients" className="fiao-more text-sm font-semibold flex items-center gap-1 text-white/90">
                 {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
             {debtors.length === 0 ? (
-              <p className="rounded-3xl p-4 text-sm" style={{ ...card, color: "var(--text-muted)" }}>
-                {clients.length === 0 ? t("Add your first customer to get started.") : t("Nobody owes you right now. 🎉")}
-              </p>
+              <div className="rounded-3xl p-5 text-sm" style={card}>
+                {clients.length === 0 ? <p style={{ color: "var(--text-muted)" }}>{t("Add your first customer to get started.")}</p> : <AllSettled />}
+              </div>
             ) : (
               <div className="space-y-4 rounded-3xl px-4 py-4" style={card}>
                 {groups.map((g) => (
@@ -88,7 +90,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
                             <Avatar name={d.name} className="h-10 w-10 text-xs" />
                             <span className="min-w-0 flex-1">
                               <span className="line-clamp-2 break-words text-sm font-semibold leading-snug" style={{ color: "var(--text)" }}>{d.name}</span>
-                              <span className="block text-xs" style={{ color: d.overdue > 0 ? "var(--bad-text)" : "var(--text-muted)" }}>{pendingFor(d, t, true)}</span>
+                              <OwedSince client={d} short />
                               {reminders.label(d.id) && <span className="block text-xs" style={{ color: "var(--text-muted)" }}>{reminders.label(d.id)}</span>}
                             </span>
                             <span className="fiao-num whitespace-nowrap text-base font-bold" style={{ color: "var(--text)" }}>{money(d.balance)}</span>
@@ -160,7 +162,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
 /** @param {{ dot?: string, label: string, detail?: string, value: React.ReactNode, color?: string }} props */
 function Row({ dot, label, detail, value, color = "var(--text)" }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-2.5">
+    <div className="flex items-baseline justify-between gap-3 py-2">
       <dt className="flex min-w-0 items-baseline gap-2" style={{ color: "var(--text)" }}>
         {dot && <span aria-hidden="true" className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: dot }} />}
         <span>{label}{detail && <span style={{ color: "var(--text-muted)" }}> · {detail}</span>}</span>

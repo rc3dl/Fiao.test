@@ -82,7 +82,7 @@ export default function NotificationBell({ defaultOpen = false }) {
                 </Link>
               </div>
             ) : alerts.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--text-muted)" }}>{t("You're all caught up. 🎉")}</p>
+              <p className="px-4 py-6 text-sm text-center" style={{ color: "var(--text-muted)" }}>{t("You're all caught up.")}</p>
             ) : (
               <>
                 {alerts.slice(0, MAX_SHOWN).map((a) => (
