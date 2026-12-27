@@ -63,9 +63,9 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
               {chinese ? (language === "zh-Hans" ? "账目清楚，经营有序。" : "帳目清楚，營運有序。") : t("Clear accounts. A business in order.")}
             </h2>
             <p className="auth-sidebar-copy mt-5 text-sm leading-relaxed text-white">
-              {es
-                ? "Accede a FIA'O para llevar el control de tus clientes, fiados, pagos e inventario desde un solo lugar."
-                : "Sign in to FIA'O and manage customers, credit, payments, and inventory in one place."}
+              {chinese
+                ? (language === "zh-Hans" ? "登录 FIA'O，在一个地方管理客户、赊账、收款和库存。" : "登入 FIA'O，在同一處管理客戶、賒帳、收款和庫存。")
+                : t("Sign in to FIA'O and manage customers, credit, payments, and inventory in one place.")}
             </p>
             <ul className="auth-sidebar-highlights mt-8 space-y-4">
               {highlights.map((item) => (
@@ -85,15 +85,15 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
             <div className="auth-topbar mb-7 flex items-center justify-between">
               <Link to="/" className="auth-back-link inline-flex items-center gap-2 text-sm font-semibold transition">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                {es ? "Volver al inicio" : "Back to home"}
+                {t("Back to home")}
               </Link>
               <div className="auth-topbar-actions flex items-center gap-2">
                 <button
                   type="button"
                   onClick={toggleTheme}
                   className="auth-theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border transition"
-                  aria-label={es ? (isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro") : (isDark ? "Switch to light theme" : "Switch to dark theme")}
-                  title={es ? (isDark ? "Tema claro" : "Tema oscuro") : (isDark ? "Light theme" : "Dark theme")}
+                  aria-label={t(isDark ? "Switch to light theme" : "Switch to dark theme")}
+                  title={t(isDark ? "Light theme" : "Dark theme")}
                 >
                   {isDark
                     ? <Sun className="h-4 w-4" aria-hidden="true" />
@@ -117,9 +117,9 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
             {footer && <div className="auth-footer mt-6 text-sm leading-relaxed">{footer}</div>}
 
             <div className="auth-legal mt-7 flex items-center justify-center gap-4 border-t pt-5 text-xs">
-              <Link to="/privacy" className="hover:underline">{es ? "Privacidad" : "Privacy"}</Link>
+              <Link to="/privacy" className="hover:underline">{t("Privacy")}</Link>
               <span aria-hidden="true">·</span>
-              <Link to="/terms" className="hover:underline">{es ? "Términos" : "Terms"}</Link>
+              <Link to="/terms" className="hover:underline">{t("Terms")}</Link>
             </div>
           </div>
         </main>
