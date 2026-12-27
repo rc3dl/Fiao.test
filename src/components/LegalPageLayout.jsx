@@ -6,8 +6,7 @@ import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LegalPageLayout({ title, updated, intro, notice, sections }) {
-  const { language } = useLanguage();
-  const es = language === "es";
+  const { t } = useLanguage();
 
   return (
     <div className="flex min-h-screen flex-col" style={{ backgroundColor: "var(--page-bg)" }}>
@@ -16,7 +15,7 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
         <div className="mx-auto max-w-3xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
           <Link to="/" className="inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-white hover:underline">
             <ArrowLeft className="h-4 w-4" />
-            {es ? "Volver al inicio" : "Back to home"}
+            {t("Back to home")}
           </Link>
 
           <h1 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">{title}</h1>
@@ -26,7 +25,7 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
           <article className="mt-8 rounded-[28px]" style={{ backgroundColor: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
             <div className="space-y-7 px-6 py-8 sm:px-10 sm:py-10">
               <div className="rounded-2xl px-5 py-4 text-sm leading-relaxed" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
-                <strong className="block mb-1">{es ? "Nota sobre el estado del proyecto" : "About the project's status"}</strong>
+                <strong className="block mb-1">{t("About the project\'s status")}</strong>
                 {notice}
               </div>
 
@@ -55,9 +54,9 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
 
               <div className="border-t pt-6" style={{ borderColor: "var(--border-cream)" }}>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                  {es ? "Para consultas de soporte, inicia sesión en tu cuenta y utiliza la sección Contacto." : "For support questions, sign in to your account and use the Contact section."}{" "}
+                  {t("For support questions, sign in to your account and use the Contact section.")}{" "}
                   <Link to="/login" className="font-semibold underline underline-offset-4" style={{ color: "var(--accent-text)" }}>
-                    {es ? "Iniciar sesión." : "Sign in."}
+                    {t("Sign in.")}
                   </Link>
                 </p>
               </div>

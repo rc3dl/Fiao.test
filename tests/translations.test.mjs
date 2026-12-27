@@ -64,3 +64,10 @@ test("los cuatro idiomas conservan la estructura jerárquica", () => {
     for (const group of ["nav", "common", "auth", "pages"]) assert.deepEqual(Object.keys(translations[language][group]).sort(), Object.keys(es[group]).sort(), `${language}.${group}`);
   }
 });
+
+test("los textos auxiliares del diseño legal están traducidos en los cuatro idiomas", () => {
+  const keys = ["Back to home", "About the project's status", "For support questions, sign in to your account and use the Contact section.", "Sign in."];
+  for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
+  }
+});

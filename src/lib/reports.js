@@ -135,10 +135,10 @@ export const MISMATCH = "The accounts don't add up, so no file was created. Writ
 
 // Dos clientes pueden llamarse igual: el segundo sale como "Ana (2)", siempre el mismo en todos los archivos.
 // people = todos los clientes de la cuenta, archivados incluidos. Devuelve Map(id -> nombre).
-export function distinctNames(people) {
+export function distinctNames(people, locale = 'es') {
   const taken = new Set(people.map((c) => c.name));
   const seen = new Set();
-  const byName = (a, b) => String(a.name).localeCompare(String(b.name), "es") || String(a.id).localeCompare(String(b.id));
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name), locale) || String(a.id).localeCompare(String(b.id));
   return new Map([...people].sort(byName).map((c) => {
     let name = c.name;
     if (seen.has(name)) for (let n = 2; taken.has(name); n += 1) name = `${c.name} (${n})`;
@@ -244,7 +244,7 @@ export function buildReport({ clients, entries, names = {}, from, to, filter = "
 
   // Semántica: tarjetas de cartera (activeCredit, pending, overdue*) = saldo ACTUAL a la fecha `asOf`;
   // collected, issued, chart, breakdown y rows = actividad del período seleccionado.
-  return { range: { from, to }, asOf: today, cards, chart, breakdown, issued: sum(issuedList) / 100, rows, debtors: rankDebtors(scopedClients), distinct: distinctNames(Object.entries(names).map(([id, name]) => ({ id, name }))) };
+  return { range: { from, to }, asOf: today, cards, chart, breakdown, issued: sum(issuedList) / 100, rows, debtors: rankDebtors(scopedClients), distinct: distinctNames(Object.entries(names).map(([id, name]) => ({ id, name })), locale) };
 }
 
 // Páginas de la tabla de movimientos.

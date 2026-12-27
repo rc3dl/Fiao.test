@@ -93,7 +93,13 @@ export default function Reports() {
       const sync = { ...phone, readAt: oldestRead(phone?.readAt, query.dataUpdatedAt) };
       const chosen = applied.filter.startsWith("client:") ? report.distinct.get(applied.filter.slice(7)) : "";
       const tables = reportTables(report, { filterLabel: chosen || t(filterLabel(clients, applied.filter)), language, store: user?.store_name, sync });
-      const name = language === "es" ? `fiao-informe-${applied.from}-a-${applied.to}` : `fiao-report-${applied.from}-to-${applied.to}`;
+      const name = language === "es"
+        ? `fiao-informe-${applied.from}-a-${applied.to}`
+        : language === "zh-Hans"
+          ? `FIAO-经营报表-${applied.from}-至-${applied.to}`
+          : language === "zh-Hant-TW"
+            ? `FIAO-營運報表-${applied.from}-至-${applied.to}`
+            : `fiao-report-${applied.from}-to-${applied.to}`;
       const save = IS_NATIVE ? shareFile : undefined; // el WebView de Android no descarga: se abre "Compartir"
       if (kind === "excel") await exportExcel(tables, `${name}.xlsx`, save);
       else await exportPdf(tables, `${name}.pdf`, save);

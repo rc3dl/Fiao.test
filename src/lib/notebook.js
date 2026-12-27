@@ -56,7 +56,8 @@ const TEXTS = {
 export function notebookSheets({ clients, archived, entries, products, phones = true, sync = null, store = "", language = "es", now = new Date(), t = (label) => label }) {
   const text = TEXTS[language] || TEXTS.es;
   const today = dateInPanama(now);
-  const people = [...clients, ...archived].sort((a, b) => String(a.name).localeCompare(String(b.name), "es") || String(a.id).localeCompare(String(b.id)));
+  const sortLocale = ({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "es-PA";
+  const people = [...clients, ...archived].sort((a, b) => String(a.name).localeCompare(String(b.name), sortLocale) || String(a.id).localeCompare(String(b.id)));
   const byClient = new Map(people.map((c) => [c.id, []]));
   for (const e of entries) {
     if (!byClient.has(e.client_id)) throw new Error(INCOMPLETE);
@@ -68,7 +69,7 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
 
   const amount = (n) => ({ v: toCents(n) / 100, s: S.money });
   const head = (titles) => titles.map((v) => ({ v, s: S.head }));
-  const names = distinctNames(people);
+  const names = distinctNames(people, sortLocale);
   const phoneOf = new Map(people.map((c) => [c.id, c.phone]));
   const without = (row, column) => (phones ? row : row.filter((_, i) => i !== column)); // quita la columna del teléfono
   const firstDue = (list) => allocatePayments(list).filter((f) => f.remaining > 0 && f.entry.due_date).map((f) => f.entry.due_date).sort()[0];

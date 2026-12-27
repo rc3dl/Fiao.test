@@ -1470,3 +1470,14 @@ Object.assign(zhHantTW.copy, {
   "Continue with": "繼續使用",
   "Sign-in methods": "登入方式"
 });
+
+Object.assign(zhHans.copy, {
+  "About the project's status": "关于项目当前状态",
+  "For support questions, sign in to your account and use the Contact section.": "如需支持，请登录账户并使用“联系我们”页面。",
+  "Sign in.": "登录。"
+});
+Object.assign(zhHantTW.copy, {
+  "About the project's status": "關於專案目前狀態",
+  "For support questions, sign in to your account and use the Contact section.": "如需支援，請登入帳戶並使用「聯絡我們」頁面。",
+  "Sign in.": "登入。"
+});

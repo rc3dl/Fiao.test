@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getLanguageMetadata } from "@/lib/languageMetadata";
 
 const TITLES = {
   "/dashboard": "nav.home",
@@ -29,8 +30,8 @@ export default function PageTitle() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    const tagline = language === "en" ? "Track credit, run your business" : "Controla tus fiados y tu negocio";
-    document.title = name ? `${name} | FIA'O` : `FIA'O | ${tagline}`;
+    const metadata = getLanguageMetadata(language);
+    document.title = name ? name + " | FIA\'O" : metadata.title;
   }, [name, language]);
 
   return <p className="sr-only" role="status">{name}</p>;

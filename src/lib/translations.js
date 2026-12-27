@@ -742,3 +742,14 @@ Object.assign(translations.es.copy, {
   "Continue with": "Continuar con",
   "Sign-in methods": "Métodos de acceso"
 });
+
+Object.assign(translations.es.copy, {
+  "About the project's status": "Sobre el estado del proyecto",
+  "For support questions, sign in to your account and use the Contact section.": "Para consultas de soporte, inicia sesión en tu cuenta y utiliza la sección Contacto.",
+  "Sign in.": "Inicia sesión."
+});
+Object.assign(translations.en.copy, {
+  "About the project's status": "About the project's status",
+  "For support questions, sign in to your account and use the Contact section.": "For support questions, sign in to your account and use the Contact section.",
+  "Sign in.": "Sign in."
+});
