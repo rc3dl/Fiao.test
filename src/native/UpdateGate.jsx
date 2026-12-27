@@ -4,6 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { checkForUpdate, downloadUpdate } from "@/native/updates";
 import { useUpdateState } from "@/native/SyncStatus";
 import { useDialog } from "@/lib/useDialog";
+import { releaseNotes } from "@/native/releaseNotes";
 
 const DISMISSED_KEY = "fiao:update-dismissed";
 
@@ -31,7 +32,7 @@ export default function UpdateGate({ enabled, online }) {
   const box = useDialog({ open: Boolean(show), onClose: later });
 
   if (!show) return null;
-  const notes = language === "es" ? latest.notes_es : latest.notes_en;
+  const notes = releaseNotes(latest, language);
 
   return (
     <div className="fiao-sheet-backdrop" data-update-mandatory={update.mandatory ? "" : undefined} style={{ zIndex: update.mandatory ? 95 : 70 }} onClick={later}>

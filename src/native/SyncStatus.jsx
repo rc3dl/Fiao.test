@@ -9,6 +9,7 @@ import { queryClientInstance } from "@/lib/query-client";
 import { money } from "@/lib/credit";
 import { describeOp, conflictLines, timeAgo } from "@/native/describeOp";
 import { subscribeUpdate, getUpdateState, checkForUpdate, downloadUpdate } from "@/native/updates";
+import { releaseNotes } from "@/native/releaseNotes";
 
 export const useUpdateState = () => useSyncExternalStore(subscribeUpdate, getUpdateState);
 
@@ -94,7 +95,7 @@ export function SyncSheet({ open, onClose }) {
   const attention = s.ops.filter((o) => o.status === "conflict" || o.status === "rejected");
   const pending = s.ops.filter((o) => o.status === "pending" || o.status === "syncing");
   const recent = s.ops.filter((o) => o.status === "applied").slice(0, 8);
-  const notes = update.latest ? (language === "es" ? update.latest.notes_es : update.latest.notes_en) : null;
+  const notes = releaseNotes(update.latest, language);
 
   return (
     <div className="fiao-sheet-backdrop" onClick={onClose}>

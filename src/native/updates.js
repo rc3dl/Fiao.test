@@ -8,6 +8,7 @@ import { UPDATES_URL, SUPABASE_URL } from "@/lib/env";
 import { isTrustedReleaseUrl } from "@/lib/trustedReleaseUrl";
 import { compareReleases } from "@/lib/versions";
 import { openUpdate } from "@/native/bridge";
+import { releaseNotes } from "@/native/releaseNotes";
 
 const EVERY_MS = 6 * 60 * 60 * 1000;
 
@@ -59,7 +60,7 @@ export async function downloadUpdate(language) {
       url: latest.apk_url,
       versionName: latest.version_name,
       versionCode: Number(latest.version_code),
-      notes: (language === "es" ? latest.notes_es : latest.notes_en) ?? "",
+      notes: releaseNotes(latest, language),
       mandatory,
       language,
       dark: document.documentElement.classList.contains("dark"),
