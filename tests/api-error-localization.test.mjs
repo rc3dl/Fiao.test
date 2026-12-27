@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isKnownDatabaseRuleMessage, toApiError, SERVER_MESSAGE, SESSION_MESSAGE } from "../src/lib/apiError.js";
+import { isKnownDatabaseRuleMessage, localizableDatabaseRuleMessage, toApiError, SERVER_MESSAGE, SESSION_MESSAGE } from "../src/lib/apiError.js";
 
 test("todos los errores P0001 de las migraciones están en la lista blanca", () => {
   const known = [
@@ -27,7 +27,14 @@ test("todos los errores P0001 de las migraciones están en la lista blanca", () 
   ];
   for (const message of known) {
     assert.equal(isKnownDatabaseRuleMessage(message), true, message);
-    assert.equal(toApiError({ code: "P0001", message }).message, message);
+    const expected = message.startsWith("Stock and minimum stock must be whole numbers")
+      ? "Stock and minimum stock must be whole numbers for this unit."
+      : message.startsWith("Stock must be a whole number")
+        ? "Stock must be a whole number for this unit."
+        : message.startsWith("Minimum stock must be a whole number")
+          ? "Minimum stock must be a whole number for this unit."
+          : message;
+    assert.equal(toApiError({ code: "P0001", message }).message, expected);
   }
 });
 test("los P0001 desconocidos no exponen texto del servidor", () => {
@@ -39,4 +46,16 @@ test("los P0001 desconocidos no exponen texto del servidor", () => {
 test("no autenticado usa el mensaje de sesión y no el diagnóstico SQL", () => {
   const apiError = toApiError({ code: "P0001", message: "Not authenticated." });
   assert.equal(apiError.message, SESSION_MESSAGE);
+});
+
+test("los errores SQL de unidades no exponen el código interno de unidad", () => {
+  assert.equal(
+    localizableDatabaseRuleMessage("Stock must be a whole number for unit box."),
+    "Stock must be a whole number for this unit."
+  );
+  assert.equal(
+    localizableDatabaseRuleMessage("Minimum stock must be a whole number for unit kg."),
+    "Minimum stock must be a whole number for this unit."
+  );
+  assert.equal(localizableDatabaseRuleMessage("unrecognized SQL detail"), null);
 });
