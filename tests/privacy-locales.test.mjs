@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PRIVACY_ZH_HANS, PRIVACY_ZH_HANT_TW } from "../src/lib/privacyTranslations.zh.js";
+
+test("las dos políticas conservan las nueve secciones, párrafos, viñetas y enlaces", () => {
+  for (const sections of [PRIVACY_ZH_HANS, PRIVACY_ZH_HANT_TW]) {
+    assert.equal(sections.length, 9);
+    assert.deepEqual(sections.map((section) => section.paragraphs?.length || 0), [2, 1, 0, 2, 2, 2, 2, 2, 1]);
+    assert.deepEqual(sections.map((section) => section.bullets?.length || 0), [0, 6, 6, 0, 0, 0, 0, 0, 0]);
+    assert.equal(sections[7].links.length, 2);
+    assert.equal(sections[7].links[0].href, "https://infojuridica.procuraduria-admon.gob.pa/norma_screen?numsec=52898");
+    assert.equal(sections[7].links[1].href, "https://www.gacetaoficial.gob.pa/storage/gacetas/2021/05/29296_A/85281.pdf");
+  }
+});
+
+test("la política conserva referencias normativas, proveedores y garantías descritas", () => {
+  for (const sections of [PRIVACY_ZH_HANS, PRIVACY_ZH_HANT_TW]) {
+    const all = sections.flatMap((section) => [section.heading, ...(section.paragraphs || []), ...(section.bullets || [])]).join("\n");
+    assert.match(all, /2019/);
+    assert.match(all, /Supabase/);
+    assert.match(all, /WhatsApp/);
+    assert.match(all, /RLS/);
+  }
+});
