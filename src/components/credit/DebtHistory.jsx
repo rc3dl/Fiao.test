@@ -21,7 +21,7 @@ export default function DebtHistory({ client, entries }) {
     <section data-tour="credit-history" className="min-w-0 rounded-[28px] p-5 sm:p-7" style={{ ...cardStyle, gridArea: "history" }}>
       <h2 className="mb-1 text-lg font-bold" style={{ color: "var(--text)" }}>{t("Debt History")}</h2>
       {history.length === 0 ? (
-        <p className="py-4 text-sm" style={muted}>{t("No movements yet for")} {client.name}.</p>
+        <p className="py-4 text-sm" style={muted}>{t("No movements yet for {name}.", { name: client.name })}</p>
       ) : (
         <ul className="fiao-ruled fiao-margin">
           {visible.map((row) => {

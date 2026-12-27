@@ -20,10 +20,10 @@ const NAV_ITEMS = [
 ];
 
 const PUBLIC_ITEMS = [
-  { target: "#funciones", es: "Funciones", en: "Features" },
-  { target: "#como-funciona", es: "Cómo funciona", en: "How it works" },
-  { target: "#android", es: "App Android", en: "Android app" },
-  { target: "#preguntas", es: "Preguntas", en: "FAQ" },
+  { target: "#funciones", key: "Features" },
+  { target: "#como-funciona", key: "How it works" },
+  { target: "#android", key: "Android app" },
+  { target: "#preguntas", key: "FAQ" },
 ];
 
 function skipToContent() {
@@ -47,9 +47,8 @@ export default function Navbar() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { language, toggleLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const homePath = isAuthenticated ? "/dashboard" : "/";
-  const es = language === "es";
 
   const publicTarget = (target) => {
     if (target.startsWith("#") && location.pathname !== "/") return "/" + target;
@@ -117,7 +116,7 @@ export default function Navbar() {
                     to={publicTarget(item.target)}
                     className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10"
                   >
-                    {es ? item.es : item.en}
+                    {t(item.key)}
                   </Link>
                 ))}
               </div>
@@ -125,12 +124,12 @@ export default function Navbar() {
               <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
                 <LanguageButton className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
                 <Link to="/login" className="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10 sm:inline-flex">
-                  {es ? "Iniciar sesión" : "Sign in"}
+                  {t("Sign in")}
                 </Link>
                 <Link to="/register" className="hidden min-h-11 items-center rounded-full px-5 text-sm font-bold sm:inline-flex" style={{ backgroundColor: "#F9D103", color: "#2D2926" }}>
-                  {es ? "Crear cuenta" : "Sign up"}
+                  {t("Sign up")}
                 </Link>
-                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden" onClick={() => setOpen(!open)} aria-label={es ? "Abrir menú" : "Open menu"} aria-expanded={open}>
+                <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden" onClick={() => setOpen(!open)} aria-label={t("Open menu")} aria-expanded={open}>
                   {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
               </div>
@@ -156,9 +155,6 @@ export default function Navbar() {
               );
             })}
 
-            <button type="button" onClick={() => { toggleLanguage(); setOpen(false); }} className="flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white hover:bg-white/10" aria-label={`${language === "es" ? "ESP · Español" : "ENG · English"} · ${t("nav.language")}`}>
-              {language === "es" ? "ESP · Español" : "ENG · English"}
-            </button>
             <Link to="/profile" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">
               <UserCircle className="h-4 w-4" />{t("nav.profile")}
             </Link>
@@ -178,15 +174,15 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className="rounded-full px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                {es ? item.es : item.en}
+                {t(item.key)}
               </Link>
             ))}
             <div className="mt-1 grid grid-cols-2 gap-2 border-t border-white/15 pt-3">
               <Link to="/login" onClick={() => setOpen(false)} className="rounded-full border border-white/30 px-4 py-3 text-center text-sm font-semibold text-white">
-                {es ? "Iniciar sesión" : "Sign in"}
+                {t("Sign in")}
               </Link>
               <Link to="/register" onClick={() => setOpen(false)} className="rounded-full px-4 py-3 text-center text-sm font-bold" style={{ backgroundColor: "#F9D103", color: "#2D2926" }}>
-                {es ? "Crear cuenta" : "Sign up"}
+                {t("Sign up")}
               </Link>
             </div>
           </div>

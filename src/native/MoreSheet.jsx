@@ -16,7 +16,7 @@ const SECTIONS = [
 
 // Panel "Más": secciones secundarias y ajustes rápidos.
 export default function MoreSheet({ open, onClose }) {
-  const { t, language, toggleLanguage } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const { canStart, pageTourAvailable, start } = useTour();
   const ui = getTourUi(language);
@@ -28,7 +28,7 @@ export default function MoreSheet({ open, onClose }) {
   const putWidget = async () => {
     onClose();
     const supported = await addWidget().catch(() => false);
-    if (!supported) window.dispatchEvent(new CustomEvent("fiao:toast", { detail: "Hold your finger on the home screen, choose Widgets and look for FIA'O." }));
+    if (!supported) window.dispatchEvent(new CustomEvent("fiao:toast", { detail: t("Hold your finger on the home screen, choose Widgets and look for FIA'O.") }));
   };
   const tour = (scope) => {
     onClose();
@@ -68,11 +68,16 @@ export default function MoreSheet({ open, onClose }) {
             <span className="flex-1 text-left">{t("Put the summary on the home screen")}</span>
             <ChevronRight className="w-4 h-4 opacity-50" />
           </button>
-          <button type="button" onClick={toggleLanguage} className={row}>
-            <Globe className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
-            <span className="flex-1 text-left">{language === "es" ? "Español · English" : "English · Español"}</span>
-            <ChevronRight className="w-4 h-4 opacity-50" />
-          </button>
+          <label className={row}>
+            <Globe className="w-5 h-5 flex-shrink-0" style={{ color: "var(--accent-text)" }} />
+            <span className="flex-1 text-left">{t("nav.language")}</span>
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-10 max-w-[10rem] rounded-xl border px-2 text-sm" style={{ backgroundColor: "var(--white)", color: "var(--text)", borderColor: "var(--field-border)" }}>
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="zh-Hant-TW">繁體中文（台灣）</option>
+            </select>
+          </label>
           <button type="button" onClick={toggleTheme} className={row}>
             {isDark ? <Sun className="w-5 h-5" style={{ color: "var(--accent-text)" }} /> : <Moon className="w-5 h-5" style={{ color: "var(--accent-text)" }} />}
             <span className="flex-1 text-left">{isDark ? t("nav.lightMode") : t("nav.darkMode")}</span>
