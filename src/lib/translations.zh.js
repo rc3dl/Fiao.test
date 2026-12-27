@@ -1344,3 +1344,31 @@ export const zhHantTW = {
     "Add a phone number to {name} to send it by WhatsApp.": "請先為 {name} 新增電話號碼，才能透過 WhatsApp 傳送提醒。"
   }
 };
+
+Object.assign(zhHans.copy, {
+  "No movements yet for {name}.": "{name} 目前还没有任何交易记录。",
+  "Add a phone number to {name} to send it by WhatsApp.": "请先为 {name} 添加电话号码，才能通过 WhatsApp 发送提醒。",
+  "Message language": "消息语言",
+  "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "在手机主屏幕上长按，选择“小组件”，然后找到 FIA'O。",
+  "Features": "功能介绍",
+  "How it works": "使用方式",
+  "Android app": "Android 应用",
+  "FAQ": "常见问题",
+  "Sign in": "登录",
+  "Sign up": "创建账号",
+  "Open menu": "打开菜单"
+});
+
+Object.assign(zhHantTW.copy, {
+  "No movements yet for {name}.": "{name} 目前還沒有任何交易紀錄。",
+  "Add a phone number to {name} to send it by WhatsApp.": "請先為 {name} 新增電話號碼，才能透過 WhatsApp 傳送提醒。",
+  "Message language": "訊息語言",
+  "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "在手機主畫面上長按，選擇「小工具」，再找到 FIA'O。",
+  "Features": "功能介紹",
+  "How it works": "使用方式",
+  "Android app": "Android 應用程式",
+  "FAQ": "常見問題",
+  "Sign in": "登入",
+  "Sign up": "建立帳戶",
+  "Open menu": "開啟選單"
+});

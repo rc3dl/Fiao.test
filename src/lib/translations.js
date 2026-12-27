@@ -675,3 +675,21 @@ Object.assign(translations.es.copy, {
 Object.assign(translations.es.copy, { "No movements yet for {name}": "Todavía no hay movimientos en la cuenta de {name}.", "Add a phone number to {name} to send it by WhatsApp.": "Añade un número de teléfono a {name} para enviarle un recordatorio por WhatsApp." });
 Object.assign(translations.en.copy, { "No movements yet for {name}": "There are no transactions in {name}’s account yet.", "Add a phone number to {name} to send it by WhatsApp.": "Add a phone number for {name} to send a WhatsApp reminder." });
 Object.assign(translations, { "zh-Hans": zhHans, "zh-Hant-TW": zhHantTW });
+
+Object.assign(translations.es.copy, {
+  "No movements yet for {name}.": "Todavía no hay movimientos en la cuenta de {name}.",
+  "Add a phone number to {name} to send it by WhatsApp.": "Añade un número de teléfono a {name} para enviarle un recordatorio por WhatsApp.",
+  "Message language": "Idioma del mensaje",
+  "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "Mantén pulsada la pantalla de inicio, elige Widgets y busca FIA'O.",
+  "Features": "Funciones",
+  "How it works": "Cómo funciona",
+  "Android app": "App Android",
+  "FAQ": "Preguntas",
+  "Sign in": "Iniciar sesión",
+  "Open menu": "Abrir menú"
+});
+
+Object.assign(translations.en.copy, {
+  "No movements yet for {name}.": "There are no transactions in {name}’s account yet.",
+  "Add a phone number to {name} to send it by WhatsApp.": "Add a phone number for {name} to send a WhatsApp reminder."
+});
