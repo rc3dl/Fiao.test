@@ -1,6 +1,6 @@
 // "Guardar mi libreta": toda la cuenta en hojas de Excel, para leerla y conservarla. No es un archivo para restaurar.
 import { allocatePayments, annotateEntries, dateInPanama, describeEntry } from "./credit.js";
-import { distinctNames, ES_DESCRIPTIONS, MISMATCH } from "./reports.js";
+import { CHINESE_DESCRIPTIONS, distinctNames, ES_DESCRIPTIONS, MISMATCH } from "./reports.js";
 import { dateCell, S } from "./xlsxWriter.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
@@ -28,13 +28,33 @@ const TEXTS = {
     productHeads: ["Product", "Category", "Price", "Sold by", "Stock", "Alert at"],
     yes: "Yes", fiado: "Credit", pago: "Payment", status: { Paid: "Paid", Pending: "Pending", Overdue: "Overdue" },
   },
+  "zh-Hans": {
+    title: "FIA'O - 我的账本", store: "店铺", made: "文件生成时间", owed: "待收欠款", overdue: "其中已逾期",
+    readAt: "从服务器读取的数据", unsent: "本设备尚未确认的更改（已计入）", rejected: "已被拒绝的更改（未计入）",
+    customers: "客户", archived: "已归档客户", entries: "交易记录", products: "在售商品",
+    note: "此文件仅供查看和保存，不能重新导入 FIA'O 作为账户数据。如果其他手机上仍有尚未发送的更改，这些内容可能不会包含在文件中。", summary: "汇总",
+    clientHeads: ["客户", "电话号码", "欠款余额", "逾期金额", "最早到期日", "客户专属额度", "已归档"],
+    entryHeads: ["日期", "客户", "电话号码", "类型", "说明", "赊账金额", "收款金额", "到期日", "状态"],
+    productHeads: ["商品", "类别", "售价", "计量单位", "库存数量", "库存提醒阈值"],
+    yes: "是", fiado: "赊账", pago: "收款", status: { Paid: "已付清", Pending: "待收款", Overdue: "已逾期" },
+  },
+  "zh-Hant-TW": {
+    title: "FIA'O - 我的帳本", store: "店鋪", made: "檔案產生時間", owed: "待收欠款", overdue: "其中已逾期",
+    readAt: "從伺服器讀取的資料", unsent: "本裝置尚未確認的變更（已計入）", rejected: "已遭拒絕的變更（未計入）",
+    customers: "客戶", archived: "已封存客戶", entries: "交易紀錄", products: "在售商品",
+    note: "此檔案僅供檢視與保存，不能重新匯入 FIA'O 作為帳戶資料。如果其他手機上仍有尚未傳送的變更，這些內容可能不會包含在檔案中。", summary: "彙總",
+    clientHeads: ["客戶", "電話號碼", "欠款餘額", "逾期金額", "最早到期日", "客戶專屬額度", "已封存"],
+    entryHeads: ["日期", "客戶", "電話號碼", "類型", "說明", "賒帳金額", "收款金額", "到期日", "狀態"],
+    productHeads: ["商品", "類別", "售價", "計量單位", "庫存數量", "庫存提醒門檻"],
+    yes: "是", fiado: "賒帳", pago: "收款", status: { Paid: "已付清", Pending: "待收款", Overdue: "已逾期" },
+  },
 };
 
 // sync: solo en Android, de dónde salen los datos (notebookApi.js).
 // phones: false deja fuera los teléfonos en todas las hojas.
 // Devuelve { sheets, total, today }. Si hay un movimiento sin cliente o las deudas no salen de los movimientos, no hay archivo.
 export function notebookSheets({ clients, archived, entries, products, phones = true, sync = null, store = "", language = "es", now = new Date(), t = (label) => label }) {
-  const text = TEXTS[language === "en" ? "en" : "es"];
+  const text = TEXTS[language] || TEXTS.es;
   const today = dateInPanama(now);
   const people = [...clients, ...archived].sort((a, b) => String(a.name).localeCompare(String(b.name), "es") || String(a.id).localeCompare(String(b.id)));
   const byClient = new Map(people.map((c) => [c.id, []]));
@@ -52,9 +72,9 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
   const phoneOf = new Map(people.map((c) => [c.id, c.phone]));
   const without = (row, column) => (phones ? row : row.filter((_, i) => i !== column)); // quita la columna del teléfono
   const firstDue = (list) => allocatePayments(list).filter((f) => f.remaining > 0 && f.entry.due_date).map((f) => f.entry.due_date).sort()[0];
-  const describe = (e) => describeEntry(e, (label) => (language === "en" ? label : ES_DESCRIPTIONS[label] || label));
+  const describe = (e) => describeEntry(e, (label) => CHINESE_DESCRIPTIONS[language]?.[label] || (language === "es" ? ES_DESCRIPTIONS[label] || label : label));
   const status = new Map([...byClient.values()].flatMap((list) => annotateEntries(list, today)).map((e) => [e.id, e.status]));
-  const clock = new Intl.DateTimeFormat(language === "en" ? "en-GB" : "es-PA", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
+  const clock = new Intl.DateTimeFormat(({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "es-PA", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
   const origin = [
     sync?.readAt && [text.readAt, clock.format(new Date(sync.readAt))],
     sync?.unsent > 0 && [text.unsent, sync.unsent],
