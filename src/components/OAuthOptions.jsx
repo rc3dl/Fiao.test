@@ -8,15 +8,14 @@ export const PROVIDERS = [{ id: "google", name: "Google", Icon: GoogleIcon }];
 
 // active = ids activos en Supabase, o null mientras se averigua (se guarda el sitio para que el formulario no salte).
 export default function OAuthOptions({ active, onSelect, loadingProvider = null }) {
-  const { language } = useLanguage();
-  const es = language === "es";
-  const actionLabel = es ? "Continuar con" : "Continue with";
+  const { t } = useLanguage();
+  const actionLabel = t("Continue with");
   const providers = PROVIDERS.filter((provider) => active?.includes(provider.id));
 
   return (
-    <section className="mb-5" aria-label={es ? "Métodos de acceso" : "Sign-in methods"} aria-busy={!active}>
+    <section className="mb-5" aria-label={t("Sign-in methods")} aria-busy={!active}>
       <p className="mb-3 text-center text-xs font-semibold text-muted-foreground">
-        {es ? "Continúa con" : "Continue with"}
+        {t("Continue with")}
       </p>
       <div className={`grid gap-2.5 ${providers.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
         {!active && <span aria-hidden="true" className="oauth-provider-button min-h-11 rounded-xl border opacity-50" />}
