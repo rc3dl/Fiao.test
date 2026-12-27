@@ -775,3 +775,47 @@ Object.assign(translations.en.copy, {
   "Additional address reference is too long (maximum {count} characters).": "Additional address reference is too long (maximum {count} characters).",
   "Google did not return an ID token. Please try again.": "Google did not return an ID token. Please try again."
 });
+
+Object.assign(translations.es.copy, {
+  "Stock and minimum stock must be whole numbers for unit {unit}.": "El inventario actual y el mínimo deben ser números enteros para la unidad {unit}.",
+  "Correct stock and minimum stock before changing to whole units.": "Corrige el inventario actual y el mínimo antes de cambiar a unidades enteras.",
+  "Stock must be a whole number for unit {unit}.": "El inventario debe ser un número entero para la unidad {unit}.",
+  "Minimum stock must be a whole number for unit {unit}.": "El inventario mínimo debe ser un número entero para la unidad {unit}.",
+  "The payment (B/. {payment}) is higher than the debt (B/. {debt}).": "El pago (B/. {payment}) supera la deuda (B/. {debt}).",
+  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "Operación bloqueada: la deuda (B/. {debt}) más este fiado (B/. {credit}) supera el límite (B/. {limit}).",
+  "Customer not found or already archived.": "El cliente ya no está disponible. Actualiza la lista.",
+  "Customer not found.": "No se encontró el cliente. Actualiza la lista e inténtalo de nuevo.",
+  "Cannot archive a customer with an outstanding balance.": "No puedes archivar un cliente que todavía tiene una deuda pendiente.",
+  "Not authenticated.": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+  "An idempotency key is required to register a credit sale.": "No se pudo confirmar esta venta fiada. Actualiza la aplicación e inténtalo de nuevo.",
+  "Add at least one product.": "Agrega al menos un producto.",
+  "Quantities must be greater than 0.": "Las cantidades deben ser mayores que 0.",
+  "Product not found.": "El producto ya no está disponible. Actualiza la lista.",
+  "The total must be greater than 0.": "El total debe ser mayor que 0.",
+  "Invalid operation.": "No se pudo sincronizar este cambio. Contacta con soporte.",
+  "Unknown operation type.": "No se pudo sincronizar este cambio. Contacta con soporte.",
+  "The customer was changed on another device.": "El cliente cambió en otro dispositivo. Revisa el cambio antes de continuar.",
+  "The product was changed on another device.": "El producto cambió en otro dispositivo. Revisa el cambio antes de continuar."
+});
+
+Object.assign(translations.en.copy, {
+  "Stock and minimum stock must be whole numbers for unit {unit}.": "Stock and minimum stock must be whole numbers for unit {unit}.",
+  "Correct stock and minimum stock before changing to whole units.": "Correct stock and minimum stock before changing to whole units.",
+  "Stock must be a whole number for unit {unit}.": "Stock must be a whole number for unit {unit}.",
+  "Minimum stock must be a whole number for unit {unit}.": "Minimum stock must be a whole number for unit {unit}.",
+  "The payment (B/. {payment}) is higher than the debt (B/. {debt}).": "The payment (B/. {payment}) is higher than the debt (B/. {debt}).",
+  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).",
+  "Customer not found or already archived.": "The customer is no longer available. Refresh the list.",
+  "Customer not found.": "The customer could not be found. Refresh the list and try again.",
+  "Cannot archive a customer with an outstanding balance.": "You cannot archive a customer who still has an outstanding balance.",
+  "Not authenticated.": "Your session has expired. Please sign in again.",
+  "An idempotency key is required to register a credit sale.": "This credit sale could not be confirmed. Update the app and try again.",
+  "Add at least one product.": "Add at least one product.",
+  "Quantities must be greater than 0.": "Quantities must be greater than 0.",
+  "Product not found.": "The product is no longer available. Refresh the list.",
+  "The total must be greater than 0.": "The total must be greater than 0.",
+  "Invalid operation.": "This change could not be synchronized. Contact support.",
+  "Unknown operation type.": "This change could not be synchronized. Contact support.",
+  "The customer was changed on another device.": "The customer was changed on another device. Review the change before continuing.",
+  "The product was changed on another device.": "The product was changed on another device. Review the change before continuing."
+});

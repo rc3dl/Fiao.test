@@ -6,7 +6,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/env";
 import { IS_NATIVE } from "@/native/useIsNative";
 import { queryClientInstance } from "@/lib/query-client";
 import { isNetworkError, isTransientError, readStoredSession } from "@/lib/network";
-import { isMissingFunction } from "@/lib/apiError";
+import { isMissingFunction, toApiError } from "@/lib/apiError";
 import { createEngine, NetworkError, TransientError } from "@/offline/engine";
 import { defaultDueDate } from "@/lib/businessDate";
 import { applyPending } from "@/offline/overlay";
@@ -87,7 +87,7 @@ async function applyRemote(op) {
     if (isMissingFunction(error)) rpcMode = "legacy";
     else {
       throwIfRetryable(error, status);
-      return (await alreadySaved(op)) ? { status: "duplicate" } : { status: "rejected", message: error.message };
+      return (await alreadySaved(op)) ? { status: "duplicate" } : { status: "rejected", message: toApiError(error, status).message };
     }
   }
   return applyLegacy(op);
@@ -149,7 +149,7 @@ async function applyLegacy(op) {
       if (found.error) throwIfRetryable(found.error, found.status);
       if (found.data) return { status: "duplicate" };
     }
-    return { status: "rejected", message: error.message };
+    return { status: "rejected", message: toApiError(error, status).message };
   };
   const update = (table, values) => done(supabase.from(table).update(values).eq("id", op.record_id).select("id"));
   const create = (table, row) => done(supabase.from(table).insert({ id: op.record_id, ...row }), { table, creates: true });
@@ -189,7 +189,7 @@ async function applyLegacy(op) {
     case "profile.update":
       return done(supabase.from("profiles").upsert({ id: op.record_id, ...p })); // record_id = id del usuario
     default:
-      return { status: "rejected", message: `Unknown operation: ${op.type}` };
+      return { status: "rejected", message: toApiError({ code: "P0001", message: "Unknown operation type." }).message };
   }
 }
 

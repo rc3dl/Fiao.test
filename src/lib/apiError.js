@@ -45,11 +45,41 @@ export class ApiError extends Error {
   }
 }
 
-// Texto para la persona. Las reglas propias (raise exception, código P0001) ya vienen explicadas y se muestran tal cual.
+// Whitelist de mensajes P0001 que describen reglas de negocio y se pueden localizar sin exponer diagnósticos del servidor.
+
+const DATABASE_RULES = [
+  /^Stock and minimum stock must be whole numbers for unit .+\\.$/,
+  /^Correct stock and minimum stock before changing to whole units\\.$/,
+  /^Stock must be a whole number for unit .+\\.$/,
+  /^Minimum stock must be a whole number for unit .+\\.$/,
+  /^Customer not found or already archived\\.$/,
+  /^The payment \\(B\\/\\. .+\\) is higher than the debt \\(B\\/\\. .+\\)\\.$/,
+  /^Blocked: debt \\(B\\/\\. .+\\) plus this credit \\(B\\/\\. .+\\) is over the limit \\(B\\/\\. .+\\)\\.$/,
+  /^Customer not found\\.$/,
+  /^Cannot archive a customer with an outstanding balance\\.$/,
+  /^Not authenticated\\.$/,
+  /^An idempotency key is required to register a credit sale\\.$/,
+  /^Add at least one product\\.$/,
+  /^Quantities must be greater than 0\\.$/,
+  /^Product not found\\.$/,
+  /^Not enough stock of .+: only .+ available\\.$/,
+  /^The total must be greater than 0\\.$/,
+  /^Please wait a minute before sending another message\\.$/,
+  /^Invalid operation\\.$/,
+  /^Unknown operation type\\.$/,
+  /^The customer was changed on another device\\.$/,
+  /^The product was changed on another device\\.$/,
+];
+
+export function isKnownDatabaseRuleMessage(message) {
+  return typeof message === "string" && DATABASE_RULES.some((pattern) => pattern.test(message));
+}
+
+// Texto para la persona. Los P0001 desconocidos se convierten en un mensaje genérico; el original queda en detail.
 function messageFor(error, status) {
   const code = String(error.code || "");
   if (isNetworkError(error)) return OFFLINE_MESSAGE;
-  if (code === "P0001") return error.message;
+  if (code === "P0001") return isKnownDatabaseRuleMessage(error.message) ? error.message : SERVER_MESSAGE;
   if (/^PGRST30/.test(code) || Number(status) === 401) return SESSION_MESSAGE;
   if (code === "42501" || Number(status) === 403) return FORBIDDEN_MESSAGE;
   if (/^2[23]/.test(code)) return INVALID_MESSAGE; // tipo de dato o restricción que no se cumple

@@ -1503,3 +1503,47 @@ Object.assign(zhHantTW.copy, {
   "Additional address reference is too long (maximum {count} characters).": "補充地址參考不得超過 {count} 個字元。",
   "Google did not return an ID token. Please try again.": "Google 未傳回 ID Token，請再試一次。"
 });
+
+Object.assign(zhHans.copy, {
+  "Stock and minimum stock must be whole numbers for unit {unit}.": "库存数量和最低库存量必须是 {unit} 的整数。",
+  "Correct stock and minimum stock before changing to whole units.": "将计量单位改为整件前，请先修正当前库存和最低库存量。",
+  "Stock must be a whole number for unit {unit}.": "使用 {unit} 作为单位时，库存数量必须为整数。",
+  "Minimum stock must be a whole number for unit {unit}.": "使用 {unit} 作为单位时，最低库存量必须为整数。",
+  "The payment (B/. {payment}) is higher than the debt (B/. {debt}).": "收款金额（B/. {payment}）超过了欠款金额（B/. {debt}）。",
+  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "操作已拦截：当前欠款（B/. {debt}）加上本次赊账（B/. {credit}）将超过额度（B/. {limit}）。",
+  "Customer not found or already archived.": "该客户已不可用，请刷新客户列表。",
+  "Customer not found.": "找不到该客户，请刷新列表后重试。",
+  "Cannot archive a customer with an outstanding balance.": "客户仍有未结清欠款，无法将其归档。",
+  "Not authenticated.": "登录状态已过期，请重新登录。",
+  "An idempotency key is required to register a credit sale.": "无法确认这笔赊账销售。请更新应用后重试。",
+  "Add at least one product.": "请至少添加一件商品。",
+  "Quantities must be greater than 0.": "数量必须大于 0。",
+  "Product not found.": "该商品已不可用，请刷新商品列表。",
+  "The total must be greater than 0.": "总金额必须大于 0。",
+  "Invalid operation.": "此更改无法同步，请联系支持团队。",
+  "Unknown operation type.": "此更改无法同步，请联系支持团队。",
+  "The customer was changed on another device.": "该客户已在另一台设备上更改。请先检查更改内容。",
+  "The product was changed on another device.": "该商品已在另一台设备上更改。请先检查更改内容。"
+});
+
+Object.assign(zhHantTW.copy, {
+  "Stock and minimum stock must be whole numbers for unit {unit}.": "庫存數量和最低庫存量必須是 {unit} 的整數。",
+  "Correct stock and minimum stock before changing to whole units.": "將計量單位改為整數單位前，請先修正目前庫存和最低庫存量。",
+  "Stock must be a whole number for unit {unit}.": "使用 {unit} 作為單位時，庫存數量必須為整數。",
+  "Minimum stock must be a whole number for unit {unit}.": "使用 {unit} 作為單位時，最低庫存量必須為整數。",
+  "The payment (B/. {payment}) is higher than the debt (B/. {debt}).": "收款金額（B/. {payment}）超過了欠款金額（B/. {debt}）。",
+  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "操作已攔截：目前欠款（B/. {debt}）加上本次賒帳（B/. {credit}）將超過額度（B/. {limit}）。",
+  "Customer not found or already archived.": "該客戶已無法使用，請重新整理客戶清單。",
+  "Customer not found.": "找不到該客戶，請重新整理清單後再試。",
+  "Cannot archive a customer with an outstanding balance.": "客戶仍有尚未結清的欠款，無法封存。",
+  "Not authenticated.": "登入狀態已過期，請重新登入。",
+  "An idempotency key is required to register a credit sale.": "無法確認這筆賒帳銷售。請更新應用程式後再試。",
+  "Add at least one product.": "請至少新增一項商品。",
+  "Quantities must be greater than 0.": "數量必須大於 0。",
+  "Product not found.": "該商品已無法使用，請重新整理商品清單。",
+  "The total must be greater than 0.": "總金額必須大於 0。",
+  "Invalid operation.": "這項變更無法同步，請聯絡支援團隊。",
+  "Unknown operation type.": "這項變更無法同步，請聯絡支援團隊。",
+  "The customer was changed on another device.": "該客戶已在另一台裝置上變更。請先檢查變更內容。",
+  "The product was changed on another device.": "該商品已在另一台裝置上變更。請先檢查變更內容。"
+});
