@@ -15,15 +15,15 @@ const readEntries = (xml) => {
 
 const formatSpecifiers = (value) => [...new Set([...value.matchAll(/%(?:\d+\$)?[sdif]/g)].map((match) => match[0]))].sort();
 
-test("los recursos Android chinos conservan los 61 IDs traducibles", async () => {
+test("los recursos Android chinos conservan todos los IDs traducibles y marcadores", async () => {
   const source = readEntries(await readFile(new URL("../android/app/src/main/res/values/strings.xml", import.meta.url), "utf8"));
-  const hans = readEntries(await readFile(new URL("../android/app/src/main/res/values-b+zh+Hans/strings.xml", import.meta.url), "utf8"));
-  const hant = readEntries(await readFile(new URL("../android/app/src/main/res/values-b+zh+Hant+TW/strings.xml", import.meta.url), "utf8"));
+  const simplified = readEntries(await readFile(new URL("../android/app/src/main/res/values-b+zh+Hans/strings.xml", import.meta.url), "utf8"));
+  const traditional = readEntries(await readFile(new URL("../android/app/src/main/res/values-b+zh+Hant+TW/strings.xml", import.meta.url), "utf8"));
   assert.equal(source.size, 61);
-  for (const [language, locale] of [["zh-Hans", hans], ["zh-Hant-TW", hant]]) {
-    assert.deepEqual([...locale.keys()].sort(), [...source.keys()].sort(), language + " resource IDs");
-    for (const [id, sourceText] of source) {
-      assert.deepEqual(formatSpecifiers(locale.get(id)), formatSpecifiers(sourceText), language + ": " + id);
+  for (const [language, entries] of [["zh-Hans", simplified], ["zh-Hant-TW", traditional]]) {
+    assert.deepEqual([...entries.keys()].sort(), [...source.keys()].sort(), language + " IDs");
+    for (const [id, original] of source) {
+      assert.deepEqual(formatSpecifiers(entries.get(id)), formatSpecifiers(original), language + ": " + id);
     }
   }
 });
