@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { widgetTotals, computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, alsoDueToday, reminderLabel, findTwin, accountText, receiptText, waLink, lastEntry } from "../src/lib/credit.js";
+import { widgetTotals, computeClientStats, annotateEntries, summarize, parseAmount, parseLimit, checkFiado, checkPayment, addDays, effectiveLimit, rankDebtors, collectGroups, collectTitle, pendingFor, alsoDueToday, reminderLabel, findTwin, accountText, receiptText, reminderText, waLink, lastEntry } from "../src/lib/credit.js";
 
 const f = (id, amount, created_at, due_date) => ({ id, kind: "fiado", amount, created_at, due_date });
 const p = (id, amount, created_at) => ({ id, kind: "pago", amount, created_at, due_date: null });
@@ -196,4 +196,30 @@ test("widgets: totales y recuentos del día al que pertenecen los datos, y ning�
   const panel = summarize(clients, entries, TODAY);
   assert.equal(totals.collected, Math.round(panel.paymentsToday * 100), "igual que «Pagos de hoy» del panel");
   assert.equal(totals.lateCount, panel.overdueCustomers);
+});
+
+test("recordatorio WhatsApp en chino simplificado y tradicional", () => {
+  const simplified = reminderText({ name: "Li Wen", balance: 12.5, store: "Minisúper Sol", language: "zh-Hans" });
+  const traditional = reminderText({ name: "Li Wen", balance: 12.5, store: "Minisúper Sol", language: "zh-Hant-TW" });
+  assert.equal(simplified, "您好，提醒您：您在 Minisúper Sol 还有欠款，金额为 B/. 12.50。谢谢您！");
+  assert.equal(traditional, "您好，提醒您：您在 Minisúper Sol 還有欠款，金額為 B/. 12.50。謝謝您！");
+});
+
+test("el estado de cuenta chino conserva las descripciones del comerciante y localiza los movimientos de FIA'O", () => {
+  const entries = [
+    { id: "f", kind: "fiado", amount: 10, created_at: "2026-12-01T15:00:00Z", description: "Rice 5 lb" },
+    { id: "p", kind: "pago", amount: 3, created_at: "2026-12-02T15:00:00Z", description: "Payment" },
+  ];
+  const result = accountText({ name: "Li Wen", balance: 7, entries, store: "Minisúper Sol", language: "zh-Hans", locale: "zh-CN" });
+  assert.ok(result.includes("Rice 5 lb"));
+  assert.ok(result.includes("收款"));
+  assert.ok(result.includes("尚欠金额：B/. 7.00"));
+});
+
+test("la constancia de pago está localizada en ambos chinos", () => {
+  const entry = { id: "pay", kind: "pago", amount: 5, created_at: "2026-11-15T04:30:00Z" };
+  const hans = receiptText({ name: "Li Wen", entry, balance: 2, store: "Minisúper Sol", language: "zh-Hans", locale: "zh-CN" });
+  const hant = receiptText({ name: "Li Wen", entry, balance: 0, store: "Minisúper Sol", language: "zh-Hant-TW", locale: "zh-TW" });
+  assert.ok(hans.includes("已收到。尚欠金额：B/. 2.00"));
+  assert.ok(hant.includes("已收到。目前無欠款"));
 });

@@ -22,3 +22,17 @@ test("solo cuentan los clientes vencidos y los productos que la app marcó con p
   assert.deepEqual(alerts.countAlerts(list), { overdue: 2, stock: 1 });
   assert.deepEqual(alerts.countAlerts([]), { overdue: 0, stock: 0 });
 });
+
+test("las alertas localizan deudas y existencias sin traducir nombres propios", () => {
+  const data = {
+    clients: [{ id: "c", name: "Li Wen", overdue: 4.5, dueToday: 1 }],
+    lowStock: [{ id: "p", name: "Rice", unit: "unit", stock: 2, min_stock: 5 }],
+  };
+  const hans = alerts.buildAlerts(data, "zh-Hans");
+  const hant = alerts.buildAlerts(data, "zh-Hant-TW");
+  assert.equal(hans[0].title, "Li Wen 的欠款已逾期");
+  assert.equal(hans[1].title, "Rice 库存偏低");
+  assert.ok(hans[1].detail.includes("剩余 2 个"));
+  assert.equal(hant[1].title, "Rice 庫存偏低");
+  assert.ok(hant[1].detail.includes("剩餘 2 個"));
+});

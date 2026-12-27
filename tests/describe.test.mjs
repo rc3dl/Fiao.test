@@ -23,3 +23,12 @@ test("tiempo relativo legible", () => {
   assert.match(timeAgo("2026-11-12T11:55:00Z", "es", now), /5 minutos/);
   assert.match(timeAgo("2026-11-11T12:00:00Z", "en", now), /yesterday|1 day ago/);
 });
+
+test("las operaciones offline y el tiempo relativo tienen variantes chinas", () => {
+  const op = { type: "credit.fiado", payload: { amount: 12.5, name: "Li Wen" } };
+  assert.equal(describeOp(op, "zh-Hans", money), "登记赊账 B/. 12.50，客户：Li Wen");
+  assert.equal(describeOp(op, "zh-Hant-TW", money), "登記賒帳 B/. 12.50，客戶：Li Wen");
+  const now = Date.parse("2026-11-12T12:00:00Z");
+  assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hans", now), "昨天");
+  assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hant-TW", now), "昨天");
+});
