@@ -2,14 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isKnownDatabaseRuleMessage, toApiError, SERVER_MESSAGE, SESSION_MESSAGE } from "../src/lib/apiError.js";
 
-test("los errores P0001 conocidos se conservan como claves localizables", () => {
+test("todos los errores P0001 de las migraciones están en la lista blanca", () => {
   const known = [
     "Stock and minimum stock must be whole numbers for unit unit.",
+    "Correct stock and minimum stock before changing to whole units.",
     "Stock must be a whole number for unit kg.",
     "Minimum stock must be a whole number for unit box.",
+    "Customer not found or already archived.",
     "The payment (B/. 15.00) is higher than the debt (B/. 10.00).",
     "Blocked: debt (B/. 40.00) plus this credit (B/. 20.00) is over the limit (B/. 50.00).",
+    "Customer not found.",
+    "Cannot archive a customer with an outstanding balance.",
+    "An idempotency key is required to register a credit sale.",
+    "Add at least one product.",
+    "Quantities must be greater than 0.",
+    "Product not found.",
     "Not enough stock of Rice: only 2 available.",
+    "The total must be greater than 0.",
+    "Please wait a minute before sending another message.",
+    "Invalid operation.",
+    "Unknown operation type.",
     "The customer was changed on another device.",
     "The product was changed on another device."
   ];
@@ -18,7 +30,6 @@ test("los errores P0001 conocidos se conservan como claves localizables", () => 
     assert.equal(toApiError({ code: "P0001", message }).message, message);
   }
 });
-
 test("los P0001 desconocidos no exponen texto del servidor", () => {
   const apiError = toApiError({ code: "P0001", message: "internal SQL debug detail" });
   assert.equal(apiError.message, SERVER_MESSAGE);
