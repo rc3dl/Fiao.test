@@ -3,11 +3,13 @@ import { translations } from '@/lib/translations';
 
 const LanguageContext = createContext(null);
 const STORAGE_KEY = 'fiao-language';
+const SUPPORTED_LANGUAGES = ['es', 'en', 'zh-Hans', 'zh-Hant-TW'];
+const LOCALES = { es: 'es-PA', en: 'en-GB', 'zh-Hans': 'zh-CN', 'zh-Hant-TW': 'zh-TW' };
 
 function getInitialLanguage() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === 'en' || saved === 'es' ? saved : 'es';
+    return SUPPORTED_LANGUAGES.includes(saved) ? saved : 'es';
   } catch {
     return 'es';
   }
@@ -17,13 +19,16 @@ export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(getInitialLanguage);
 
   const setLanguage = useCallback((nextLanguage) => {
-    const next = nextLanguage === 'en' ? 'en' : 'es';
+    const next = SUPPORTED_LANGUAGES.includes(nextLanguage) ? nextLanguage : 'es';
     setLanguageState(next);
     try { localStorage.setItem(STORAGE_KEY, next); } catch { /* almacenamiento opcional */ }
     document.documentElement.lang = next;
   }, []);
 
-  const toggleLanguage = useCallback(() => setLanguage(language === 'es' ? 'en' : 'es'), [language, setLanguage]);
+  const toggleLanguage = useCallback(() => {
+    const index = SUPPORTED_LANGUAGES.indexOf(language);
+    setLanguage(SUPPORTED_LANGUAGES[(index + 1) % SUPPORTED_LANGUAGES.length]);
+  }, [language, setLanguage]);
 
   // Admite claves jerárquicas, textos literales y plantillas con valores variables.
   const t = useCallback((key, vars = {}) => {
@@ -71,7 +76,7 @@ export function LanguageProvider({ children }) {
   }, [language]);
 
   // locale: formato de fechas del idioma elegido
-  const locale = language === 'es' ? 'es-PA' : 'en-GB';
+  const locale = LOCALES[language] || LOCALES.es;
   const value = useMemo(() => ({ language, locale, setLanguage, toggleLanguage, t }), [language, locale, setLanguage, toggleLanguage, t]);
 
   React.useEffect(() => { document.documentElement.lang = language; }, [language]);

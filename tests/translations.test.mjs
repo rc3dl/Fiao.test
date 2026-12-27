@@ -44,3 +44,24 @@ test("secciones jerárquicas: mismas claves en español e inglés", () => {
     assert.deepEqual(Object.keys(es[group]).sort(), Object.keys(translations.en[group]).sort(), group);
   }
 });
+
+const placeholders = (text) => [...new Set([...String(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]))].sort();
+
+test("los locales chinos cubren las 619 claves existentes del diccionario y preservan marcadores", () => {
+  const extra = new Set(["No movements yet for {name}", "Add a phone number to {name} to send it by WhatsApp."]);
+  const sourceKeys = Object.keys(es.copy).filter((key) => !extra.has(key));
+  assert.equal(sourceKeys.length, 619);
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    assert.ok(translations[language], language);
+    for (const key of [...sourceKeys, ...extra]) {
+      assert.equal(typeof translations[language].copy[key], "string", `${language}: ${key}`);
+      assert.deepEqual(placeholders(translations[language].copy[key]), placeholders(key), `${language}: ${key}`);
+    }
+  }
+});
+
+test("los cuatro idiomas conservan la estructura jerárquica", () => {
+  for (const language of ["en", "zh-Hans", "zh-Hant-TW"]) {
+    for (const group of ["nav", "common", "auth", "pages"]) assert.deepEqual(Object.keys(translations[language][group]).sort(), Object.keys(es[group]).sort(), `${language}.${group}`);
+  }
+});

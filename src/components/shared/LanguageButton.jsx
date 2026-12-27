@@ -1,12 +1,23 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 
-// Botón ESP/ENG. Su nombre accesible empieza por el texto visible: así también funciona al dictar "pulsa ESP".
+const OPTIONS = [
+  { value: "es", label: "Español" },
+  { value: "en", label: "English" },
+  { value: "zh-Hans", label: "简体中文" },
+  { value: "zh-Hant-TW", label: "繁體中文（台灣）" },
+];
+
 export default function LanguageButton({ className = "" }) {
-  const { language, toggleLanguage, t } = useLanguage();
-  const code = language === "es" ? "ESP" : "ENG";
+  const { language, setLanguage, t } = useLanguage();
   return (
-    <button type="button" onClick={toggleLanguage} aria-label={`${code} · ${t("nav.language")}`} title={t("nav.language")} className={className}>
-      {code}
-    </button>
+    <select
+      value={language}
+      onChange={(event) => setLanguage(event.target.value)}
+      aria-label={t("nav.language")}
+      title={t("nav.language")}
+      className={className}
+    >
+      {OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
   );
 }
