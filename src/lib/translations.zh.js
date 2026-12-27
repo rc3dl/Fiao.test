@@ -1547,3 +1547,15 @@ Object.assign(zhHantTW.copy, {
   "The customer was changed on another device.": "該客戶已在另一台裝置上變更。請先檢查變更內容。",
   "The product was changed on another device.": "該商品已在另一台裝置上變更。請先檢查變更內容。"
 });
+
+Object.assign(zhHans.copy, {
+  "Stock and minimum stock must be whole numbers for this unit.": "当前库存和最低库存量都必须使用整数。",
+  "Stock must be a whole number for this unit.": "库存数量必须为整数。",
+  "Minimum stock must be a whole number for this unit.": "最低库存量必须为整数。"
+});
+
+Object.assign(zhHantTW.copy, {
+  "Stock and minimum stock must be whole numbers for this unit.": "目前庫存和最低庫存量都必須使用整數。",
+  "Stock must be a whole number for this unit.": "庫存數量必須為整數。",
+  "Minimum stock must be a whole number for this unit.": "最低庫存量必須為整數。"
+});

@@ -819,3 +819,15 @@ Object.assign(translations.en.copy, {
   "The customer was changed on another device.": "The customer was changed on another device. Review the change before continuing.",
   "The product was changed on another device.": "The product was changed on another device. Review the change before continuing."
 });
+
+Object.assign(translations.es.copy, {
+  "Stock and minimum stock must be whole numbers for this unit.": "El inventario actual y el mínimo deben registrarse en unidades enteras.",
+  "Stock must be a whole number for this unit.": "El inventario debe registrarse en unidades enteras.",
+  "Minimum stock must be a whole number for this unit.": "El inventario mínimo debe registrarse en unidades enteras."
+});
+
+Object.assign(translations.en.copy, {
+  "Stock and minimum stock must be whole numbers for this unit.": "Stock and minimum stock must be whole numbers for this unit.",
+  "Stock must be a whole number for this unit.": "Stock must be a whole number for this unit.",
+  "Minimum stock must be a whole number for this unit.": "Minimum stock must be a whole number for this unit."
+});

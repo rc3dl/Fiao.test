@@ -70,8 +70,16 @@ const DATABASE_RULES = [
   new RegExp("^The product was changed on another device[.]$"),
 ];
 
+export function localizableDatabaseRuleMessage(message) {
+  if (typeof message !== "string") return null;
+  if (/^Stock and minimum stock must be whole numbers for unit .+[.]$/.test(message)) return "Stock and minimum stock must be whole numbers for this unit.";
+  if (/^Stock must be a whole number for unit .+[.]$/.test(message)) return "Stock must be a whole number for this unit.";
+  if (/^Minimum stock must be a whole number for unit .+[.]$/.test(message)) return "Minimum stock must be a whole number for this unit.";
+  return DATABASE_RULES.some((pattern) => pattern.test(message)) ? message : null;
+}
+
 export function isKnownDatabaseRuleMessage(message) {
-  return typeof message === "string" && DATABASE_RULES.some((pattern) => pattern.test(message));
+  return localizableDatabaseRuleMessage(message) !== null;
 }
 
 // Texto para la persona. Los P0001 desconocidos se convierten en un mensaje genérico; el original queda en detail.
@@ -80,7 +88,7 @@ function messageFor(error, status) {
   if (isNetworkError(error)) return OFFLINE_MESSAGE;
   if (code === "P0001") {
     if (error.message === "Not authenticated.") return SESSION_MESSAGE;
-    return isKnownDatabaseRuleMessage(error.message) ? error.message : SERVER_MESSAGE;
+    return localizableDatabaseRuleMessage(error.message) || SERVER_MESSAGE;
   }
   if (/^PGRST30/.test(code) || Number(status) === 401) return SESSION_MESSAGE;
   if (code === "42501" || Number(status) === 403) return FORBIDDEN_MESSAGE;
