@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { sendContactMessage } from "@/api/contactApi";
 import { validateContact, CONTACT_LIMITS } from "@/lib/contact";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { CONTACT_FAQ_ZH_HANS, CONTACT_FAQ_ZH_HANT_TW } from "@/lib/contactTranslations.zh";
 
 // Respuestas que solo prometen lo que la web realmente hace.
 export const FAQS = [
@@ -36,7 +37,8 @@ export const FAQS = [
 ];
 
 export default function Contact() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const faqs = language === "zh-Hans" ? CONTACT_FAQ_ZH_HANS : language === "zh-Hant-TW" ? CONTACT_FAQ_ZH_HANT_TW : FAQS;
   const { user } = useAuth();
   // Nombre y correo ya vienen de tu cuenta; solo cambian si la persona los edita.
   const [draft, setDraft] = useState(/** @type {{ name?: string; email?: string }} */ ({}));
@@ -79,7 +81,7 @@ export default function Contact() {
             <section data-tour="contact-faq" className="min-w-0 rounded-[28px] px-5 py-3 sm:px-7" style={cardStyle}>
               <h2 className="sr-only">{t("Frequently asked questions")}</h2>
               <div className="fiao-ruled">
-                {FAQS.map((item) => (
+                {faqs.map((item) => (
                   <details key={item.q} className="fiao-details">
                     <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-3 font-semibold" style={{ color: "var(--text)" }}>
                       {t(item.q)}
