@@ -12,6 +12,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
   const { isDark, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const es = language === "es";
+  const chinese = language === "zh-Hans" || language === "zh-Hant-TW";
   const year = new Date().getFullYear();
 
   // Android conserva su composición nativa y su panel inferior; solo cambian los métodos de acceso.
@@ -38,9 +39,11 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
     );
   }
 
-  const highlights = es
-    ? ["Clientes y fiados organizados", "Inventario y ventas bajo control", "Informes claros de tu negocio"]
-    : ["Organized customers and credit", "Inventory and sales under control", "Clear business reports"];
+  const highlights = chinese
+    ? (language === "zh-Hans" ? ["客户与赊账一目了然", "库存与销售尽在掌握", "经营报表清晰明了"] : ["客戶與賒帳一目了然", "庫存與銷售盡在掌握", "營運報表清楚明瞭"])
+    : es
+      ? ["Clientes y fiados organizados", "Inventario y ventas bajo control", "Informes claros de tu negocio"]
+      : ["Organized customers and credit", "Inventory and sales under control", "Clear business reports"];
 
   return (
     <div className="auth-page relative flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-6 sm:px-6 sm:py-8">
@@ -57,7 +60,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
 
           <div className="auth-sidebar-content relative max-w-sm">
             <h2 className="auth-sidebar-heading text-4xl font-bold leading-tight tracking-tight">
-              {es ? "Tus cuentas claras. Tu negocio en orden." : "Clear accounts. A business in order."}
+              {chinese ? (language === "zh-Hans" ? "账目清楚，经营有序。" : "帳目清楚，營運有序。") : t("Clear accounts. A business in order.")}
             </h2>
             <p className="auth-sidebar-copy mt-5 text-sm leading-relaxed text-white">
               {es
