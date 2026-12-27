@@ -19,6 +19,18 @@ const TEXTS = {
     overdue: (n) => `${n} overdue ${n === 1 ? "account" : "accounts"}`,
     stock: (n) => `${n} ${n === 1 ? "product" : "products"} to restock`,
   },
+  "zh-Hans": {
+    title: "FIA'O：有事项需要处理",
+    channel: "账款与商品提醒",
+    overdue: (n) => n + " 笔欠款已逾期",
+    stock: (n) => n + " 项商品需要补货",
+  },
+  "zh-Hant-TW": {
+    title: "FIA'O：有事項需要處理",
+    channel: "帳款與商品提醒",
+    overdue: (n) => n + " 筆欠款已逾期",
+    stock: (n) => n + " 項商品需要補貨",
+  },
 };
 
 function nextRun() {
