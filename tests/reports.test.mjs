@@ -165,3 +165,19 @@ test("archivo PDF: vacío, un movimiento y 500, con textos largos, sin salirse d
     assert.ok(count < 500 ? doc.getNumberOfPages() === 1 : doc.getNumberOfPages() > 10);
   }
 });
+
+test("exportación de informes en chino conserva saldos, nombres y descripciones del comerciante", () => {
+  const mixed = entries.map((row, index) => index === 0 ? { ...row, description: "Rice 5 lb" } : row);
+  const tables = reportTables(named({ entries: mixed }), { language: "zh-Hans", store: "Minisúper Sol", now: new Date("2026-11-15T02:00:00Z") });
+  assert.equal(tables.text.title, "店铺经营报表");
+  assert.equal(tables.text.status.Pending, "待收款");
+  assert.equal(tables.text.status.Overdue, "已逾期");
+  assert.ok(tables.owedTitle.includes("待收欠款"));
+  assert.ok(tables.rows.some((row) => row.description === "Rice 5 lb"));
+  assert.ok(tables.rows.some((row) => row.description === "收款"));
+  assert.equal(tables.rows.reduce((sum, row) => sum + (row.credit || 0), 0), 25);
+  assert.equal(tables.rows.reduce((sum, row) => sum + (row.payment || 0), 0), 5);
+  const xml = new TextDecoder().decode(buildXlsx(reportSheets(tables)));
+  assert.ok(xml.includes("店铺经营报表"));
+  assert.ok(xml.includes("交易明细"));
+});

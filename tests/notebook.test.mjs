@@ -80,3 +80,20 @@ test("Excel: encabezado fijo, filtro y fechas en el orden que Excel exige; una c
   assert.equal(dateCell("2026-12-25").v, 46381);
   assert.equal(dateCell(null), null);
 });
+
+test("la libreta Excel usa encabezados y estados chinos sin traducir datos del comerciante", () => {
+  const simplified = notebookSheets({ ...data(), language: "zh-Hans" });
+  const traditional = notebookSheets({ ...data(), language: "zh-Hant-TW" });
+  assert.deepEqual(simplified.sheets.map((sheet) => sheet.name), ["汇总", "客户", "交易记录", "在售商品"]);
+  assert.deepEqual(traditional.sheets.map((sheet) => sheet.name), ["彙總", "客戶", "交易紀錄", "在售商品"]);
+  const ledger = simplified.sheets[2].rows.map((row) => row.map(value));
+  assert.ok(ledger.some((row) => row[4] === "Arroz & <leche>"));
+  assert.ok(ledger.some((row) => row[4] === "部分收款"));
+  assert.equal(ledger[0][5], "赊账金额");
+  const xml = new TextDecoder().decode(buildXlsx(simplified.sheets));
+  assert.ok(xml.includes("FIA'O - 我的账本"));
+  assert.ok(xml.includes("待收款"));
+  assert.ok(xml.includes("Arroz &amp; &lt;leche&gt;"));
+  assert.equal(simplified.total, 25.2);
+  assert.equal(traditional.total, 25.2);
+});
