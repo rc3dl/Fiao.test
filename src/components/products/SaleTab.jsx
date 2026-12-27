@@ -82,7 +82,7 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
     e.preventDefault();
     const problem =
       cartProblem(cart, products) ||
-      checkSale({ lines, client, limit, autoBlock: settings.auto_block }) ||
+      checkSale({ lines, client, limit, autoBlock: settings.auto_block, t }) ||
       (due && due < today ? "The due date can't be in the past." : "");
     setMessage(problem ? { type: "error", text: problem } : null);
     if (problem) return;

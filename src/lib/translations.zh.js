@@ -1481,3 +1481,25 @@ Object.assign(zhHantTW.copy, {
   "For support questions, sign in to your account and use the Contact section.": "如需支援，請登入帳戶並使用「聯絡我們」頁面。",
   "Sign in.": "登入。"
 });
+
+Object.assign(zhHans.copy, {
+  "Not enough stock of {name}: only {stock} available.": "商品 {name} 库存不足，目前仅剩 {stock}。",
+  "{name} is sold in whole units: enter a whole number.": "商品 {name} 按件销售，请输入整数。",
+  "Street or avenue is too long (maximum {count} characters).": "街道或大道的长度不能超过 {count} 个字符。",
+  "Corregimiento is too long (maximum {count} characters).": "Corregimiento 栏位不能超过 {count} 个字符。",
+  "District is too long (maximum {count} characters).": "区的长度不能超过 {count} 个字符。",
+  "Province is too long (maximum {count} characters).": "省份的长度不能超过 {count} 个字符。",
+  "Additional address reference is too long (maximum {count} characters).": "补充地址说明的长度不能超过 {count} 个字符。",
+  "Google did not return an ID token. Please try again.": "Google 未返回 ID Token，请重试。"
+});
+
+Object.assign(zhHantTW.copy, {
+  "Not enough stock of {name}: only {stock} available.": "商品 {name} 庫存不足，目前僅剩 {stock}。",
+  "{name} is sold in whole units: enter a whole number.": "商品 {name} 以整數單位銷售，請輸入整數。",
+  "Street or avenue is too long (maximum {count} characters).": "街道或大道的長度不能超過 {count} 個字元。",
+  "Corregimiento is too long (maximum {count} characters).": "Corregimiento 欄位不得超過 {count} 個字元。",
+  "District is too long (maximum {count} characters).": "區的長度不能超過 {count} 個字元。",
+  "Province is too long (maximum {count} characters).": "省份的長度不能超過 {count} 個字元。",
+  "Additional address reference is too long (maximum {count} characters).": "補充地址參考不得超過 {count} 個字元。",
+  "Google did not return an ID token. Please try again.": "Google 未傳回 ID Token，請再試一次。"
+});

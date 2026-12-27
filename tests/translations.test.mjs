@@ -85,3 +85,22 @@ test("todas las claves literales t() tienen traducción en chino simplificado y 
     assert.deepEqual(missing, [], language);
   }
 });
+
+test("los mensajes dinámicos de inventario, dirección y Google existen en los cuatro diccionarios", () => {
+  const keys = [
+    "Not enough stock of {name}: only {stock} available.",
+    "{name} is sold in whole units: enter a whole number.",
+    "Street or avenue is too long (maximum {count} characters).",
+    "Corregimiento is too long (maximum {count} characters).",
+    "District is too long (maximum {count} characters).",
+    "Province is too long (maximum {count} characters).",
+    "Additional address reference is too long (maximum {count} characters).",
+    "Google did not return an ID token. Please try again."
+  ];
+  for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) {
+      assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
+      assert.deepEqual(placeholders(translations[language].copy[key]), placeholders(key), language + ": " + key);
+    }
+  }
+});

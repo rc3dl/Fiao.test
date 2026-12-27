@@ -43,3 +43,12 @@ test("checkSale: stock, entero por unidad, límite y cliente", () => {
   assert.match(checkSale({ lines: cartLines({ p1: "1.5" }, [prod()]), client, limit: 100, autoBlock: true }), /whole/);
   assert.match(checkSale({ lines: cartLines({ p1: "10" }, [prod({ price: 20 })]), client, limit: 100, autoBlock: true }), /Blocked/);
 });
+
+test("el rechazo por inventario localiza las unidades en ambos idiomas chinos", () => {
+  const lines = [{ product: prod({ name: "Rice", stock: 2, unit: "unit" }), qty: 3 }];
+  const client = { id: "c", balance: 0 };
+  const hans = checkSale({ lines, client, limit: 100, autoBlock: false, t: (key) => key === "units" ? "个" : key });
+  const hant = checkSale({ lines, client, limit: 100, autoBlock: false, t: (key) => key === "units" ? "個" : key });
+  assert.equal(hans, "Not enough stock of Rice: only 2 个 available.");
+  assert.equal(hant, "Not enough stock of Rice: only 2 個 available.");
+});

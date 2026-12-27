@@ -56,7 +56,7 @@ export async function loginWithGoogleNative(returnTo = "/dashboard") {
 
   const result = response?.result;
   if (result?.responseType !== "online" || !result?.idToken) {
-    throw new Error("Google no devolvió un ID token. Inténtalo de nuevo.");
+    throw new Error("Google did not return an ID token. Please try again.");
   }
 
   const { error } = await supabase.auth.signInWithIdToken({

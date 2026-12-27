@@ -34,3 +34,10 @@ test("español e inglés conservan las notas publicadas originales", () => {
   assert.equal(releaseNotes(release("1.0.11"), "es"), "Notas en español.");
   assert.equal(releaseNotes(release("1.0.11"), "en"), "English release notes.");
 });
+
+test("la nota 1.0.11 usa el nombre localizado y exacto del widget de vista general", () => {
+  assert.match(releaseNotes(release("1.0.11"), "zh-Hans"), /今日概览/);
+  assert.match(releaseNotes(release("1.0.11"), "zh-Hant-TW"), /今日概覽/);
+  assert.doesNotMatch(releaseNotes(release("1.0.11"), "zh-Hans"), /今日经营/);
+  assert.doesNotMatch(releaseNotes(release("1.0.11"), "zh-Hant-TW"), /今日營運/);
+});

@@ -753,3 +753,25 @@ Object.assign(translations.en.copy, {
   "For support questions, sign in to your account and use the Contact section.": "For support questions, sign in to your account and use the Contact section.",
   "Sign in.": "Sign in."
 });
+
+Object.assign(translations.es.copy, {
+  "Not enough stock of {name}: only {stock} available.": "No hay suficiente existencia de {name}: solo quedan {stock}.",
+  "{name} is sold in whole units: enter a whole number.": "El producto {name} se vende por unidades enteras: introduce un número entero.",
+  "Street or avenue is too long (maximum {count} characters).": "La calle o avenida supera el máximo de {count} caracteres.",
+  "Corregimiento is too long (maximum {count} characters).": "El corregimiento supera el máximo de {count} caracteres.",
+  "District is too long (maximum {count} characters).": "El distrito supera el máximo de {count} caracteres.",
+  "Province is too long (maximum {count} characters).": "La provincia supera el máximo de {count} caracteres.",
+  "Additional address reference is too long (maximum {count} characters).": "La referencia de dirección adicional supera el máximo de {count} caracteres.",
+  "Google did not return an ID token. Please try again.": "Google no devolvió un ID token. Inténtalo de nuevo."
+});
+
+Object.assign(translations.en.copy, {
+  "Not enough stock of {name}: only {stock} available.": "Not enough stock of {name}: only {stock} available.",
+  "{name} is sold in whole units: enter a whole number.": "{name} is sold in whole units: enter a whole number.",
+  "Street or avenue is too long (maximum {count} characters).": "Street or avenue is too long (maximum {count} characters).",
+  "Corregimiento is too long (maximum {count} characters).": "Corregimiento is too long (maximum {count} characters).",
+  "District is too long (maximum {count} characters).": "District is too long (maximum {count} characters).",
+  "Province is too long (maximum {count} characters).": "Province is too long (maximum {count} characters).",
+  "Additional address reference is too long (maximum {count} characters).": "Additional address reference is too long (maximum {count} characters).",
+  "Google did not return an ID token. Please try again.": "Google did not return an ID token. Please try again."
+});

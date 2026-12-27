@@ -86,12 +86,12 @@ export function cartTotal(lines) {
 }
 
 // ¿Se puede registrar esta venta fiada? Devuelve un mensaje de error, o "" si está bien.
-export function checkSale({ lines, client, limit, autoBlock }) {
+export function checkSale({ lines, client, limit, autoBlock, t = (text) => text }) {
   if (!client) return "Choose a customer.";
   if (lines.length === 0) return "Add at least one product.";
   for (const l of lines) {
     if (l.qty > Number(l.product.stock)) {
-      return `Not enough stock of ${l.product.name}: only ${stockLabel(l.product)} available.`;
+      return `Not enough stock of ${l.product.name}: only ${stockLabel(l.product, t)} available.`;
     }
   }
   for (const l of lines) {
