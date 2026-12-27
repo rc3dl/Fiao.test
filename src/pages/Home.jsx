@@ -217,7 +217,7 @@ export default function Home() {
               {copy?.finalHeadline ?? (es ? "Haz que cada cuenta esté en su lugar" : "Keep every account in its place")}
             </h2>
             <Link to="/register" className="mt-8 inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full px-8 text-base font-bold" style={{ backgroundColor: "#FFFFFF", color: "#B91C1C" }}>
-              {es ? "Crea tu cuenta" : "Create your account"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {copy?.finalAction ?? (es ? "Crea tu cuenta" : "Create your account")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </section>
