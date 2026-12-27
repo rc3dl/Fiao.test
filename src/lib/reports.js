@@ -261,7 +261,7 @@ export function pageWindow(page, pages, max = 5) {
   return Array.from({ length: Math.min(max, pages) }, (_, i) => start + i);
 }
 
-// Descripciones que pone la app, en español (el archivo no usa el diccionario de la pantalla).
+// Descripciones fijas que aporta FIA'O. Los textos escritos por el comerciante se conservan tal cual.
 export const ES_DESCRIPTIONS = {
   "Payment in full": "Pago total",
   "Partial payment": "Abono parcial",
@@ -269,6 +269,25 @@ export const ES_DESCRIPTIONS = {
   Payment: "Pago",
   "Credit sale": "Venta fiada",
 };
+
+export const CHINESE_DESCRIPTIONS = {
+  "zh-Hans": {
+    "Payment in full": "全额收款",
+    "Partial payment": "部分收款",
+    "Marked as paid": "已标记为结清",
+    Payment: "收款",
+    "Credit sale": "赊账销售",
+  },
+  "zh-Hant-TW": {
+    "Payment in full": "全額收款",
+    "Partial payment": "部分收款",
+    "Marked as paid": "已標記為結清",
+    Payment: "收款",
+    "Credit sale": "賒帳銷售",
+  },
+};
+
+const FILE_TEXTS =
 
 const FILE_TEXTS = {
   es: {
@@ -287,6 +306,22 @@ const FILE_TEXTS = {
     debtorHeads: ["Customer", "Overdue", "Owes"], heads: ["Date", "Customer", "Type", "Description", "Credit", "Payment", "Due", "Status"],
     total: "Total", page: "Page {page} of {pages}", credit: "Credit", payment: "Payment", status: { Paid: "Paid", Pending: "Pending", Overdue: "Overdue" },
   },
+  "zh-Hans": {
+    title: "店铺经营报表", period: "期间", to: "至", customers: "客户", made: "生成时间", readAt: "数据截至",
+    unsent: "本设备尚未确认的更改（已计入）", rejected: "已被拒绝的更改（未计入）",
+    owed: "截至 {date} 的待收欠款", onTime: "未逾期", overdue: "已逾期", inPeriod: "本期间", collected: "已收款", issued: "赊账", count: "报表中的客户数",
+    summary: "汇总", debtors: "欠款客户", noDebtors: "目前没有客户欠款。", movements: "交易明细", noMovements: "此期间没有交易明细。",
+    debtorHeads: ["客户", "逾期金额", "欠款金额"], heads: ["日期", "客户", "类型", "说明", "赊账金额", "收款金额", "到期日", "状态"],
+    total: "合计", page: "第 {page} 页，共 {pages} 页", credit: "赊账", payment: "收款", status: { Paid: "已付清", Pending: "待收款", Overdue: "已逾期" },
+  },
+  "zh-Hant-TW": {
+    title: "店鋪營運報表", period: "期間", to: "至", customers: "客戶", made: "產生時間", readAt: "資料截至",
+    unsent: "本裝置尚未確認的變更（已計入）", rejected: "已遭拒絕的變更（未計入）",
+    owed: "截至 {date} 的待收欠款", onTime: "未逾期", overdue: "已逾期", inPeriod: "本期間", collected: "已收款", issued: "賒帳", count: "報表中的客戶數",
+    summary: "彙總", debtors: "欠款客戶", noDebtors: "目前沒有客戶欠款。", movements: "交易明細", noMovements: "此期間沒有交易明細。",
+    debtorHeads: ["客戶", "逾期金額", "欠款金額"], heads: ["日期", "客戶", "類型", "說明", "賒帳金額", "收款金額", "到期日", "狀態"],
+    total: "合計", page: "第 {page} 頁，共 {pages} 頁", credit: "賒帳", payment: "收款", status: { Paid: "已付清", Pending: "待收款", Overdue: "已逾期" },
+  },
 };
 
 // "2026-12-25" -> "25/12/2026"
@@ -301,7 +336,7 @@ export const oldestRead = (...times) => {
 // Los datos del reporte listos para Excel o PDF. Si las listas no suman lo mismo que el resumen, no hay archivo.
 //   sync = { readAt, unsent, rejected }: de cuándo son los datos y qué le falta confirmar a este teléfono
 export function reportTables(report, { filterLabel: customers = "All customers", language = "en", store = "", now = new Date(), sync = null } = {}) {
-  const text = FILE_TEXTS[language === "es" ? "es" : "en"];
+  const text = FILE_TEXTS[language] || FILE_TEXTS.en;
   const c = report.cards;
   const nameOf = (id, name) => report.distinct.get(id) || name;
   const debtors = report.debtors.map((d) => ({ name: nameOf(d.id, d.name), overdue: d.overdue, balance: d.balance }));
@@ -309,7 +344,7 @@ export function reportTables(report, { filterLabel: customers = "All customers",
     const paid = r.kind === "pago";
     return {
       date: r.date, name: nameOf(r.client_id, r.name), type: paid ? text.payment : text.credit,
-      description: describeEntry(r, (label) => (language === "es" ? ES_DESCRIPTIONS[label] || label : label)),
+      description: describeEntry(r, (label) => CHINESE_DESCRIPTIONS[language]?.[label] || (language === "es" ? ES_DESCRIPTIONS[label] || label : label)),
       credit: paid ? null : r.amount, payment: paid ? r.amount : null,
       due: paid ? null : r.due_date || null, status: paid ? "" : text.status[r.status], overdue: r.status === "Overdue",
     };
@@ -319,7 +354,7 @@ export function reportTables(report, { filterLabel: customers = "All customers",
   if (!same(debtors, "balance", c.activeCredit) || !same(debtors, "overdue", c.overdueAmount) || !same(rows, "credit", report.issued) || !same(rows, "payment", c.collected)) {
     throw new Error(MISMATCH);
   }
-  const clock = new Intl.DateTimeFormat(language === "es" ? "es-PA" : "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
+  const clock = new Intl.DateTimeFormat(({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
   // Intl separa la hora con espacios especiales que las letras del PDF no traen
   const when = (value) => clock.format(new Date(value)).replace(/\s/g, " ");
   return {
