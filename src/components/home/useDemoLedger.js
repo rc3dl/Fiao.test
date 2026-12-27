@@ -16,21 +16,26 @@ function entry(id, client_id, kind, amount, daysAgo, description = "") {
   return { id, client_id, kind, amount, description, created_at: at, due_date: kind === "fiado" ? addDays(todayPanama(), 15 - daysAgo) : null };
 }
 
-const startEntries = (es) => [
+const startEntries = (language) => {
+  const es = language === "es";
+  const simplified = language === "zh-Hans";
+  const traditional = language === "zh-Hant-TW";
+  return [
   entry("m2", "marisol", "pago", 5, 1),
-  entry("m1", "marisol", "fiado", 10.95, 3, es ? "Arroz 5 lb, leche 2" : "Rice 5 lb, milk 2"),
+  entry("m1", "marisol", "fiado", 10.95, 3, simplified ? "大米 5 磅、牛奶 2" : traditional ? "白米 5 磅、牛奶 2" : es ? "Arroz 5 lb, leche 2" : "Rice 5 lb, milk 2"),
   entry("p1", "pedro", "pago", 12.5, 4),
-  entry("m0", "marisol", "fiado", 4.2, 9, es ? "Pan y huevos" : "Bread and eggs"),
+  entry("m0", "marisol", "fiado", 4.2, 9, simplified ? "面包和鸡蛋" : traditional ? "麵包和雞蛋" : es ? "Pan y huevos" : "Bread and eggs"),
   entry("a1", "ana", "fiado", 27.4, 6),
   entry("j1", "juan", "fiado", 45, 21),
   entry("p0", "pedro", "fiado", 32.5, 24),
-];
+  ];
+};
 
-export function useDemoLedger(es) {
+export function useDemoLedger(language) {
   const [added, setAdded] = useState([]);
   const demo = useMemo(() => {
     const today = todayPanama();
-    const entries = [...added, ...startEntries(es)];
+    const entries = [...added, ...startEntries(language)];
     const clients = PEOPLE.map((p) => ({ ...p, ...computeClientStats(entries.filter((e) => e.client_id === p.id), today) }));
     return {
       today, entries, clients, names: NAMES,
@@ -39,7 +44,7 @@ export function useDemoLedger(es) {
       marisol: clients[0],
       page: annotateEntries(entries.filter((e) => e.client_id === "marisol"), today),
     };
-  }, [added, es]);
+  }, [added, language]);
 
   const add = (kind, amount, description) => setAdded((rows) => [{ ...entry(`n${rows.length}`, "marisol", kind, amount, 0, description), isNew: true }, ...rows]);
   return { ...demo, add, changed: added.length > 0, reset: () => setAdded([]) };
