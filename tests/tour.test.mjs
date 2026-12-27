@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildTour } from "../src/tour/tour.js";
 import { TOUR_STEPS } from "../src/tour/tourSteps.js";
-import { localizeTourStep } from "../src/tour/tourTranslations.js";
+import { localizeTourStep, getTourUi } from "../src/tour/tourTranslations.js";
 
 const ids = (options) => buildTour(TOUR_STEPS, options).map((s) => s.id);
 
@@ -24,4 +24,18 @@ test("ningún paso se queda fuera de los dos recorridos", () => {
 
 test("cada paso tiene español", () => {
   for (const step of TOUR_STEPS) assert.notEqual(localizeTourStep(step, "es").body, step.body, step.id);
+});
+
+test("los dos idiomas chinos localizan todos los pasos y sus variantes", () => {
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    for (const step of TOUR_STEPS) {
+      const localized = localizeTourStep(step, language);
+      assert.notEqual(localized.title, step.title, `${language}: ${step.id} title`);
+      assert.notEqual(localized.chapter, step.chapter, `${language}: ${step.id} chapter`);
+      assert.ok(localized.body, `${language}: ${step.id} body`);
+    }
+    const ui = getTourUi(language);
+    assert.ok(ui.startTour);
+    assert.ok(ui.stepOf(2, 8).includes("2"));
+  }
 });
