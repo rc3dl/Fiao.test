@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("los textos auxiliares legales usan la escritura correcta para cada locale", async () => {
+  const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/pages/Privacy.jsx", import.meta.url), "utf8");
+  assert.ok(terms.includes("本条款说明通过网站和 Android 应用使用 FIA'O"));
+  assert.ok(terms.includes("本條款說明透過網站和 Android 應用程式使用 FIA'O"));
+  assert.ok(terms.includes("FIA'O 仍在开发中"));
+  assert.ok(terms.includes("FIA'O 仍在開發中"));
+  assert.ok(privacy.includes("本页说明 FIA'O 可能使用哪些信息"));
+  assert.ok(privacy.includes("本頁說明 FIA'O 可能使用哪些資訊"));
+  assert.ok(privacy.includes("正式商业发布前"));
+  assert.ok(privacy.includes("正式商業推出前"));
+});

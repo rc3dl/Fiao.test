@@ -71,3 +71,17 @@ test("los textos auxiliares del diseño legal están traducidos en los cuatro id
     for (const key of keys) assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
   }
 });
+
+const hasLocaleText = (locale, text) => {
+  const nested = text.split(".").reduce((value, part) => value?.[part], locale);
+  return typeof nested === "string" || locale.copy?.[text] !== undefined || locale.copy?.[text.trim()] !== undefined;
+};
+
+test("todas las claves literales t() tienen traducción en chino simplificado y tradicional", () => {
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    const missing = [...texts]
+      .filter(([text]) => !SAME.has(text) && !hasLocaleText(translations[language], text))
+      .map(([text, file]) => file + ": " + text);
+    assert.deepEqual(missing, [], language);
+  }
+});

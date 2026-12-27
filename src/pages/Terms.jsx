@@ -166,10 +166,10 @@ export default function Terms() {
       updated={es ? "Última actualización: 14 de noviembre de 2026" : zhHans || zhHant ? "更新日期：2026年11月14日" : "Last updated: November 14, 2026"}
       intro={es
         ? "Estas condiciones describen las reglas básicas para utilizar FIA'O desde la web y la aplicación Android."
-        : zhHans ? "本條款說明透過網站和 Android 應用程式使用 FIA'O 時應遵守的基本規則。" : zhHant ? "本條款說明透過網站和 Android 應用程式使用 FIA'O 時應遵守的基本規則。" : "These terms describe the basic rules for using FIA'O through the website and Android app."}
+        : zhHans ? "本条款说明通过网站和 Android 应用使用 FIA'O 时应遵守的基本规则。" : zhHant ? "本條款說明透過網站和 Android 應用程式使用 FIA'O 時應遵守的基本規則。" : "These terms describe the basic rules for using FIA'O through the website and Android app."}
       notice={es
         ? "FIA'O sigue en desarrollo. Este texto es un borrador informativo para el prototipo y debe revisarse con asesoría jurídica antes de ofrecer el servicio comercialmente."
-        : zhHans ? "FIA'O 仍在開發中。本內容是原型階段的說明性草案，在商業提供服務前，應由法律顧問審閱。" : zhHant ? "FIA'O 仍在開發中。本內容是原型階段的說明性草案，在商業提供服務前，應由法律顧問審閱。" : "FIA'O is still in development. This is an informational draft for the prototype and should be reviewed by legal counsel before the service is offered commercially."}
+        : zhHans ? "FIA'O 仍在开发中。本内容是原型阶段的说明性草案，在商业提供服务前，应由法律顾问审阅。" : zhHant ? "FIA'O 仍在開發中。本內容是原型階段的說明性草案，在商業提供服務前，應由法律顧問審閱。" : "FIA'O is still in development. This is an informational draft for the prototype and should be reviewed by legal counsel before the service is offered commercially."}
       sections={sections}
     />
   );
