@@ -28,7 +28,11 @@ data class Anuncio(
             if (uri.path?.lowercase()?.endsWith(".apk") != true) return null
             // Un resumen mal escrito no se ignora: se rechaza el anuncio.
             val huella = uri.rawFragment?.let { HUELLA.matchEntire(it)?.groupValues?.get(1)?.lowercase() ?: return null }
-            return Anuncio(url.substringBefore('#'), huella, version, codigo, novedades.orEmpty().take(2000).trim(), obligatoria, if (idioma == "en") "en" else "es")
+            val idiomaValidado = when (idioma) {
+                "en", "zh-Hans", "zh-Hant-TW" -> idioma
+                else -> "es"
+            }
+            return Anuncio(url.substringBefore('#'), huella, version, codigo, novedades.orEmpty().take(2000).trim(), obligatoria, idiomaValidado)
         }
     }
 }

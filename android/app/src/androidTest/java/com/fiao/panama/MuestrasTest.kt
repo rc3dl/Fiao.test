@@ -75,7 +75,7 @@ class MuestrasTest {
     }
 
     @Test fun vistasPrevias() {
-        for (idioma in listOf("es", "en")) for (oscuro in listOf(false, true)) {
+        for (idioma in listOf("es", "en", "zh-Hans", "zh-Hant-TW")) for (oscuro in listOf(false, true)) {
             ResumenGuardado.guardar(app, resumen(idioma))
             val sufijo = "$idioma-${if (oscuro) "noche" else "dia"}"
             dibujar(ResumenWidget(), 320, 164, idioma, oscuro, "muestra_resumen-$sufijo")

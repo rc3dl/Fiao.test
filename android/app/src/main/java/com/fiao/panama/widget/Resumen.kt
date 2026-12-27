@@ -32,7 +32,11 @@ data class Resumen(
             if (pendiente == null || vencido == null || sinSubir == null || calculado == null) return null
             if (pendiente < 0 || vencido < 0 || vencido > pendiente || sinSubir < 0 || calculado <= 0) return null
             val delDia = dia?.takeIf { it.cuadra(pendiente, vencido) }
-            return Resumen(pendiente, vencido, sinSubir, calculado, if (idioma == "en") "en" else "es", delDia)
+            val idiomaValidado = when (idioma) {
+                "en", "zh-Hans", "zh-Hant-TW" -> idioma
+                else -> "es"
+            }
+            return Resumen(pendiente, vencido, sinSubir, calculado, idiomaValidado, delDia)
         }
     }
 }

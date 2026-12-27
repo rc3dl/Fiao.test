@@ -22,6 +22,12 @@ class ReglasTest {
     private fun anuncio(url: String? = this.url, version: String? = "1.0.9", codigo: Long? = 10009, pruebas: Boolean = false) =
         Anuncio.validar(url, version, codigo, "Notas", false, "es", pruebas)
 
+    @Test fun `el anuncio conserva los locales chinos y normaliza los desconocidos`() {
+        assertEquals("zh-Hans", Anuncio.validar(url, "1.0.9", 10009, "", false, "zh-Hans")!!.idioma)
+        assertEquals("zh-Hant-TW", Anuncio.validar(url, "1.0.9", 10009, "", false, "zh-Hant-TW")!!.idioma)
+        assertEquals("es", Anuncio.validar(url, "1.0.9", 10009, "", false, "fr")!!.idioma)
+    }
+
     @Test fun `el anuncio acepta la direccion publicada, con huella o sin ella`() {
         assertNull(anuncio()!!.huella)
         val con = anuncio("$url#sha256=${huella.uppercase()}")!!
@@ -70,6 +76,8 @@ class ReglasTest {
     @Test fun `el widget no ensena un resumen que no cuadra`() {
         val bueno = Resumen.validar(38020, 28140, 0, 1_000, "es")!!
         assertEquals("es", Resumen.validar(1, 0, 0, 1, "fr")!!.idioma)
+        assertEquals("zh-Hans", Resumen.validar(1, 0, 0, 1, "zh-Hans")!!.idioma)
+        assertEquals("zh-Hant-TW", Resumen.validar(1, 0, 0, 1, "zh-Hant-TW")!!.idioma)
         assertNull("vencido mayor que la deuda", Resumen.validar(100, 101, 0, 1, "es"))
         assertNull(Resumen.validar(-1, 0, 0, 1, "es"))
         assertNull(Resumen.validar(1, 0, -1, 1, "es"))
