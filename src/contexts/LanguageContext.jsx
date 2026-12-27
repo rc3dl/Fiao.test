@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { translations } from '@/lib/translations';
+import { getLanguageMetadata } from '@/lib/languageMetadata';
 
 const LanguageContext = createContext(null);
 const STORAGE_KEY = 'fiao-language';
@@ -79,7 +80,26 @@ export function LanguageProvider({ children }) {
   const locale = LOCALES[language] || LOCALES.es;
   const value = useMemo(() => ({ language, locale, setLanguage, toggleLanguage, t }), [language, locale, setLanguage, toggleLanguage, t]);
 
-  React.useEffect(() => { document.documentElement.lang = language; }, [language]);
+  React.useEffect(() => {
+    document.documentElement.lang = language;
+    const metadata = getLanguageMetadata(language);
+    document.title = metadata.title;
+
+    const setMeta = (kind, name, value) => {
+      let element = document.head.querySelector('meta[' + kind + '="' + name + '"]');
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(kind, name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", value);
+    };
+
+    setMeta("name", "description", metadata.description);
+    setMeta("property", "og:title", metadata.ogTitle);
+    setMeta("property", "og:description", metadata.ogDescription);
+    setMeta("property", "og:locale", metadata.ogLocale);
+  }, [language]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
