@@ -1,12 +1,15 @@
 import React from "react";
 import LegalPageLayout from "@/components/LegalPageLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { PRIVACY_ZH_HANS, PRIVACY_ZH_HANT_TW } from "@/lib/privacyTranslations.zh";
 
 export default function Privacy() {
   const { language } = useLanguage();
   const es = language === "es";
+  const zhHans = language === "zh-Hans";
+  const zhHant = language === "zh-Hant-TW";
 
-  const sections = es
+  const sectionsDefault = es
     ? [
         {
           heading: "Quién utiliza y gestiona la información",
@@ -162,15 +165,21 @@ export default function Privacy() {
         }
       ];
 
+  const sections = zhHans ? PRIVACY_ZH_HANS : zhHant ? PRIVACY_ZH_HANT_TW : sectionsDefault;
+
   return (
     <LegalPageLayout
-      title={es ? "Política de privacidad" : "Privacy policy"}
-      updated={es ? "Última actualización: 25 de diciembre de 2026" : "Last updated: December 25, 2026"}
+      title={es ? "Política de privacidad" : zhHans ? "隐私政策" : zhHant ? "隱私權政策" : "Privacy policy"}
+      updated={es ? "Última actualización: 25 de diciembre de 2026" : zhHans || zhHant ? "更新日期：2026年12月25日" : "Last updated: December 25, 2026"}
       intro={es
         ? "Aquí explicamos qué información puede utilizar FIA'O, para qué se emplea y qué opciones tienes al usar la web y la aplicación Android."
+        : zhHans ? "本頁說明 FIA'O 可能使用哪些資訊、使用目的，以及你在使用網站和 Android 應用程式時有哪些選擇。"
+        : zhHant ? "本頁說明 FIA'O 可能使用哪些資訊、使用目的，以及你在使用網站和 Android 應用程式時有哪些選擇。"
         : "This page explains what information FIA'O may use, why it is used, and what options you have when using the website and Android app."}
       notice={es
         ? "FIA'O sigue en desarrollo. Este texto es una base informativa basada en las funciones actuales; debe revisarse con asesoría jurídica y completarse con la identificación legal del responsable antes de un lanzamiento comercial."
+        : zhHans ? "FIA'O 仍在開發中。本內容是依據目前功能整理的說明性草案；正式商業推出前，應由法律顧問審閱，並補上資料控制者的法律身分。"
+        : zhHant ? "FIA'O 仍在開發中。本內容是依據目前功能整理的說明性草案；正式商業推出前，應由法律顧問審閱，並補上資料控制者的法律身分。"
         : "FIA'O is still in development. This text is an informational draft based on current features; it should be reviewed by legal counsel and completed with the controller's legal identity before a commercial launch."}
       sections={sections}
     />
