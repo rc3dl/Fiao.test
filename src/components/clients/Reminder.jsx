@@ -94,6 +94,22 @@ export function ReminderMessage({ client }) {
   );
 }
 
+const MESSAGE_LOCALES = { es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" };
+
+function MessageLanguagePicker({ value, onChange, t }) {
+  return (
+    <label className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold" style={{ color: "var(--warn-text)" }}>
+      <span>{t("Message language")}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-10 rounded-xl border px-3 text-sm" style={{ backgroundColor: "var(--white)", color: "var(--text)", borderColor: "var(--field-border)" }}>
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="zh-Hans">简体中文</option>
+        <option value="zh-Hant-TW">繁體中文（台灣）</option>
+      </select>
+    </label>
+  );
+}
+
 export function ReminderModal({ client, onClose }) {
   const { t } = useLanguage();
   return (
@@ -106,11 +122,15 @@ export function ReminderModal({ client, onClose }) {
 // Constancia de un pago ya guardado. entry = ese pago | client.balance = lo que queda después de él
 export function ReceiptModal({ client, entry, onClose }) {
   const { t, language, locale } = useLanguage();
+  const [messageLanguage, setMessageLanguage] = useState(language);
+  const messageLocale = MESSAGE_LOCALES[messageLanguage] || locale;
   const { user } = useAuth();
-  const message = receiptText({ name: client.name, entry, balance: client.balance, store: user?.store_name, language, locale });
+  const message = receiptText({ name: client.name, entry, balance: client.balance, store: user?.store_name, language: messageLanguage, locale: messageLocale });
   return (
     <Modal title={t("Confirm the payment by WhatsApp")} onClose={onClose}>
-      <WhatsAppMessage client={client} message={message} />
+      <WhatsAppMessage client={client} message={message}>
+        <MessageLanguagePicker value={messageLanguage} onChange={setMessageLanguage} t={t} />
+      </WhatsAppMessage>
     </Modal>
   );
 }
