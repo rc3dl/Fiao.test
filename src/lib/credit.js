@@ -126,10 +126,11 @@ export function waLink(phone, text) {
 // Mensaje para WhatsApp; utiliza el idioma elegido en la interfaz.
 export function reminderText({ name, balance, store, language = "es" }) {
   const first = (name || "").trim().split(/\s+/)[0] || "";
-  if (language === "en") {
-    return `Hi ${first}, this is a friendly reminder that you have an outstanding balance of ${money(balance)} at ${store || "our store"}. Thank you, and we hope to see you soon!`;
-  }
-  return `Hola ${first}, te recordamos que tienes ${money(balance)} pendiente en ${store || "nuestro negocio"}. ¡Gracias y te esperamos!`;
+  const shop = store || (language === "zh-Hans" || language === "zh-Hant-TW" ? "本店" : language === "en" ? "our store" : "nuestro negocio");
+  if (language === "zh-Hans") return "您好，提醒您：您在 " + shop + " 还有欠款，金额为 " + money(balance) + "。谢谢您！";
+  if (language === "zh-Hant-TW") return "您好，提醒您：您在 " + shop + " 還有欠款，金額為 " + money(balance) + "。謝謝您！";
+  if (language === "en") return "Hi " + first + ", this is a friendly reminder that you have an outstanding balance of " + money(balance) + " at " + shop + ". Thank you, and we hope to see you soon!";
+  return "Hola " + first + ", te recordamos que tienes " + money(balance) + " pendiente en " + shop + ". ¡Gracias y te esperamos!";
 }
 
 // El movimiento más reciente de UN cliente.
@@ -150,20 +151,48 @@ function oneLine(text, max = 60) {
 
 // La cuenta de UN cliente para WhatsApp: sus últimos movimientos, lo que ya debía antes de ellos y el total.
 // "" si los renglones no suman el saldo: una cuenta que no cuadra no se manda.
-export function accountText({ name, balance, entries, store, language = "es", locale, t, count = 5 }) {
-  const es = language !== "en";
-  const cents = (e) => (e.kind === "pago" ? -1 : 1) * toCents(e.amount);
+export function accountText({ name, balance, entries, store, language = "es", locale, t = (value) => value, count = 5 }) {
+  const cents = (entry) => (entry.kind === "pago" ? -1 : 1) * toCents(entry.amount);
   const sorted = [...entries].sort(byDate);
   const recent = sorted.slice(-count);
-  const before = sorted.slice(0, -count).reduce((sum, e) => sum + cents(e), 0);
-  if (recent.length === 0 || before + recent.reduce((sum, e) => sum + cents(e), 0) !== toCents(balance)) return "";
+  const before = sorted.slice(0, -count).reduce((sum, entry) => sum + cents(entry), 0);
+  if (recent.length === 0 || before + recent.reduce((sum, entry) => sum + cents(entry), 0) !== toCents(balance)) return "";
+
+  const zhHans = language === "zh-Hans";
+  const zhHant = language === "zh-Hant-TW";
+  const chinese = zhHans || zhHant;
+  const shop = store || (chinese ? "本店" : language === "en" ? "our store" : "nuestro negocio");
+  const appLabels = zhHans
+    ? { "Payment in full": "全额收款", "Partial payment": "部分收款", "Marked as paid": "已标记为结清", Payment: "收款", "Credit sale": "赊账销售" }
+    : { "Payment in full": "全額收款", "Partial payment": "部分收款", "Marked as paid": "已標記為結清", Payment: "收款", "Credit sale": "賒帳銷售" };
+  const labelEntry = (entry) => {
+    const source = entry.description || (entry.kind === "pago" ? "Payment" : "Credit sale");
+    return chinese ? (appLabels[source] || source) : describeEntry(entry, t);
+  };
+
+  if (chinese) {
+    const heading = zhHans ? "您好，以下是您在 " + shop + " 的账目：" : "您好，以下是您在 " + shop + " 的帳目：";
+    const previous = zhHans ? "此前尚欠：" : "先前尚欠：";
+    const total = zhHans ? "尚欠金额：" : "尚欠金額：";
+    const thanks = zhHans ? "谢谢您！" : "謝謝您！";
+    return [
+      heading,
+      "",
+      ...(sorted.length > count ? [previous + money(before / 100)] : []),
+      ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + labelEntry(entry) + "：" + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
+      "",
+      total + money(balance) + "\n" + thanks,
+    ].join("\n");
+  }
+
+  const es = language === "es";
   return [
-    es ? `Hola ${firstName(name)}, esta es tu cuenta en ${store || "nuestro negocio"}:` : `Hi ${firstName(name)}, this is your account at ${store || "our store"}:`,
+    es ? "Hola " + firstName(name) + ", esta es tu cuenta en " + shop + ":" : "Hi " + firstName(name) + ", this is your account at " + shop + ":",
     "",
-    ...(sorted.length > count ? [`${es ? "Saldo anterior" : "Previous balance"}: ${money(before / 100)}`] : []),
-    ...recent.map((e) => `${shortDate(e.created_at, locale)} · ${oneLine(describeEntry(e, t))}: ${e.kind === "pago" ? "−" : "+"} ${money(e.amount)}`),
+    ...(sorted.length > count ? [(es ? "Saldo anterior" : "Previous balance") + ": " + money(before / 100)] : []),
+    ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + labelEntry(entry) + ": " + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
     "",
-    es ? `Total pendiente: ${money(balance)}\n¡Gracias y te esperamos!` : `Total owed: ${money(balance)}\nThank you, and we hope to see you soon!`,
+    es ? "Total pendiente: " + money(balance) + "\n¡Gracias y te esperamos!" : "Total owed: " + money(balance) + "\nThank you, and we hope to see you soon!",
   ].join("\n");
 }
 
@@ -171,10 +200,21 @@ export function accountText({ name, balance, entries, store, language = "es", lo
 export function receiptText({ name, entry, balance, store, language = "es", locale }) {
   const paid = money(entry.amount);
   const day = shortDate(entry.created_at, locale);
-  if (language === "en") {
-    return `Hi ${firstName(name)}, we received your payment of ${paid} on ${day} at ${store || "our store"}. ${balance > 0 ? `You still owe ${money(balance)}` : "You owe nothing now"}. Thank you!`;
+  const first = firstName(name);
+  if (language === "zh-Hans") {
+    const shop = store || "本店";
+    const remaining = balance > 0 ? "尚欠金额：" + money(balance) : "目前无欠款";
+    return "您好，您于 " + day + " 在 " + shop + " 支付的 " + paid + " 已收到。" + remaining + "。谢谢您！";
   }
-  return `Hola ${firstName(name)}, recibimos tu pago de ${paid} el ${day} en ${store || "nuestro negocio"}. ${balance > 0 ? `Te quedan ${money(balance)} por pagar` : "No debes nada"}. ¡Gracias!`;
+  if (language === "zh-Hant-TW") {
+    const shop = store || "本店";
+    const remaining = balance > 0 ? "尚欠金額：" + money(balance) : "目前無欠款";
+    return "您好，您於 " + day + " 在 " + shop + " 支付的 " + paid + " 已收到。" + remaining + "。謝謝您！";
+  }
+  if (language === "en") {
+    return "Hi " + first + ", we received your payment of " + paid + " on " + day + " at " + (store || "our store") + ". " + (balance > 0 ? "You still owe " + money(balance) : "You owe nothing now") + ". Thank you!";
+  }
+  return "Hola " + first + ", recibimos tu pago de " + paid + " el " + day + " en " + (store || "nuestro negocio") + ". " + (balance > 0 ? "Te quedan " + money(balance) + " por pagar" : "No debes nada") + ". ¡Gracias!";
 }
 
 // ---------------------------------------------------------------------------
