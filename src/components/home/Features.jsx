@@ -11,16 +11,21 @@ const INK = "#2D2926";
 export default function Features({ demo }) {
   const { t, language } = useLanguage();
   const es = language === "es";
-  const shelf = es
-    ? [{ name: "Arroz 5 lb", category: "Pantry", stock: 18 }, { name: "Pan", category: "Bakery", stock: 2 }, { name: "Leche", category: "Dairy", stock: 9 }]
-    : [{ name: "Rice 5 lb", category: "Pantry", stock: 18 }, { name: "Bread", category: "Bakery", stock: 2 }, { name: "Milk", category: "Dairy", stock: 9 }];
+  const zhHans = language === "zh-Hans";
+  const zhHant = language === "zh-Hant-TW";
+  const chinese = zhHans || zhHant;
+  const shelf = chinese
+    ? [{ name: zhHans ? "大米 5 磅" : "白米 5 磅", category: "Pantry", stock: 18 }, { name: zhHans ? "面包" : "麵包", category: "Bakery", stock: 2 }, { name: "牛奶", category: "Dairy", stock: 9 }]
+    : es
+      ? [{ name: "Arroz 5 lb", category: "Pantry", stock: 18 }, { name: "Pan", category: "Bakery", stock: 2 }, { name: "Leche", category: "Dairy", stock: 9 }]
+      : [{ name: "Rice 5 lb", category: "Pantry", stock: 18 }, { name: "Bread", category: "Bakery", stock: 2 }, { name: "Milk", category: "Dairy", stock: 9 }];
   const weeks = [[62, 40], [48, 55], [80, 46], [58, 72]]; // alturas de ejemplo, en %
 
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
       <Panel className="lg:col-span-7" style={{ backgroundColor: "#F9D103", color: INK }}
-        title={es ? "Fiados y abonos" : "Credit and payments"}
-        text={es ? "Cada abono cubre primero lo más viejo. El saldo se calcula solo." : "Each payment covers the oldest debt first. The balance adds itself up."}>
+        title={t("Credit and payments")}
+        text={t("Each payment covers the oldest debt first. The balance adds itself up.")}>
         <div className="rounded-2xl px-5 py-2" style={{ backgroundColor: "var(--white)", color: "var(--text)" }}>
           <ul className="fiao-ruled">
             {demo.page.slice(0, 3).map((e) => (
@@ -35,19 +40,19 @@ export default function Features({ demo }) {
       </Panel>
 
       <Panel className="lg:col-span-5" style={{ backgroundColor: "#B91C1C", color: "#FFFFFF" }}
-        title={es ? "Recordatorios por WhatsApp" : "WhatsApp reminders"}
-        text={es ? "FIA'O escribe el mensaje. Tú lo revisas y lo envías." : "FIA'O writes the message. You review it and send it."}>
+        title={t("WhatsApp reminders")}
+        text={t("FIA'O writes the message. You review it and send it.")}>
         <div className="rounded-2xl rounded-br-md bg-white p-4 text-[0.9375rem] leading-relaxed" style={{ color: INK }}>
           {reminderText({ name: "Marisol", balance: demo.marisol.balance || 5.95, store: DEMO_STORE, language })}
         </div>
         <span className="ml-auto mt-3 flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold" style={{ backgroundColor: INK, color: "#FFFFFF" }}>
-          <MessageCircle className="h-4 w-4" /> {es ? "Abrir en WhatsApp" : "Open in WhatsApp"}
+          <MessageCircle className="h-4 w-4" /> {t("Open in WhatsApp")}
         </span>
       </Panel>
 
       <Panel className="lg:col-span-5" style={{ backgroundColor: "var(--surface)", color: "var(--text)", boxShadow: "inset 0 0 0 1.5px var(--border-cream)" }}
-        title={es ? "Inventario" : "Inventory"}
-        text={es ? "Vendes fiado y las existencias bajan solas." : "Sell on credit and the stock goes down by itself."}>
+        title={t("Inventory")}
+        text={t("Sell on credit and the stock goes down by itself.")}>
         <ul className="grid grid-cols-3 gap-2.5">
           {shelf.map(({ name, category, stock }) => {
             const low = stock < 5;
@@ -55,7 +60,7 @@ export default function Features({ demo }) {
               <li key={name} className="min-w-0 rounded-2xl p-3 text-center" style={{ backgroundColor: "var(--white)", boxShadow: `inset 0 0 0 1.5px ${low ? "var(--accent-text)" : "var(--border-cream)"}` }}>
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--warn-bg)" }}><ProductImage product={{ category }} /></span>
                 <span className="mt-2 block truncate text-sm font-semibold">{name}</span>
-                <span className="fiao-num block text-xs font-semibold" style={{ color: low ? "var(--accent-text)" : "var(--text-muted)" }}>{low ? (es ? `Quedan ${stock}` : `${stock} left`) : `${stock} ${es ? "unidades" : "units"}`}</span>
+                <span className="fiao-num block text-xs font-semibold" style={{ color: low ? "var(--accent-text)" : "var(--text-muted)" }}>{chinese ? (low ? (zhHans ? `剩余 ${stock}` : `剩餘 ${stock}`) : `${stock} ${zhHans ? "个" : "個"}`) : low ? (es ? `Quedan ${stock}` : `${stock} left`) : `${stock} ${es ? "unidades" : "units"}`}</span>
               </li>
             );
           })}
@@ -63,8 +68,8 @@ export default function Features({ demo }) {
       </Panel>
 
       <Panel className="lg:col-span-7" style={{ backgroundColor: INK, color: "#FFFFFF" }}
-        title={es ? "Informes" : "Reports"}
-        text={es ? "Cuánto fiaste y cuánto cobraste, para llevarlo a Excel o PDF." : "What you lent and what you collected, ready for Excel or PDF."}>
+        title={t("Reports")}
+        text={t("What you lent and what you collected, ready for Excel or PDF.")}>
         <div className="flex items-end gap-6">
           <div className="flex h-36 flex-1 items-end gap-3 border-b-2 border-white/25 sm:gap-6">
             {weeks.map(([lent, paid], i) => (
@@ -75,8 +80,8 @@ export default function Features({ demo }) {
             ))}
           </div>
           <div className="space-y-2 text-sm font-semibold">
-            <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#F9D103]" />{es ? "Fiado" : "Credit"}</p>
-            <p className="flex items-center gap-2 pb-2"><span className="h-3 w-3 rounded-sm bg-white/85" />{es ? "Cobrado" : "Collected"}</p>
+            <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#F9D103]" />{t("Credit")}</p>
+            <p className="flex items-center gap-2 pb-2"><span className="h-3 w-3 rounded-sm bg-white/85" />{t("Collected")}</p>
             <p className="flex items-center gap-2 text-white/85"><FileSpreadsheet className="h-4 w-4" />Excel</p>
             <p className="flex items-center gap-2 text-white/85"><FileText className="h-4 w-4" />PDF</p>
           </div>
