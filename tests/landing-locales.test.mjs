@@ -12,7 +12,7 @@ test("la portada tiene cobertura estructural completa para los dos idiomas chino
     assert.equal(copy.faqs.length, 5);
     assert.ok(copy.heroPrefix && copy.heroHighlight && copy.heroSuffix);
     assert.ok(copy.finalHeadline && copy.finalAction);
-    assert.match(copy.phoneLabel("B/. 10.00"), /B\\/\\. 10\\.00/);
+    assert.ok(copy.phoneLabel("B/. 10.00").includes("B/. 10.00"));
   }
 });
 
