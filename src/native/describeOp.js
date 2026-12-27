@@ -1,57 +1,80 @@
-// Textos legibles para el panel de sincronización (puro: se puede probar sin la app).
+// Textos legibles para el panel de sincronización. Los nombres y notas son datos del comerciante y no se traducen.
 import { lineCents } from "../lib/products.js";
 
 const TEXT = {
   es: {
-    "client.create": (n) => `Nuevo cliente${n ? `: ${n}` : ""}`,
-    "client.update": (n) => `Cliente editado${n ? `: ${n}` : ""}`,
-    "client.archive": (n) => `Cliente archivado${n ? `: ${n}` : ""}`,
-    "product.create": (n) => `Nuevo producto${n ? `: ${n}` : ""}`,
-    "product.update": (n) => `Producto editado${n ? `: ${n}` : ""}`,
-    "product.archive": (n) => `Producto quitado${n ? `: ${n}` : ""}`,
-    "credit.fiado": (n, a) => `Fiado de ${a}${n ? ` a ${n}` : ""}`,
-    "credit.pago": (n, a) => `Pago de ${a}${n ? ` de ${n}` : ""}`,
-    "sale.fiado": (n, a) => `Venta fiada${a ? ` de ${a}` : ""}${n ? ` a ${n}` : ""}`,
-    "reminder.log": (n) => `WhatsApp abierto para recordar${n ? ` a ${n}` : ""}`,
+    "client.create": (name) => "Nuevo cliente" + (name ? ": " + name : ""),
+    "client.update": (name) => "Cliente editado" + (name ? ": " + name : ""),
+    "client.archive": (name) => "Cliente archivado" + (name ? ": " + name : ""),
+    "product.create": (name) => "Nuevo producto" + (name ? ": " + name : ""),
+    "product.update": (name) => "Producto editado" + (name ? ": " + name : ""),
+    "product.archive": (name) => "Producto quitado" + (name ? ": " + name : ""),
+    "credit.fiado": (name, amount) => "Fiado de " + amount + (name ? " a " + name : ""),
+    "credit.pago": (name, amount) => "Pago de " + amount + (name ? " de " + name : ""),
+    "sale.fiado": (name, amount) => "Venta fiada" + (amount ? " de " + amount : "") + (name ? " a " + name : ""),
+    "reminder.log": (name) => "WhatsApp abierto para recordar" + (name ? " a " + name : ""),
     "profile.update": () => "Ajustes del negocio",
   },
   en: {
-    "client.create": (n) => `New customer${n ? `: ${n}` : ""}`,
-    "client.update": (n) => `Customer edited${n ? `: ${n}` : ""}`,
-    "client.archive": (n) => `Customer archived${n ? `: ${n}` : ""}`,
-    "product.create": (n) => `New product${n ? `: ${n}` : ""}`,
-    "product.update": (n) => `Product edited${n ? `: ${n}` : ""}`,
-    "product.archive": (n) => `Product removed${n ? `: ${n}` : ""}`,
-    "credit.fiado": (n, a) => `Credit of ${a}${n ? ` to ${n}` : ""}`,
-    "credit.pago": (n, a) => `Payment of ${a}${n ? ` from ${n}` : ""}`,
-    "sale.fiado": (n, a) => `Credit sale${a ? ` of ${a}` : ""}${n ? ` to ${n}` : ""}`,
-    "reminder.log": (n) => `WhatsApp opened to remind${n ? ` ${n}` : ""}`,
+    "client.create": (name) => "New customer" + (name ? ": " + name : ""),
+    "client.update": (name) => "Customer edited" + (name ? ": " + name : ""),
+    "client.archive": (name) => "Customer archived" + (name ? ": " + name : ""),
+    "product.create": (name) => "New product" + (name ? ": " + name : ""),
+    "product.update": (name) => "Product edited" + (name ? ": " + name : ""),
+    "product.archive": (name) => "Product removed" + (name ? ": " + name : ""),
+    "credit.fiado": (name, amount) => "Credit of " + amount + (name ? " to " + name : ""),
+    "credit.pago": (name, amount) => "Payment of " + amount + (name ? " from " + name : ""),
+    "sale.fiado": (name, amount) => "Credit sale" + (amount ? " of " + amount : "") + (name ? " to " + name : ""),
+    "reminder.log": (name) => "WhatsApp opened to remind" + (name ? " " + name : ""),
     "profile.update": () => "Business settings",
+  },
+  "zh-Hans": {
+    "client.create": (name) => "新增客户" + (name ? "：" + name : ""),
+    "client.update": (name) => "编辑客户" + (name ? "：" + name : ""),
+    "client.archive": (name) => "将客户移出列表" + (name ? "：" + name : ""),
+    "product.create": (name) => "新增商品" + (name ? "：" + name : ""),
+    "product.update": (name) => "编辑商品" + (name ? "：" + name : ""),
+    "product.archive": (name) => "移除商品" + (name ? "：" + name : ""),
+    "credit.fiado": (name, amount) => "登记赊账 " + amount + (name ? "，客户：" + name : ""),
+    "credit.pago": (name, amount) => "收到款项 " + amount + (name ? "，客户：" + name : ""),
+    "sale.fiado": (name, amount) => "赊账销售" + (amount ? "，金额：" + amount : "") + (name ? "，客户：" + name : ""),
+    "reminder.log": (name) => "已打开 WhatsApp 准备提醒" + (name ? "：" + name : ""),
+    "profile.update": () => "已更新店铺设置",
+  },
+  "zh-Hant-TW": {
+    "client.create": (name) => "新增客戶" + (name ? "：" + name : ""),
+    "client.update": (name) => "編輯客戶" + (name ? "：" + name : ""),
+    "client.archive": (name) => "將客戶移出清單" + (name ? "：" + name : ""),
+    "product.create": (name) => "新增商品" + (name ? "：" + name : ""),
+    "product.update": (name) => "編輯商品" + (name ? "：" + name : ""),
+    "product.archive": (name) => "移除商品" + (name ? "：" + name : ""),
+    "credit.fiado": (name, amount) => "登記賒帳 " + amount + (name ? "，客戶：" + name : ""),
+    "credit.pago": (name, amount) => "收到款項 " + amount + (name ? "，客戶：" + name : ""),
+    "sale.fiado": (name, amount) => "賒帳銷售" + (amount ? "，金額：" + amount : "") + (name ? "，客戶：" + name : ""),
+    "reminder.log": (name) => "已開啟 WhatsApp 準備提醒" + (name ? "：" + name : ""),
+    "profile.update": () => "已更新店鋪設定",
   },
 };
 
-// Importe estimado de una venta pendiente, con los precios guardados en el teléfono. null si falta algún producto.
 function saleTotal(items, products) {
   let cents = 0;
   for (const item of items || []) {
-    const product = products.find((p) => p.id === item.product_id);
+    const product = products.find((candidate) => candidate.id === item.product_id);
     if (!product) return null;
     cents += lineCents(product.price, item.quantity);
   }
   return cents / 100;
 }
 
-// data = copia local { clients, products }: sirve para decir de quién es el fiado o el pago.
-export function describeOp(op, language, money = (v) => String(v), data = null) {
+export function describeOp(op, language, money = (value) => String(value), data = null) {
   const texts = TEXT[language] || TEXT.en;
-  const client = op.payload?.client_id && data?.clients?.find((c) => c.id === op.payload.client_id);
+  const client = op.payload?.client_id && data?.clients?.find((candidate) => candidate.id === op.payload.client_id);
   const name = op.payload?.name || op.before?.name || client?.name || "";
   const value = op.type === "sale.fiado" ? saleTotal(op.payload?.items, data?.products || []) : op.payload?.amount;
   const amount = value === undefined || value === null ? "" : money(Number(value));
   return (texts[op.type] || (() => op.type))(name, amount);
 }
 
-// Campos que cambió mi edición frente a la versión del servidor (para revisar un conflicto)
 export function conflictLines(op) {
   const server = op.server || {};
   return Object.keys(op.payload || {})
@@ -62,7 +85,8 @@ export function conflictLines(op) {
 export function timeAgo(iso, language, now = Date.now()) {
   if (!iso) return null;
   const seconds = Math.round((Date.parse(iso) - now) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(language === "es" ? "es" : "en", { numeric: "auto" });
+  const locale = { es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" }[language] || "en-GB";
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const abs = Math.abs(seconds);
   if (abs < 60) return rtf.format(0, "second");
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
