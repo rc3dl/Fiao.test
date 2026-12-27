@@ -14,3 +14,8 @@ test("los textos auxiliares legales usan la escritura correcta para cada locale"
   assert.ok(privacy.includes("正式商业发布前"));
   assert.ok(privacy.includes("正式商業推出前"));
 });
+
+test("Términos conserva diez secciones por variante china", async () => {
+  const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
+  assert.equal((terms.match(/"heading":/g) || []).length, 20);
+});
