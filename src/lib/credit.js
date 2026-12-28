@@ -179,7 +179,7 @@ export function accountText({ name, balance, entries, store, language = "es", lo
       heading,
       "",
       ...(sorted.length > count ? [previous + money(before / 100)] : []),
-      ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + labelEntry(entry) + "：" + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
+      ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + oneLine(labelEntry(entry)) + "：" + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
       "",
       total + money(balance) + "\n" + thanks,
     ].join("\n");
@@ -190,7 +190,7 @@ export function accountText({ name, balance, entries, store, language = "es", lo
     es ? "Hola " + firstName(name) + ", esta es tu cuenta en " + shop + ":" : "Hi " + firstName(name) + ", this is your account at " + shop + ":",
     "",
     ...(sorted.length > count ? [(es ? "Saldo anterior" : "Previous balance") + ": " + money(before / 100)] : []),
-    ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + labelEntry(entry) + ": " + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
+    ...recent.map((entry) => shortDate(entry.created_at, locale) + " · " + oneLine(labelEntry(entry)) + ": " + (entry.kind === "pago" ? "−" : "+") + " " + money(entry.amount)),
     "",
     es ? "Total pendiente: " + money(balance) + "\n¡Gracias y te esperamos!" : "Total owed: " + money(balance) + "\nThank you, and we hope to see you soon!",
   ].join("\n");
