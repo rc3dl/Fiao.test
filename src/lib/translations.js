@@ -218,6 +218,8 @@ export const translations = {
       "Add products in the Inventory tab, then come back to register a sale.": "Agrega productos en la pestaña Inventario y vuelve para registrar una venta.",
       "No products match your search.": "Ningún producto coincide con tu búsqueda.",
       "Customer": "Cliente",
+      "Enabled": "Activado",
+      "Disabled": "Desactivado",
       "Product": "Producto",
       "Product name": "Nombre del producto",
       "Credit limit": "Límite de crédito",
