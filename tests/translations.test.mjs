@@ -160,11 +160,27 @@ test("Perfil: todas las etiquetas, ayudas y errores de exportación están en co
     "Choose where to keep it. The debts in the file add up to {amount}.",
     "Notebook downloaded. The debts in the file add up to {amount}.",
     "Could not create the file. Try again.",
-    "Try again"
+    "Try again",
+    "Full name is too long (maximum {count} characters).",
+    "Store name is too long (maximum {count} characters).",
+    "Phone is too long (maximum {count} characters).",
+    "RUC / ID is too long (maximum {count} characters).",
+    "Street or avenue is too long (maximum {count} characters).",
+    "Corregimiento is too long (maximum {count} characters).",
+    "District is too long (maximum {count} characters).",
+    "Province is too long (maximum {count} characters).",
+    "Additional address reference is too long (maximum {count} characters).",
+    "Use only numbers, spaces, + ( ) or -.",
+    "Phone must have between 7 and 15 digits.",
+    "The credit limit must be a number (for example 100).",
+    "That credit limit is too high (maximum B/. 100,000).",
+    "Days to pay must be a whole number from 1 to 365."
   ];
   for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
     for (const key of keys) {
-      assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
+      const value = translations[language].copy[key];
+      assert.equal(typeof value, "string", language + ": " + key);
+      assert.deepEqual(placeholders(value), placeholders(key), language + ": " + key);
     }
   }
   assert.equal(translations["zh-Hans"].copy.Account, "账户");
