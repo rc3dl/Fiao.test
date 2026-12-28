@@ -52,6 +52,4 @@ test("las alertas chinas localizan también las libras y las unidades por pieza"
   assert.ok(hans[1].detail.includes("剩余 2 磅"));
   assert.ok(hant[0].detail.includes("剩餘 1 件"));
   assert.ok(hant[1].detail.includes("剩餘 2 磅"));
-  assert.ok(hant[0].detail.includes("剩餘 2 磅"));
-  assert.ok(hant[1].detail.includes("剩餘 1 件"));
 });
