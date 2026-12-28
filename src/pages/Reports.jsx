@@ -204,7 +204,7 @@ export default function Reports() {
                     </div>
                     <div className="flex items-baseline justify-between gap-3 pt-3">
                       <dt className="text-sm" style={{ color: "var(--text)" }}>{t("New customers")}</dt>
-                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{c.newCustomers} <span className="font-medium" style={{ color: "var(--text-muted)" }}>{t("of")} {c.customers}</span></dd>
+                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{t("New customers: {count} of {total}", { count: c.newCustomers, total: c.customers })}</dd>
                     </div>
                   </dl>
                 </section>
@@ -331,7 +331,7 @@ export default function Reports() {
 
                     <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
                       <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                        {t("Showing")} {table.from}–{table.to} {t("of")} {table.total}
+                        {t("Showing {from}–{to} of {total}", { from: table.from, to: table.to, total: table.total })}
                       </p>
                       {table.pages > 1 && (
                         <div className="flex items-center gap-1.5">
