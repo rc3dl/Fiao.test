@@ -41,7 +41,7 @@ export default function ForgotPassword() {
       }
     >
       {sent ? (
-        <AuthMessage tone="ok">If an account exists with that email, you&apos;ll receive a password reset link shortly.</AuthMessage>
+        <AuthMessage tone="ok">{t("If an account exists with that email, you'll receive a password reset link shortly.")}</AuthMessage>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {failed && <AuthMessage>We could not complete the request right now. Please try again in a moment.</AuthMessage>}
