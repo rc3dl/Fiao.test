@@ -41,3 +41,12 @@ test("la nota 1.0.11 usa el nombre localizado y exacto del widget de vista gener
   assert.doesNotMatch(releaseNotes(release("1.0.11"), "zh-Hans"), /今日经营/);
   assert.doesNotMatch(releaseNotes(release("1.0.11"), "zh-Hant-TW"), /今日營運/);
 });
+
+
+test("nota simplificada nombra correctamente los widgets de pantalla de inicio", () => {
+  for (const version of ["1.0.11", "1.0.8"]) {
+    const text = releaseNotes(release(version), "zh-Hans");
+    assert.match(text, /主屏幕小组件/);
+    assert.doesNotMatch(text, /桌面小工具/);
+  }
+});
