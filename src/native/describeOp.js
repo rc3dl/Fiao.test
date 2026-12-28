@@ -108,6 +108,13 @@ export function conflictFieldLabel(field, operationType) {
   return CONFLICT_FIELD_KEYS[field] || String(field).replaceAll("_", " ");
 }
 
+export function formatConflictValue(value, t = (key) => key) {
+  if (typeof value === "boolean") return t(value ? "Enabled" : "Disabled");
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
 export function conflictLines(op) {
   const server = op.server || {};
   return Object.keys(op.payload || {})
