@@ -356,6 +356,6 @@ test("los componentes no concatenan la preposición aislada of en frases chinas"
   ];
   for (const path of paths) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /t\\(["']of["']\\)/, path);
+    assert.doesNotMatch(source, /t\(["']of["']\)/, path);
   }
 });
