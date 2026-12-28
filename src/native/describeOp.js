@@ -75,6 +75,39 @@ export function describeOp(op, language, money = (value) => String(value), data 
   return (texts[op.type] || (() => op.type))(name, amount);
 }
 
+const CONFLICT_FIELD_KEYS = {
+  client_id: "Customer",
+  product_id: "Product",
+  name: "Name",
+  phone: "Phone",
+  credit_limit: "Credit limit",
+  amount: "Amount",
+  description: "Description",
+  due_date: "Due date",
+  note: "Note",
+  category: "Category",
+  price: "Price",
+  stock: "Stock",
+  unit: "Unit",
+  min_stock: "Minimum stock",
+  image_url: "Product image",
+  items: "Items",
+  default_credit_limit: "Default credit limit",
+  default_due_days: "Days to pay",
+  auto_block: "Automatic blocking",
+  notifications_enabled: "Notifications",
+  store_name: "Store name",
+  full_name: "Full name",
+  ruc: "RUC / ID",
+  address: "Address",
+  message: "Message",
+};
+
+export function conflictFieldLabel(field, operationType) {
+  if (field === "name" && String(operationType || "").startsWith("product.")) return "Product name";
+  return CONFLICT_FIELD_KEYS[field] || String(field).replaceAll("_", " ");
+}
+
 export function conflictLines(op) {
   const server = op.server || {};
   return Object.keys(op.payload || {})
