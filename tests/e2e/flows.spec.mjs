@@ -493,7 +493,7 @@ test("chino simplificado y tradicional se mantienen al navegar por las pantallas
 
       const navigation = page.locator('[data-tour="nav-links"]');
       await expect(navigation).toBeVisible();
-      expect(await navigation.innerText(), language + " " + path).toMatch(/\\p{Script=Han}/u);
+      expect(await navigation.innerText(), language + " " + path).toMatch(/\p{Script=Han}/u);
     }
   }
 });
