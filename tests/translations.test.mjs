@@ -329,3 +329,33 @@ test("las etiquetas breves del diccionario chino conservan su significado y cont
   assert.doesNotMatch(translations["zh-Hant-TW"].copy.status, /Importe que el cliente/);
   assert.doesNotMatch(translations["zh-Hant-TW"].copy.overdue, /mantener「待收款」/);
 });
+
+
+test("las frases compuestas de informes y crédito se traducen como unidades completas", () => {
+  const keys = [
+    "Room left: {room} of {limit}",
+    "New customers: {count} of {total}",
+    "Showing {from}–{to} of {total}",
+    "Start date",
+    "End date",
+    "If an account exists with that email, you'll receive a password reset link shortly."
+  ];
+  for (const language of ["es", "zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) {
+      const value = translations[language].copy[key];
+      assert.equal(typeof value, "string", language + ": " + key);
+      assert.deepEqual(placeholders(value), placeholders(key), language + ": " + key);
+    }
+  }
+});
+
+test("los componentes no concatenan la preposición aislada of en frases chinas", async () => {
+  const paths = [
+    "../src/components/credit/CustomerCard.jsx",
+    "../src/pages/Reports.jsx"
+  ];
+  for (const path of paths) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /t\\(["']of["']\\)/, path);
+  }
+});
