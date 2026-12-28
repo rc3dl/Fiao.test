@@ -53,7 +53,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
           <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-24 h-72 w-72 rounded-full border-[3rem] border-[#F9D103]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-2.5 rounded-[20px] border-[1.5px] border-dashed border-white/40" />
           <div className="relative">
-            <Link to="/" aria-label="FIA'O, inicio">
+            <Link to="/" aria-label={t("FIA'O, inicio")}>
               <Logo className="h-8" />
             </Link>
           </div>
@@ -103,7 +103,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
               </div>
             </div>
 
-            <Link to="/" aria-label="FIA'O, inicio" className="auth-mobile-logo mb-7 flex justify-center lg:hidden">
+            <Link to="/" aria-label={t("FIA'O, inicio")} className="auth-mobile-logo mb-7 flex justify-center lg:hidden">
               <span className="inline-flex rounded-xl px-4 py-3" style={{ backgroundColor: "#B91C1C" }}><Logo className="h-6" /></span>
             </Link>
 
