@@ -36,3 +36,20 @@ test("las alertas localizan deudas y existencias sin traducir nombres propios", 
   assert.equal(hant[1].title, "Rice 庫存偏低");
   assert.ok(hant[1].detail.includes("剩餘 2 個"));
 });
+
+
+test("las alertas chinas localizan también las libras y las unidades por pieza", () => {
+  const data = {
+    clients: [],
+    lowStock: [
+      { id: "lb", name: "Rice", unit: "lb", stock: 2, min_stock: 5 },
+      { id: "unit", name: "Bread", unit: "unit", stock: 1, min_stock: 3 },
+    ],
+  };
+  const hans = alerts.buildAlerts(data, "zh-Hans");
+  const hant = alerts.buildAlerts(data, "zh-Hant-TW");
+  assert.ok(hans[0].detail.includes("剩余 2 磅"));
+  assert.ok(hans[1].detail.includes("剩余 1 件"));
+  assert.ok(hant[0].detail.includes("剩餘 2 磅"));
+  assert.ok(hant[1].detail.includes("剩餘 1 件"));
+});

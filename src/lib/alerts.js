@@ -44,8 +44,8 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
     }));
 
   const units = {
-    "zh-Hans": { unit: "个", lb: "lb", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "升" },
-    "zh-Hant-TW": { unit: "個", lb: "lb", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "公升" },
+    "zh-Hans": { unit: "件", lb: "磅", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "升" },
+    "zh-Hant-TW": { unit: "件", lb: "磅", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "公升" },
   };
   const stock = [...lowStock]
     .sort((a, b) => Number(a.stock) - Number(b.stock))
