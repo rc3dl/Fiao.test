@@ -359,3 +359,17 @@ test("los componentes no concatenan la preposición aislada of en frases chinas"
     assert.doesNotMatch(source, /t\(["']of["']\)/, path);
   }
 });
+
+
+test("las etiquetas de conflictos de sincronización están traducidas en español y ambos chinos", () => {
+  const keys = [
+    "Product", "Product name", "Credit limit", "Due date", "Note", "Price", "Stock",
+    "Unit", "Minimum stock", "Product image", "Items", "Default credit limit", "Address"
+  ];
+  for (const language of ["es", "zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) {
+      assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
+      assert.notEqual(translations[language].copy[key], key, language + ": untranslated " + key);
+    }
+  }
+});
