@@ -143,11 +143,11 @@ test("Android: mientras se guarda, la hoja no se cierra arrastrando", async ({ p
   await expect(sheet).toHaveCount(0);
 });
 
-test("Android: los cinco nombres de la barra caben, en los dos idiomas y con letra grande", async ({ page }) => {
+test("Android: los cinco nombres de la barra caben en los cuatro idiomas y con letra grande", async ({ page }) => {
   await signIn(page);
   for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: 700 });
-    for (const language of ["es", "en"]) {
+    for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
       await page.evaluate((lang) => localStorage.setItem("fiao-language", lang), language);
       for (const size of ["", "15px"]) {
         await page.goto("/clients");
