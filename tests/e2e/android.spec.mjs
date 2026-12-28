@@ -157,7 +157,7 @@ test("Android: los cinco nombres de la barra caben en los cuatro idiomas y con l
         await expect(labels).toHaveCount(5);
         if (language.startsWith("zh-")) {
           for (const label of await labels.allTextContents()) {
-            expect(label.trim(), `${language} tab label: ${label}`).toMatch(/\\p{Script=Han}/u);
+            expect(label.trim(), `${language} tab label: ${label}`).toMatch(/\p{Script=Han}/u);
           }
         }
         if (size) {
