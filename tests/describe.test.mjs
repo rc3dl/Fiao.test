@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describeOp, conflictLines, timeAgo } from "../src/native/describeOp.js";
+import { describeOp, conflictLines, conflictFieldLabel, timeAgo } from "../src/native/describeOp.js";
 
 const money = (v) => `B/. ${v.toFixed(2)}`;
 
@@ -31,4 +31,14 @@ test("las operaciones offline y el tiempo relativo tienen variantes chinas", () 
   const now = Date.parse("2026-11-12T12:00:00Z");
   assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hans", now), "昨天");
   assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hant-TW", now), "昨天");
+});
+
+
+test("los conflictos muestran etiquetas legibles según el tipo de registro", () => {
+  assert.equal(conflictFieldLabel("client_id", "credit.fiado"), "Customer");
+  assert.equal(conflictFieldLabel("name", "client.update"), "Name");
+  assert.equal(conflictFieldLabel("name", "product.update"), "Product name");
+  assert.equal(conflictFieldLabel("min_stock", "product.update"), "Minimum stock");
+  assert.equal(conflictFieldLabel("default_credit_limit", "profile.update"), "Default credit limit");
+  assert.equal(conflictFieldLabel("some_future_field", "future.update"), "some future field");
 });
