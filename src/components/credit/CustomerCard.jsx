@@ -44,7 +44,7 @@ export default function CustomerCard({ client, settled, limit, locked, onChange,
         <div className="h-full rounded-full transition-[width] duration-300 ease-out" style={{ width: `${used}%`, backgroundColor: "var(--accent-text)" }} />
       </div>
       <p className="fiao-num mt-2 text-sm" style={muted}>
-        {t("Room left")} <b style={{ color: "var(--text)" }}>{money(room)}</b> {t("of")} {money(limit)}
+        {t("Room left: {room} of {limit}", { room: money(room), limit: money(limit) })}
       </p>
 
       <div className="relative z-10 mt-5 flex flex-wrap gap-2">
