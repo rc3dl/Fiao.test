@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describeOp, conflictLines, conflictFieldLabel, timeAgo } from "../src/native/describeOp.js";
+import { describeOp, conflictLines, conflictFieldLabel, formatConflictValue, timeAgo } from "../src/native/describeOp.js";
 
 const money = (v) => `B/. ${v.toFixed(2)}`;
 
@@ -41,4 +41,12 @@ test("los conflictos muestran etiquetas legibles según el tipo de registro", ()
   assert.equal(conflictFieldLabel("min_stock", "product.update"), "Minimum stock");
   assert.equal(conflictFieldLabel("default_credit_limit", "profile.update"), "Default credit limit");
   assert.equal(conflictFieldLabel("some_future_field", "future.update"), "some future field");
+});
+
+
+test("los valores de conflicto se muestran localizados y los objetos se serializan", () => {
+  assert.equal(formatConflictValue(true, (key) => key === "Enabled" ? "已启用" : key), "已启用");
+  assert.equal(formatConflictValue(false, (key) => key === "Disabled" ? "已停用" : key), "已停用");
+  assert.equal(formatConflictValue(null), "—");
+  assert.equal(formatConflictValue({ auto_block: true }), '{"auto_block":true}');
 });
