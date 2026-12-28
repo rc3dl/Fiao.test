@@ -487,7 +487,7 @@ test("chino simplificado y tradicional se mantienen al navegar por las pantallas
 
     for (const path of paths) {
       await page.goto(path);
-      const heading = (path === "/profile" ? page.locator("main h2") : page.locator("main h1")).first();
+      const heading = (["/dashboard", "/profile"].includes(path) ? page.locator("main h2") : page.locator("main h1")).first();
       await heading.waitFor();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       expect(await heading.innerText(), language + " " + path).toMatch(/\p{Script=Han}/u);
