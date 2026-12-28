@@ -7,7 +7,7 @@ import { confirmAction } from "@/native/confirm";
 import { useDialog } from "@/lib/useDialog";
 import { queryClientInstance } from "@/lib/query-client";
 import { money } from "@/lib/credit";
-import { describeOp, conflictLines, conflictFieldLabel, timeAgo } from "@/native/describeOp";
+import { describeOp, conflictLines, conflictFieldLabel, formatConflictValue, timeAgo } from "@/native/describeOp";
 import { subscribeUpdate, getUpdateState, checkForUpdate, downloadUpdate } from "@/native/updates";
 import { releaseNotes } from "@/native/releaseNotes";
 
@@ -129,7 +129,7 @@ export function SyncSheet({ open, onClose }) {
                   <ul className="mt-2 space-y-1">
                     {conflictLines(op).map((line) => (
                       <li key={line.field} className="text-xs" style={{ color: "var(--text-muted)" }}>
-                        <b>{t(conflictFieldLabel(line.field, op.type))}</b>: {String(line.mine)} <span style={{ color: "var(--text-faint)" }}>({t("Server")}: {String(line.server)})</span>
+                        <b>{t(conflictFieldLabel(line.field, op.type))}</b>: {formatConflictValue(line.mine, t)} <span style={{ color: "var(--text-faint)" }}>({t("Server")}: {formatConflictValue(line.server, t)})</span>
                       </li>
                     ))}
                   </ul>
