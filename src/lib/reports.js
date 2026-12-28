@@ -287,8 +287,6 @@ export const CHINESE_DESCRIPTIONS = {
   },
 };
 
-const FILE_TEXTS =
-
 const FILE_TEXTS = {
   es: {
     title: "Informe del negocio", period: "Período", to: "a", customers: "Clientes", made: "Creado", readAt: "Datos al",
