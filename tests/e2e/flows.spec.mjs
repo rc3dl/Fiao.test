@@ -473,6 +473,31 @@ test("en inglés no quedan textos en español en las pantallas internas", async 
   }
 });
 
+test("chino simplificado y tradicional se mantienen al navegar por las pantallas internas", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page);
+
+  const paths = ["/dashboard", "/clients", "/credit", "/products", "/reports", "/profile", "/contact"];
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    const selector = page.locator('[data-testid="language-select"]:visible').first();
+    await selector.selectOption(language);
+    await expect(selector).toHaveValue(language);
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+
+    for (const path of paths) {
+      await page.goto(path);
+      await page.locator("main h1").first().waitFor();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await expect(page.locator('[data-testid="language-select"]:visible').first()).toHaveValue(language);
+
+      const navigation = page.locator('[data-tour="nav-links"]');
+      await expect(navigation).toBeVisible();
+      expect(await navigation.innerText(), language + " " + path).toMatch(/\\p{Script=Han}/u);
+    }
+  }
+});
+
 test("desde el panel, anotar un fiado o un pago pregunta primero de quién es", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Anotar fiado" }).click();
