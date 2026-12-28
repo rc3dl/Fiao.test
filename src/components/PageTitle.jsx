@@ -31,7 +31,7 @@ export default function PageTitle() {
   useEffect(() => {
     document.documentElement.lang = language;
     const metadata = getLanguageMetadata(language);
-    document.title = name ? name + " | FIA\'O" : metadata.title;
+    document.title = name ? name + " | FIA'O" : metadata.title;
   }, [name, language]);
 
   return <p className="sr-only" role="status">{name}</p>;
