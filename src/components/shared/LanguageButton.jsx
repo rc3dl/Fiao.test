@@ -20,7 +20,6 @@ export default function LanguageButton({ className = "" }) {
       style={{
         backgroundColor: "var(--navbar-pill)",
         color: "#FFFFFF",
-        colorScheme: "dark",
       }}
     >
       {OPTIONS.map((option) => (
