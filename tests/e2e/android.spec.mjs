@@ -151,8 +151,15 @@ test("Android: los cinco nombres de la barra caben en los cuatro idiomas y con l
       await page.evaluate((lang) => localStorage.setItem("fiao-language", lang), language);
       for (const size of ["", "15px"]) {
         await page.goto("/clients");
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
         const dock = page.locator("[data-tour=nav-menu]");
-        await expect(dock.locator(".fiao-tab-label")).toHaveCount(5);
+        const labels = dock.locator(".fiao-tab-label");
+        await expect(labels).toHaveCount(5);
+        if (language.startsWith("zh-")) {
+          for (const label of await labels.allTextContents()) {
+            expect(label.trim(), `${language} tab label: ${label}`).toMatch(/\\p{Script=Han}/u);
+          }
+        }
         if (size) {
           await page.addStyleTag({ content: `.fiao-tab-label { font-size: ${size} !important }` });
           await dock.evaluate((el) => { el.style.width = `${el.offsetWidth - 1}px`; }); // el observador vuelve a medir
