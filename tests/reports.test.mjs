@@ -167,7 +167,7 @@ test("archivo PDF: vacío, un movimiento y 500, con textos largos, sin salirse d
 });
 
 test("exportación de informes en chino conserva saldos, nombres y descripciones del comerciante", () => {
-  const mixed = entries.map((row, index) => index === 0 ? { ...row, description: "Rice 5 lb" } : row);
+  const mixed = entries.map((row, index) => index === 2 ? { ...row, description: "Rice 5 lb" } : row); // November movement inside the report range.
   const tables = reportTables(named({ entries: mixed }), { language: "zh-Hans", store: "Minisúper Sol", now: new Date("2026-11-15T02:00:00Z") });
   assert.equal(tables.text.title, "店铺经营报表");
   assert.equal(tables.text.status.Pending, "待收款");
