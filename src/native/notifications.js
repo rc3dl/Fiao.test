@@ -22,13 +22,13 @@ const TEXTS = {
   "zh-Hans": {
     title: "FIA'O：有事项需要处理",
     channel: "账款与商品提醒",
-    overdue: (n) => n + " 笔欠款已逾期",
+    overdue: (n) => n + " 位客户的欠款已逾期",
     stock: (n) => n + " 项商品需要补货",
   },
   "zh-Hant-TW": {
     title: "FIA'O：有事項需要處理",
     channel: "帳款與商品提醒",
-    overdue: (n) => n + " 筆欠款已逾期",
+    overdue: (n) => n + " 位客戶的欠款已逾期",
     stock: (n) => n + " 項商品需要補貨",
   },
 };
