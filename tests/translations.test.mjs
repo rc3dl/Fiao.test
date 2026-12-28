@@ -104,3 +104,74 @@ test("los mensajes dinámicos de inventario, dirección y Google existen en los 
     }
   }
 });
+
+
+test("Perfil: todas las etiquetas, ayudas y errores de exportación están en copy para los cuatro idiomas", () => {
+  const keys = [
+    "Your store",
+    "Business information",
+    "Account",
+    "Full name",
+    "Store name",
+    "Appears in the reminders you send to your customers.",
+    "Phone",
+    "RUC / ID",
+    "Store location (optional)",
+    "Fill in whichever details you have to identify your store's location.",
+    "Street or avenue",
+    "Corregimiento",
+    "District",
+    "Province",
+    "Store, plaza or additional reference",
+    "Saving...",
+    "Save changes",
+    "You have unsaved changes.",
+    "Credit rules",
+    "These rules apply to all your customers when you register credit.",
+    "Loading your rules...",
+    "Could not load your rules:",
+    "Default credit limit (B/.)",
+    "Enter a number.",
+    "Customers without their own limit can owe up to {amount}.",
+    "Days to pay",
+    "Used when you register a credit without choosing a due date.",
+    "Automatic blocking",
+    "Stop new credit when it would take a customer over their limit.",
+    "Save rules",
+    "Business information saved.",
+    "Credit rules saved.",
+    "Email",
+    "Notifications",
+    "Bell alerts for overdue accounts and low stock.",
+    "Could not save:",
+    "Guided tour",
+    "The essentials in about two minutes.",
+    "Start tour",
+    "Log out",
+    "Save my notebook",
+    "An Excel file with your customers, what each one owes, every fiado and payment, and your products.",
+    "It contains names and debts: keep it where only you can see it. It's for reading and keeping, not for loading the account again. If another phone has unsent changes, sync it first: they won't be in the file.",
+    "Include phone numbers",
+    "Whoever gets the file will see your customers' numbers.",
+    "The numbers saved for each customer stay out. Any number you typed in a name or a description still shows.",
+    "Preparing...",
+    "Save or share my notebook",
+    "Download my notebook",
+    "Choose where to keep it. The debts in the file add up to {amount}.",
+    "Notebook downloaded. The debts in the file add up to {amount}.",
+    "Could not create the file. Try again.",
+    "Try again"
+  ];
+  for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) {
+      assert.equal(typeof translations[language].copy[key], "string", language + ": " + key);
+    }
+  }
+  assert.equal(translations["zh-Hans"].copy.Account, "账户");
+  assert.equal(translations["zh-Hant-TW"].copy.Account, "帳戶");
+  assert.equal(translations["zh-Hans"].copy.Notifications, "通知");
+  assert.equal(translations["zh-Hant-TW"].copy.Notifications, "通知");
+  assert.match(translations["zh-Hans"].copy.Corregimiento, /巴拿马行政区/);
+  assert.match(translations["zh-Hant-TW"].copy.Corregimiento, /巴拿馬行政區/);
+  assert.doesNotMatch(translations["zh-Hant-TW"].copy.Corregimiento, /División administrativa|No sustituirla|barrio genérico/);
+});

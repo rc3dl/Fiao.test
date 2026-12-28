@@ -290,7 +290,7 @@ export const zhHans = {
     "Previous page": "上一页",
     "Next page": "下一页",
     "Business information": "店铺信息",
-    "Account": "客户账目",
+    "Account": "账户",
     "Full name": "姓名",
     "Store name": "店铺名称",
     "Appears in the reminders you send to your customers.": "此名称会显示在你发给客户的提醒消息中。",
@@ -499,7 +499,7 @@ export const zhHans = {
     "Verify": "请将 FIA'O 报表作为日常记录的辅助工具，不要用它取代正式账簿、凭证或专业意见。请核实重要数据，并妥善保存经营所需的凭证。",
     "Merchant profile": "商家资料",
     "Your customers will see it in the reminders you send them.": "这个名称会显示在你发送给客户的提醒消息中。",
-    "Notifications": "提醒你留意逾期账款和库存不足的商品。",
+    "Notifications": "通知",
     "Status: {status}": "状态：{status}",
     "Rice": "大米 5 磅 / 面包 / 牛奶",
     "Optional": "选填",
@@ -601,7 +601,7 @@ export const zhHans = {
     "Store location (optional)": "店铺位置（选填）",
     "Fill in whichever details you have to identify your store's location.": "请填写你掌握的资料，以便标明店铺的位置。",
     "Street or avenue": "街道或大道",
-    "Corregimiento": "行政區（Corregimiento）",
+    "Corregimiento": "巴拿马行政区（Corregimiento）",
     "District": "区（Distrito）",
     "Province": "省或原住民行政区（Comarca）",
     "Store, plaza or additional reference": "店铺、商业广场或其他地址提示",
@@ -963,7 +963,7 @@ export const zhHantTW = {
     "Previous page": "上一頁",
     "Next page": "下一頁",
     "Business information": "店鋪資訊",
-    "Account": "客戶帳目",
+    "Account": "帳戶",
     "Full name": "姓名",
     "Store name": "店鋪名稱",
     "Appears in the reminders you send to your customers.": "此名稱會顯示在你傳給客戶的提醒訊息中。",
@@ -1172,7 +1172,7 @@ export const zhHantTW = {
     "Verify": "請將 FIA'O 報表作為日常紀錄的輔助工具，不要用它取代正式帳簿、憑證或專業意見。請核對重要資料，並妥善保存營業所需的憑證。",
     "Merchant profile": "商家資料",
     "Your customers will see it in the reminders you send them.": "這個名稱會顯示在你傳送給客戶的提醒訊息中。",
-    "Notifications": "提醒你留意逾期帳款和庫存不足的商品。",
+    "Notifications": "通知",
     "Status: {status}": "狀態：{status}",
     "Rice": "白米 5 磅 / 麵包 / 牛奶",
     "Optional": "選填",
@@ -1274,7 +1274,7 @@ export const zhHantTW = {
     "Store location (optional)": "店鋪位置（選填）",
     "Fill in whichever details you have to identify your store's location.": "請填寫你掌握的資料，以便標示店鋪的位置。",
     "Street or avenue": "街道或大道",
-    "Corregimiento": "División administrativa panameña. No sustituirla por「街区」ni por un barrio genérico.",
+    "Corregimiento": "巴拿馬行政區（Corregimiento）",
     "District": "區（Distrito）",
     "Province": "省或原住民族行政區（Comarca）",
     "Store, plaza or additional reference": "店鋪、商場或其他地址提示",
@@ -1490,7 +1490,8 @@ Object.assign(zhHans.copy, {
   "District is too long (maximum {count} characters).": "区的长度不能超过 {count} 个字符。",
   "Province is too long (maximum {count} characters).": "省份的长度不能超过 {count} 个字符。",
   "Additional address reference is too long (maximum {count} characters).": "补充地址说明的长度不能超过 {count} 个字符。",
-  "Google did not return an ID token. Please try again.": "Google 未返回 ID Token，请重试。"
+  "Google did not return an ID token. Please try again.": "Google 未返回 ID Token，请重试。",
+  "Could not create the file. Try again.": "无法创建文件，请重试。"
 });
 
 Object.assign(zhHantTW.copy, {
@@ -1501,7 +1502,8 @@ Object.assign(zhHantTW.copy, {
   "District is too long (maximum {count} characters).": "區的長度不能超過 {count} 個字元。",
   "Province is too long (maximum {count} characters).": "省份的長度不能超過 {count} 個字元。",
   "Additional address reference is too long (maximum {count} characters).": "補充地址參考不得超過 {count} 個字元。",
-  "Google did not return an ID token. Please try again.": "Google 未傳回 ID Token，請再試一次。"
+  "Google did not return an ID token. Please try again.": "Google 未傳回 ID Token，請再試一次。",
+  "Could not create the file. Try again.": "無法建立檔案，請重試。"
 });
 
 Object.assign(zhHans.copy, {

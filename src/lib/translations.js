@@ -763,7 +763,8 @@ Object.assign(translations.es.copy, {
   "District is too long (maximum {count} characters).": "El distrito supera el máximo de {count} caracteres.",
   "Province is too long (maximum {count} characters).": "La provincia supera el máximo de {count} caracteres.",
   "Additional address reference is too long (maximum {count} characters).": "La referencia de dirección adicional supera el máximo de {count} caracteres.",
-  "Google did not return an ID token. Please try again.": "Google no devolvió un ID token. Inténtalo de nuevo."
+  "Google did not return an ID token. Please try again.": "Google no devolvió un ID token. Inténtalo de nuevo.",
+  "Could not create the file. Try again.": "No se pudo crear el archivo. Inténtalo de nuevo."
 });
 
 Object.assign(translations.en.copy, {
@@ -774,7 +775,8 @@ Object.assign(translations.en.copy, {
   "District is too long (maximum {count} characters).": "District is too long (maximum {count} characters).",
   "Province is too long (maximum {count} characters).": "Province is too long (maximum {count} characters).",
   "Additional address reference is too long (maximum {count} characters).": "Additional address reference is too long (maximum {count} characters).",
-  "Google did not return an ID token. Please try again.": "Google did not return an ID token. Please try again."
+  "Google did not return an ID token. Please try again.": "Google did not return an ID token. Please try again.",
+  "Could not create the file. Try again.": "Could not create the file. Try again."
 });
 
 Object.assign(translations.es.copy, {
