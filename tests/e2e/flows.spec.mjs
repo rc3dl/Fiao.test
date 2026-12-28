@@ -460,7 +460,9 @@ test("un enlace directo a una sección de la portada baja hasta ella, y con sesi
 
 test("en inglés no quedan textos en español en las pantallas internas", async ({ page }) => {
   await signIn(page);
-  await page.getByRole("button", { name: /^ESP/ }).first().click();
+  const languageSelect = page.locator('[data-testid="language-select"]:visible').first();
+  await languageSelect.selectOption("en");
+  await expect(languageSelect).toHaveValue("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   for (const path of ["/dashboard", "/clients", "/credit", "/products", "/reports", "/profile", "/contact"]) {
     await page.goto(path);
