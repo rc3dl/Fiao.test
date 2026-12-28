@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fetchAllPages } from "../src/lib/supabasePagination.js";
+import { SERVER_MESSAGE } from "../src/lib/apiError.js";
 
 test("fetchAllPages combines every page and advances inclusive ranges", async () => {
   const calls = [];
@@ -35,9 +36,17 @@ test("fetchAllPages returns an empty array for an empty result", async () => {
   assert.deepEqual(await fetchAllPages(async () => ({ data: [], error: null }), 3), []);
 });
 
-test("fetchAllPages propagates Supabase errors", async () => {
+test("fetchAllPages sanitizes unknown database errors without losing the private diagnostic", async () => {
   const failure = Object.assign(new Error("Blocked by a rule"), { code: "P0001" });
-  await assert.rejects(() => fetchAllPages(async () => ({ data: null, error: failure }), 3), { message: "Blocked by a rule", code: "P0001" });
+  await assert.rejects(
+    () => fetchAllPages(async () => ({ data: null, error: failure }), 3),
+    (error) => {
+      assert.equal(error.message, SERVER_MESSAGE);
+      assert.equal(error.code, "P0001");
+      assert.equal(error.detail, "Blocked by a rule");
+      return true;
+    }
+  );
 });
 
 test("fetchAllPages rejects invalid page sizes", async () => {
