@@ -47,7 +47,7 @@ export const zhHans = {
     "profile": "个人资料",
     "settings": "设置"
   },
-  "copy": 
+  "copy": {
     "Here are the usual questions. If yours isn't there, write to us and we'll reply by email.": "以下是常见问题。如果没有找到你想问的内容，欢迎写信给我们，我们会通过电子邮件回复。",
     "Frequently asked questions": "常见问题",
     "Your inventory is empty. Add your first product.": "库存中还没有商品。请先添加第一件商品。",
@@ -253,7 +253,7 @@ export const zhHans = {
     "Add products in the Inventory tab, then come back to register a sale.": "请先在“库存”页面添加商品，再回来登记赊账销售。",
     "No products match your search.": "没有找到符合搜索条件的商品。",
     "Customer": "客户",
-    "Sale": "銷售",
+    "Sale": "销售",
     "Add products with the + button.": "点击“+”添加商品。",
     "Total": "合计",
     "Note (optional)": "备注（选填）",
@@ -274,7 +274,7 @@ export const zhHans = {
     "Collected in period": "本期间已收款",
     "since the start of the period": "自本期间开始以来",
     "vs previous period": "与上一期间相比",
-    "account": "帳戶",
+    "account": "账户",
     "accounts": "账户",
     "overdue": "已逾期",
     "Credit activity & payments": "赊账与收款活动",
@@ -433,7 +433,7 @@ export const zhHans = {
     "Your message is too short (at least {count} characters).": "消息太短，至少需要输入 {count} 个字符。",
     "Your message is too long (maximum {count} characters).": "消息太长，最多可输入 {count} 个字符。",
     " · Out of stock": "· 已售罄",
-    " · Running low": "· 庫存偏低",
+    " · Running low": "· 库存偏低",
     "© 2026. Manage today for a better tomorrow.": "© 2026. 今天用心经营，明天更加美好。",
     "Create account": "创建账号",
     "What happened to the credit issued in the period (": "本期赊账的后续情况（",
@@ -720,7 +720,7 @@ export const zhHantTW = {
     "profile": "個人資料",
     "settings": "設定"
   },
-  "copy": 
+  "copy": {
     "Here are the usual questions. If yours isn't there, write to us and we'll reply by email.": "以下是常見問題。如果沒有找到你想問的內容，歡迎寫信給我們，我們會透過電子郵件回覆。",
     "Frequently asked questions": "常見問題",
     "Your inventory is empty. Add your first product.": "庫存中還沒有商品。請先新增第一件商品。",
@@ -731,7 +731,7 @@ export const zhHantTW = {
     "Other dates": "自訂日期範圍",
     "They owe you today": "目前待收欠款",
     "In this period": "本期間",
-    "Collected": "本期間已收款",
+    "Collected": "已收款",
     "New customers": "新增客戶",
     "What happened to the {amount} issued in this period.": "本期間登記的賒帳金額為 {amount}，後續收款與未收餘額如下。",
     "No debt": "無欠款",
@@ -926,7 +926,7 @@ export const zhHantTW = {
     "Add products in the Inventory tab, then come back to register a sale.": "請先在「庫存」頁面新增商品，再回來登記賒帳銷售。",
     "No products match your search.": "找不到符合搜尋條件的商品。",
     "Customer": "客戶",
-    "Sale": "賒帳銷售",
+    "Sale": "銷售",
     "Add products with the + button.": "點選「+」新增商品。",
     "Total": "合計",
     "Note (optional)": "備註（選填）",
@@ -947,7 +947,7 @@ export const zhHantTW = {
     "Collected in period": "本期間已收款",
     "since the start of the period": "自本期間開始以來",
     "vs previous period": "與上一期間相比",
-    "account": "賒帳銷售",
+    "account": "帳戶",
     "accounts": "帳戶",
     "overdue": "已逾期",
     "Credit activity & payments": "賒帳與收款活動",
@@ -1105,8 +1105,8 @@ export const zhHantTW = {
     "Enter a valid email so we can reply.": "請輸入有效的電子郵件，以便我們回覆你。",
     "Your message is too short (at least {count} characters).": "訊息太短，至少需要輸入 {count} 個字元。",
     "Your message is too long (maximum {count} characters).": "訊息太長，最多可輸入 {count} 個字元。",
-    " · Out of stock": "· 已售罄 / · 庫存不足",
-    " · Running low": "· 已售罄 / · 庫存不足",
+    " · Out of stock": "· 已售罄",
+    " · Running low": "· 庫存偏低",
     "© 2026. Manage today for a better tomorrow.": "© 2026. 今天用心經營，明天更加美好。",
     "Create account": "建立帳戶",
     "What happened to the credit issued in the period (": "本期賒帳的後續情況（",
@@ -1345,7 +1345,7 @@ export const zhHantTW = {
   }
 };
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "No movements yet for {name}.": "{name} 目前还没有任何交易记录。",
   "Add a phone number to {name} to send it by WhatsApp.": "请先为 {name} 添加电话号码，才能通过 WhatsApp 发送提醒。",
   "Message language": "消息语言",
@@ -1359,7 +1359,7 @@ Object.assign(zhHans.copy,
   "Open menu": "打开菜单"
 });
 
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "No movements yet for {name}.": "{name} 目前還沒有任何交易紀錄。",
   "Add a phone number to {name} to send it by WhatsApp.": "請先為 {name} 新增電話號碼，才能透過 WhatsApp 傳送提醒。",
   "Message language": "訊息語言",
@@ -1373,7 +1373,7 @@ Object.assign(zhHantTW.copy,
   "Open menu": "開啟選單"
 });
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "Credit and payments": "赊账与收款",
   "Each payment covers the oldest debt first. The balance adds itself up.": "每笔收款都会优先抵扣最早登记的赊账，欠款余额会自动更新。",
   "WhatsApp reminders": "WhatsApp 提醒",
@@ -1422,7 +1422,7 @@ Object.assign(zhHans.copy,
   "Sign-in methods": "登录方式"
 });
 
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "Credit and payments": "賒帳與收款",
   "Each payment covers the oldest debt first. The balance adds itself up.": "每筆收款會優先抵扣最早登記的賒帳，欠款餘額會自動更新。",
   "WhatsApp reminders": "WhatsApp 提醒",
@@ -1471,18 +1471,18 @@ Object.assign(zhHantTW.copy,
   "Sign-in methods": "登入方式"
 });
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "About the project's status": "关于项目当前状态",
   "For support questions, sign in to your account and use the Contact section.": "如需支持，请登录账户并使用“联系我们”页面。",
   "Sign in.": "登录。"
 });
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "About the project's status": "關於專案目前狀態",
   "For support questions, sign in to your account and use the Contact section.": "如需支援，請登入帳戶並使用「聯絡我們」頁面。",
   "Sign in.": "登入。"
 });
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "Not enough stock of {name}: only {stock} available.": "商品 {name} 库存不足，目前仅剩 {stock}。",
   "{name} is sold in whole units: enter a whole number.": "商品 {name} 按件销售，请输入整数。",
   "Street or avenue is too long (maximum {count} characters).": "街道或大道的长度不能超过 {count} 个字符。",
@@ -1494,7 +1494,7 @@ Object.assign(zhHans.copy,
   "Could not create the file. Try again.": "无法创建文件，请重试。"
 });
 
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "Not enough stock of {name}: only {stock} available.": "商品 {name} 庫存不足，目前僅剩 {stock}。",
   "{name} is sold in whole units: enter a whole number.": "商品 {name} 以整數單位銷售，請輸入整數。",
   "Street or avenue is too long (maximum {count} characters).": "街道或大道的長度不能超過 {count} 個字元。",
@@ -1506,7 +1506,7 @@ Object.assign(zhHantTW.copy,
   "Could not create the file. Try again.": "無法建立檔案，請重試。"
 });
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "Stock and minimum stock must be whole numbers for unit {unit}.": "库存数量和最低库存量必须是 {unit} 的整数。",
   "Correct stock and minimum stock before changing to whole units.": "将计量单位改为整件前，请先修正当前库存和最低库存量。",
   "Stock must be a whole number for unit {unit}.": "使用 {unit} 作为单位时，库存数量必须为整数。",
@@ -1528,7 +1528,7 @@ Object.assign(zhHans.copy,
   "The product was changed on another device.": "该商品已在另一台设备上更改。请先检查更改内容。"
 });
 
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "Stock and minimum stock must be whole numbers for unit {unit}.": "庫存數量和最低庫存量必須是 {unit} 的整數。",
   "Correct stock and minimum stock before changing to whole units.": "將計量單位改為整數單位前，請先修正目前庫存和最低庫存量。",
   "Stock must be a whole number for unit {unit}.": "使用 {unit} 作為單位時，庫存數量必須為整數。",
@@ -1550,13 +1550,13 @@ Object.assign(zhHantTW.copy,
   "The product was changed on another device.": "該商品已在另一台裝置上變更。請先檢查變更內容。"
 });
 
-Object.assign(zhHans.copy, 
+Object.assign(zhHans.copy, {
   "Stock and minimum stock must be whole numbers for this unit.": "当前库存和最低库存量都必须使用整数。",
   "Stock must be a whole number for this unit.": "库存数量必须为整数。",
   "Minimum stock must be a whole number for this unit.": "最低库存量必须为整数。"
 });
 
-Object.assign(zhHantTW.copy, 
+Object.assign(zhHantTW.copy, {
   "Stock and minimum stock must be whole numbers for this unit.": "目前庫存和最低庫存量都必須使用整數。",
   "Stock must be a whole number for this unit.": "庫存數量必須為整數。",
   "Minimum stock must be a whole number for this unit.": "最低庫存量必須為整數。"
