@@ -749,6 +749,7 @@ Object.assign(translations.es.copy, {
   "Sign in.": "Inicia sesión."
 });
 Object.assign(translations.en.copy, {
+  "Back to home": "Back to home",
   "About the project's status": "About the project's status",
   "For support questions, sign in to your account and use the Contact section.": "For support questions, sign in to your account and use the Contact section.",
   "Sign in.": "Sign in."
