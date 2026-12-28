@@ -25,7 +25,7 @@ export default function LegalPageLayout({ title, updated, intro, notice, section
           <article className="mt-8 rounded-[28px]" style={{ backgroundColor: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
             <div className="space-y-7 px-6 py-8 sm:px-10 sm:py-10">
               <div className="rounded-2xl px-5 py-4 text-sm leading-relaxed" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
-                <strong className="block mb-1">{t("About the project\'s status")}</strong>
+                <strong className="block mb-1">{t("About the project's status")}</strong>
                 {notice}
               </div>
 
