@@ -11,13 +11,27 @@ export default function LanguageButton({ className = "" }) {
   const { language, setLanguage, t } = useLanguage();
   return (
     <select
+      data-testid="language-select"
       value={language}
       onChange={(event) => setLanguage(event.target.value)}
       aria-label={t("nav.language")}
       title={t("nav.language")}
       className={className}
+      style={{
+        backgroundColor: "var(--navbar-pill)",
+        color: "#FFFFFF",
+        colorScheme: "dark",
+      }}
     >
-      {OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      {OPTIONS.map((option) => (
+        <option
+          key={option.value}
+          value={option.value}
+          style={{ backgroundColor: "var(--surface)", color: "var(--text)" }}
+        >
+          {option.label}
+        </option>
+      ))}
     </select>
   );
 }
