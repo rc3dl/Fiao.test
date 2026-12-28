@@ -192,3 +192,122 @@ test("Perfil: todas las etiquetas, ayudas y errores de exportación están en co
   assert.match(translations["zh-Hant-TW"].copy.Corregimiento, /巴拿馬行政區/);
   assert.doesNotMatch(translations["zh-Hant-TW"].copy.Corregimiento, /División administrativa|No sustituirla|barrio genérico/);
 });
+
+
+test("las etiquetas breves del diccionario chino conservan su significado y contexto", () => {
+  const expected = {
+  "zh-Hans": {
+    "They owe you today": "当前待收欠款",
+    "Remind by WhatsApp": "通过 WhatsApp 提醒",
+    "credit": "赊账",
+    "or": "或",
+    "of": "的",
+    "and": "和",
+    "page": "页面",
+    "alert": "提醒",
+    "status": "状态",
+    "overdue": "已逾期",
+    "Security": "安全",
+    "Update": "更新",
+    "Description": "说明",
+    "Owes": "欠款",
+    "Credit sale": "赊账销售",
+    "All": "全部",
+    "Current": "当前",
+    "Verify": "核实",
+    "Today": "今天",
+    "Confirm": "确认",
+    "The customer": "客户",
+    "Sync": "同步",
+    "Rice": "大米",
+    "No": "否",
+    "Your name": "你的姓名",
+    "Phone": "电话号码",
+    "product is": "件商品",
+    "products are": "件商品",
+    "accounts": "账户",
+    "purchase": "购买",
+    "unit": "件",
+    "units": "件",
+    "lb": "磅",
+    "kg": "公斤",
+    "bottle": "瓶",
+    "left": "剩余",
+    "day": "天",
+    "days": "天",
+    "From": "来自",
+    "To": "至",
+    "New": "新增",
+    "Version": "版本",
+    "Status": "状态",
+    "Total": "合计",
+    "Name": "姓名",
+    "Welcome back": "欢迎回来",
+    "Verification code": "验证码",
+    "and {count} more": "还有 {count} 个",
+    "running low:": "库存偏低：",
+    "running low or out of stock:": "库存偏低或已售罄："
+  },
+  "zh-Hant-TW": {
+    "They owe you today": "目前待收欠款",
+    "Remind by WhatsApp": "透過 WhatsApp 提醒",
+    "credit": "賒帳",
+    "or": "或",
+    "of": "的",
+    "and": "和",
+    "page": "頁面",
+    "alert": "提醒",
+    "status": "狀態",
+    "overdue": "已逾期",
+    "Security": "安全",
+    "Update": "更新",
+    "Description": "說明",
+    "Owes": "欠款",
+    "Credit sale": "賒帳銷售",
+    "All": "全部",
+    "Current": "目前",
+    "Verify": "核實",
+    "Today": "今天",
+    "Confirm": "確認",
+    "The customer": "客戶",
+    "Sync": "同步",
+    "Rice": "白米",
+    "No": "否",
+    "Your name": "你的姓名",
+    "Phone": "電話號碼",
+    "product is": "件商品",
+    "products are": "件商品",
+    "accounts": "帳戶",
+    "purchase": "購買",
+    "unit": "件",
+    "units": "件",
+    "lb": "磅",
+    "kg": "公斤",
+    "bottle": "瓶",
+    "left": "剩餘",
+    "day": "天",
+    "days": "天",
+    "From": "來自",
+    "To": "至",
+    "New": "新增",
+    "Version": "版本",
+    "Status": "狀態",
+    "Total": "合計",
+    "Name": "姓名",
+    "Welcome back": "歡迎回來",
+    "Verification code": "驗證碼",
+    "and {count} more": "還有 {count} 個",
+    "running low:": "庫存偏低：",
+    "running low or out of stock:": "庫存偏低或已售罄："
+  }
+};
+  for (const [language, entries] of Object.entries(expected)) {
+    for (const [key, value] of Object.entries(entries)) {
+      assert.equal(translations[language].copy[key], value, language + ": " + key);
+      assert.deepEqual(placeholders(value), placeholders(key), language + ": " + key);
+    }
+  }
+  assert.doesNotMatch(translations["zh-Hant-TW"].copy.credit, /Compra que el cliente/);
+  assert.doesNotMatch(translations["zh-Hant-TW"].copy.status, /Importe que el cliente/);
+  assert.doesNotMatch(translations["zh-Hant-TW"].copy.overdue, /mantener「待收款」/);
+});
