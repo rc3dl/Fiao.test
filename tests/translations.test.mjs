@@ -176,7 +176,8 @@ test("Perfil: todas las etiquetas, ayudas y errores de exportación están en co
     "That credit limit is too high (maximum B/. 100,000).",
     "Days to pay must be a whole number from 1 to 365."
   ];
-  for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
+  // Inglés usa las propias claves como texto fuente y no necesita duplicarlas en copy.
+  for (const language of ["es", "zh-Hans", "zh-Hant-TW"]) {
     for (const key of keys) {
       const value = translations[language].copy[key];
       assert.equal(typeof value, "string", language + ": " + key);
