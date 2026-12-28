@@ -32,9 +32,9 @@ test("las alertas localizan deudas y existencias sin traducir nombres propios", 
   const hant = alerts.buildAlerts(data, "zh-Hant-TW");
   assert.equal(hans[0].title, "Li Wen 的欠款已逾期");
   assert.equal(hans[1].title, "Rice 库存偏低");
-  assert.ok(hans[1].detail.includes("剩余 2 个"));
+  assert.ok(hans[1].detail.includes("剩余 2 件"));
   assert.equal(hant[1].title, "Rice 庫存偏低");
-  assert.ok(hant[1].detail.includes("剩餘 2 個"));
+  assert.ok(hant[1].detail.includes("剩餘 2 件"));
 });
 
 
@@ -48,8 +48,10 @@ test("las alertas chinas localizan también las libras y las unidades por pieza"
   };
   const hans = alerts.buildAlerts(data, "zh-Hans");
   const hant = alerts.buildAlerts(data, "zh-Hant-TW");
-  assert.ok(hans[0].detail.includes("剩余 2 磅"));
-  assert.ok(hans[1].detail.includes("剩余 1 件"));
+  assert.ok(hans[0].detail.includes("剩余 1 件"));
+  assert.ok(hans[1].detail.includes("剩余 2 磅"));
+  assert.ok(hant[0].detail.includes("剩餘 1 件"));
+  assert.ok(hant[1].detail.includes("剩餘 2 磅"));
   assert.ok(hant[0].detail.includes("剩餘 2 磅"));
   assert.ok(hant[1].detail.includes("剩餘 1 件"));
 });
