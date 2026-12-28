@@ -13,8 +13,7 @@ const percent = (value, total) => `${(value / total) * 100}%`;
 // Panamá cosido como la libreta. No enseña comercios de nadie: la única tienda del mapa es la de quien está mirando.
 // Escribe el nombre en la portada de su libreta, elige su provincia y el rótulo aparece en su sitio.
 export default function StoreNotebook() {
-  const { language, t } = useLanguage();
-  const es = language === "es";
+  const { t } = useLanguage();
   const [draft, setDraft] = useState(() => ({ store_name: "", province: "", ...readStoreDraft() }));
   const place = PROVINCES.find(({ name }) => name === draft.province) ?? CAPITAL;
   const change = (field, value) => {
