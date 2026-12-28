@@ -373,3 +373,13 @@ test("las etiquetas de conflictos de sincronización están traducidas en españ
     }
   }
 });
+
+
+test("los valores booleanos del panel de sincronización están localizados en los tres idiomas", () => {
+  assert.equal(translations.es.copy.Enabled, "Activado");
+  assert.equal(translations.es.copy.Disabled, "Desactivado");
+  assert.equal(translations["zh-Hans"].copy.Enabled, "已启用");
+  assert.equal(translations["zh-Hans"].copy.Disabled, "已停用");
+  assert.equal(translations["zh-Hant-TW"].copy.Enabled, "已啟用");
+  assert.equal(translations["zh-Hant-TW"].copy.Disabled, "已停用");
+});
