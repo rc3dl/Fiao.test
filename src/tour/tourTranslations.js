@@ -633,7 +633,7 @@ export function localizeTourStep(step, language = "en") {
   const dictionary = language === "es" ? STEPS_ES : language === "zh-Hans" ? STEPS_ZH_HANS : language === "zh-Hant-TW" ? STEPS_ZH_HANT_TW : null;
   if (!dictionary) return step;
   const translated = dictionary[step.id] || {};
-  const { fallbackBody, ...stepText } = translated;
+  const { fallbackBody: _fallbackBody, ...stepText } = translated;
   return {
     ...step,
     chapter: chapters?.[step.chapter] || step.chapter,
