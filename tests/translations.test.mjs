@@ -427,3 +427,8 @@ test("el error del campo Province contempla también las comarcas panameñas", (
   assert.match(translations["zh-Hans"].copy["Province is too long (maximum {count} characters)."], /省份或原住民自治区/);
   assert.match(translations["zh-Hant-TW"].copy["Province is too long (maximum {count} characters)."], /省份或原住民自治區/);
 });
+
+test("el campo de ubicación Province incluye las comarcas en ambos locales chinos", () => {
+  assert.equal(translations["zh-Hans"].copy.Province, "省份或原住民自治区（Comarca）");
+  assert.equal(translations["zh-Hant-TW"].copy.Province, "省份或原住民自治區（Comarca）");
+});
