@@ -743,7 +743,9 @@ test("las pantallas internas chinas no producen desbordamiento horizontal en mó
     await selector.selectOption(language);
     for (const path of paths) {
       await page.goto(path);
-      await page.locator("main").waitFor();
+      await page.locator("main h1, main h2").first().waitFor();
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await page.evaluate(() => document.fonts.ready);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       expect(dimensions.scroll, language + " " + path + ": ancho de documento").toBeLessThanOrEqual(dimensions.width);
