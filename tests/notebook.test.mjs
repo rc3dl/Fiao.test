@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { computeClientStats } from "../src/lib/credit.js";
-import { INCOMPLETE, MISMATCH, notebookSheets } from "../src/lib/notebook.js";
+import { INCOMPLETE, MISMATCH, notebookFileName, notebookSheets } from "../src/lib/notebook.js";
 import { buildXlsx, dateCell } from "../src/lib/xlsxWriter.js";
 
 const NOW = new Date("2026-12-26T02:00:00Z"); // en Panamá todavía es 25
@@ -96,4 +96,11 @@ test("la libreta Excel usa encabezados y estados chinos sin traducir datos del c
   assert.ok(xml.includes("Arroz &amp; &lt;leche&gt;"));
   assert.equal(simplified.total, 25.2);
   assert.equal(traditional.total, 25.2);
+});
+
+test("el nombre del Excel de la libreta sigue el idioma seleccionado", () => {
+  assert.equal(notebookFileName("zh-Hans", "2026-12-25"), "FIAO-账本-2026-12-25.xlsx");
+  assert.equal(notebookFileName("zh-Hant-TW", "2026-12-25"), "FIAO-帳本-2026-12-25.xlsx");
+  assert.equal(notebookFileName("en", "2026-12-25"), "fiao-notebook-2026-12-25.xlsx");
+  assert.equal(notebookFileName("es", "2026-12-25"), "fiao-libreta-2026-12-25.xlsx");
 });
