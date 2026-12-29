@@ -6,7 +6,7 @@
     <string name="widget_anotar_descripcion">快速登記賒帳或收款，不顯示金額。</string>
     <string name="widget_cobrar_nombre">待收款項</string>
     <string name="widget_cobrar_descripcion">顯示逾期客戶人數及逾期欠款總額，不顯示姓名。</string>
-    <string name="widget_dia_nombre">今日營運</string>
+    <string name="widget_dia_nombre">今日概覽</string>
     <string name="widget_dia_descripcion">今日收款金額和賒帳金額。</string>
     <string name="w_por_cobrar">待收款項</string>
     <string name="w_nadie_atrasado">沒有逾期客戶</string>
