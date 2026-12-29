@@ -323,7 +323,12 @@ const FILE_TEXTS = {
 };
 
 // "2026-12-25" -> "25/12/2026"
-export const longYmd = (ymd) => ymd.split("-").reverse().join("/");
+export const longYmd = (ymd, locale = "") => {
+  const [year, month, day] = ymd.split("-");
+  return locale === "zh-CN" || locale === "zh-TW"
+    ? `${year}/${month}/${day}`
+    : `${day}/${month}/${year}`;
+};
 
 // La copia del teléfono se renueva sin refrescar la pantalla: el archivo dice la fecha más antigua, nunca una más nueva que lo que lleva.
 export const oldestRead = (...times) => {
@@ -352,12 +357,13 @@ export function reportTables(report, { filterLabel: customers = "All customers",
   if (!same(debtors, "balance", c.activeCredit) || !same(debtors, "overdue", c.overdueAmount) || !same(rows, "credit", report.issued) || !same(rows, "payment", c.collected)) {
     throw new Error(MISMATCH);
   }
-  const clock = new Intl.DateTimeFormat(({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
+  const locale = ({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "en-GB";
+  const clock = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
   // Intl separa la hora con espacios especiales que las letras del PDF no traen
   const when = (value) => clock.format(new Date(value)).replace(/\s/g, " ");
   return {
-    text, store, debtors, rows,
-    period: `${longYmd(report.range.from)} ${text.to} ${longYmd(report.range.to)}`,
+    text, store, locale, debtors, rows,
+    period: `${longYmd(report.range.from, locale)} ${text.to} ${longYmd(report.range.to, locale)}`,
     info: [
       [text.customers, customers],
       [text.made, when(now)],
@@ -365,7 +371,7 @@ export function reportTables(report, { filterLabel: customers = "All customers",
       sync?.unsent > 0 && [text.unsent, String(sync.unsent)],
       sync?.rejected > 0 && [text.rejected, String(sync.rejected)],
     ].filter(Boolean),
-    owedTitle: text.owed.replace("{date}", longYmd(report.asOf)),
+    owedTitle: text.owed.replace("{date}", longYmd(report.asOf, locale)),
     owed: c.activeCredit, onTime: c.pending, overdue: c.overdueAmount, collected: c.collected, issued: report.issued, customers: c.customers,
   };
 }
