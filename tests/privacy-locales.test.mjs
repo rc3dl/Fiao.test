@@ -32,3 +32,11 @@ test("la terminología de privacidad sobre perfiles publicitarios y control de d
   assert.match(hant, /資料列安全原則/);
   assert.match(hant, /資料擁有者/);
 });
+
+test("la política formula con claridad las condiciones para compartir información", () => {
+  const hans = PRIVACY_ZH_HANS[5].paragraphs.join("\\n");
+  const hant = PRIVACY_ZH_HANT_TW[5].paragraphs.join("\\n");
+  assert.match(hans, /仅在为提供你所使用的功能确有必要/);
+  assert.match(hant, /只有在為了提供你所使用的功能而確有必要/);
+  assert.doesNotMatch(hant, /只有在營運你所使用的功能/);
+});
