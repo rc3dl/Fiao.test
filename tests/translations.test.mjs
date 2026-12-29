@@ -416,7 +416,9 @@ test("las etiquetas chinas de cobro y archivo describen correctamente la acción
   assert.equal(translations["zh-Hans"].copy["Pending since today"], "今日登记，待收款");
   assert.equal(translations["zh-Hant-TW"].copy["Pending since today"], "今日登記，待收款");
   assert.equal(translations["zh-Hans"].copy["Archive this client"], "归档此客户");
+  assert.equal(translations["zh-Hans"].copy["Archiving..."], "正在归档…");
   assert.equal(translations["zh-Hant-TW"].copy["Archive this client"], "封存此客戶");
+  assert.equal(translations["zh-Hant-TW"].copy["Archiving..."], "正在封存…");
   assert.match(translations["zh-Hans"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /让客户赊账/);
   assert.match(translations["zh-Hant-TW"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /讓客戶賒帳/);
 });
