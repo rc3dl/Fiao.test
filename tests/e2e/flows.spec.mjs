@@ -732,3 +732,21 @@ test("al saldar una cuenta sale el sello «Al día», y el fiado queda como paga
   await expect(row).toContainText("Pagado");
   expect(await row.evaluate((li) => [...li.querySelectorAll("*")].some((n) => getComputedStyle(n).textDecorationLine.includes("line-through")))).toBe(false);
 });
+
+test("las pantallas internas chinas no producen desbordamiento horizontal en móvil", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await signIn(page);
+  const paths = ["/dashboard", "/clients", "/credit", "/products", "/reports", "/profile", "/contact"];
+  const selector = page.locator('[data-testid="language-select"]:visible').first();
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    await selector.selectOption(language);
+    for (const path of paths) {
+      await page.goto(path);
+      await page.locator("main").waitFor();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+      expect(dimensions.scroll, language + " " + path + ": ancho de documento").toBeLessThanOrEqual(dimensions.width);
+    }
+  }
+});
