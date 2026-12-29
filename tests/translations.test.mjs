@@ -450,4 +450,10 @@ test("los estilos tipográficos de cifras y hojas respetan el fallback regional 
   assert.match(css, /html\[lang="zh-Hant-TW"\][\s\S]*?Noto Sans CJK TC/);
   assert.match(css, /\.fiao-num:not\([^)]*\)\s*\{\s*font-family:\s*"FIAO Cifras",\s*var\(--font-body\)/);
   assert.match(css, /\.fiao-sheet-title\s*\{\s*font-family:\s*var\(--font-heading\)/);
+  const componentPaths = ["../src/native/MobileDashboard.jsx", "../src/pages/Setup.jsx", "../src/tour/TourOverlay.jsx"];
+  for (const path of componentPaths) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /fontFamily:\s*"Poppins/);
+    assert.match(source, /fontFamily:\s*"var\(--font-(?:heading|display)\)"/);
+  }
 });
