@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { computeClientStats } from "../src/lib/credit.js";
 import { INCOMPLETE, MISMATCH, notebookFileName, notebookSheets } from "../src/lib/notebook.js";
-import { buildXlsx, dateCell } from "../src/lib/xlsxWriter.js";
+import { buildXlsx, dateCell, S } from "../src/lib/xlsxWriter.js";
 
 const NOW = new Date("2026-12-26T02:00:00Z"); // en Panamá todavía es 25
 const e = (id, client_id, kind, amount, created_at, due_date = null, description = null) => ({ id, client_id, kind, amount, created_at, due_date, description });
@@ -103,4 +103,16 @@ test("el nombre del Excel de la libreta sigue el idioma seleccionado", () => {
   assert.equal(notebookFileName("zh-Hant-TW", "2026-12-25"), "FIAO-帳本-2026-12-25.xlsx");
   assert.equal(notebookFileName("en", "2026-12-25"), "fiao-notebook-2026-12-25.xlsx");
   assert.equal(notebookFileName("es", "2026-12-25"), "fiao-libreta-2026-12-25.xlsx");
+});
+
+test("Excel usa año/mes/día en las fechas de las libretas chinas", () => {
+  assert.equal(dateCell("2026-12-25").s, S.date);
+  assert.equal(dateCell("2026-12-25", "zh-CN").s, S.dateYmd);
+  assert.equal(dateCell("2026-12-25", "zh-TW").s, S.dateYmd);
+  assert.equal(dateCell("2026-12-25", "es-PA").s, S.date);
+  const hans = notebookSheets({ ...data(), language: "zh-Hans" }).sheets;
+  const hant = notebookSheets({ ...data(), language: "zh-Hant-TW" }).sheets;
+  assert.equal(hans[2].rows[1][0].s, S.dateYmd);
+  assert.equal(hant[2].rows[1][0].s, S.dateYmd);
+  assert.equal(new TextDecoder().decode(buildXlsx(hans)).includes('formatCode="yyyy/mm/dd"'), true);
 });
