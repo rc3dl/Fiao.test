@@ -71,7 +71,7 @@ export default function StoreNotebook() {
           </label>
           <label className="relative mt-4 block text-xs font-semibold" style={{ color: "#6B6357" }}>
             {t("Province or comarca")}
-            <select data-testid="store-province" value={draft.province} onChange={(e) => change("province", e.target.value)} className={`fiao-line mt-1 appearance-none font-bold ${language.startsWith("zh") ? "pr-6 text-sm tracking-tight" : "pr-8 text-base"}`}>
+            <select data-testid="store-province" value={draft.province} onChange={(e) => change("province", e.target.value)} className={`fiao-line mt-1 appearance-none font-bold ${language.startsWith("zh") ? "pr-5 text-[13px] leading-[1.4] tracking-tight" : "pr-8 text-base"}`}>
               <option value="">{t("Choose yours")}</option>
               {PROVINCES.map(({ name }) => <option key={name} value={name}>{getProvinceLabel(language, name)}</option>)}
             </select>
