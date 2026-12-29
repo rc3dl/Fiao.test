@@ -50,3 +50,8 @@ test("nota simplificada nombra correctamente los widgets de pantalla de inicio",
     assert.doesNotMatch(text, /桌面小工具/);
   }
 });
+
+test("la nota 1.0.11 usa los nombres exactos de los tres widgets en chino", () => {
+  assert.match(releaseNotes(release("1.0.11"), "zh-Hans"), /「快速记账」、「待收款项」和「今日概览」/);
+  assert.match(releaseNotes(release("1.0.11"), "zh-Hant-TW"), /「快速記帳」、「待收款項」和「今日概覽」/);
+});
