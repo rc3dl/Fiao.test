@@ -422,3 +422,8 @@ test("las etiquetas chinas de cobro y archivo describen correctamente la acción
   assert.match(translations["zh-Hans"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /让客户赊账/);
   assert.match(translations["zh-Hant-TW"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /讓客戶賒帳/);
 });
+
+test("el error del campo Province contempla también las comarcas panameñas", () => {
+  assert.match(translations["zh-Hans"].copy["Province is too long (maximum {count} characters)."], /省份或原住民自治区/);
+  assert.match(translations["zh-Hant-TW"].copy["Province is too long (maximum {count} characters)."], /省份或原住民自治區/);
+});
