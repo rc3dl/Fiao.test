@@ -199,6 +199,29 @@ test("exportación de informes en chino tradicional conserva etiquetas y saldos"
   assert.equal(reportSheets(tables)[2].rows[1][0].s, 6, "el Excel tradicional usa fecha año/mes/día");
 });
 
+test("el PDF usa fuentes CJK regionales para simplificado y tradicional", () => {
+  const anterior = globalThis.document;
+  const fuentes = [];
+  const contexto = {
+    font: "",
+    measureText(value) { fuentes.push(this.font); return { width: Array.from(value).length * 8 }; },
+    fillText() {},
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => contexto, toDataURL: () => "data:image/png;base64,AA==" }) };
+  try {
+    for (const [language, expected] of [["zh-Hans", "Noto Sans CJK SC"], ["zh-Hant-TW", "Noto Sans CJK TC"]]) {
+      fuentes.length = 0;
+      const tables = reportTables(named({ entries }), { language, store: "店铺名称" });
+      const doc = new jsPDF({ unit: "pt", format: "letter" });
+      doc.addImage = () => {};
+      drawReportPdf(doc, tables);
+      assert.ok(fuentes.some((font) => font.includes(expected)), language + ": selecciona la familia CJK correcta");
+    }
+  } finally {
+    if (anterior === undefined) delete globalThis.document;
+    else globalThis.document = anterior;
+  }
+});
 test("Excel calcula el ancho visual de columnas chinas y conserva las latinas", () => {
   const xml = new TextDecoder().decode(buildXlsx([{
     name: "Anchos",
