@@ -60,7 +60,7 @@ export default function Features({ demo }) {
               <li key={name} className="min-w-0 rounded-2xl p-3 text-center" style={{ backgroundColor: "var(--white)", boxShadow: `inset 0 0 0 1.5px ${low ? "var(--accent-text)" : "var(--border-cream)"}` }}>
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--warn-bg)" }}><ProductImage product={{ category }} /></span>
                 <span className="mt-2 block truncate text-sm font-semibold">{name}</span>
-                <span className="fiao-num block text-xs font-semibold" style={{ color: low ? "var(--accent-text)" : "var(--text-muted)" }}>{chinese ? (low ? (zhHans ? `剩余 ${stock}` : `剩餘 ${stock}`) : `${stock} ${zhHans ? "个" : "個"}`) : low ? (es ? `Quedan ${stock}` : `${stock} left`) : `${stock} ${es ? "unidades" : "units"}`}</span>
+                <span className="fiao-num block text-xs font-semibold" style={{ color: low ? "var(--accent-text)" : "var(--text-muted)" }}>{chinese ? (low ? (zhHans ? `剩余 ${stock}` : `剩餘 ${stock}`) : `${zhHans ? "库存：" : "庫存："}${stock}`) : low ? (es ? `Quedan ${stock}` : `${stock} left`) : `${stock} ${es ? "unidades" : "units"}`}</span>
               </li>
             );
           })}
