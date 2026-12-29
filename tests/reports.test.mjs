@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReport, presetRange, previousRange, percentages, percentChange, allowedClientIds, paginate, reportTables, MISMATCH, oldestRead } from "../src/lib/reports.js";
+import { buildReport, presetRange, previousRange, percentages, percentChange, allowedClientIds, paginate, reportTables, MISMATCH, oldestRead, longYmd } from "../src/lib/reports.js";
 import { drawReportPdf } from "../src/lib/reportPdf.js";
 import { reportSheets } from "../src/lib/reportSheets.js";
 import { buildXlsx } from "../src/lib/xlsxWriter.js";
@@ -194,4 +194,11 @@ test("exportación de informes en chino tradicional conserva etiquetas y saldos"
   const xml = new TextDecoder().decode(buildXlsx(reportSheets(tables)));
   assert.ok(xml.includes("店鋪營運報表"));
   assert.ok(xml.includes("交易明細"));
+});
+
+test("las fechas de los informes chinos usan año/mes/día sin cambiar español e inglés", () => {
+  assert.equal(longYmd("2026-12-25", "zh-CN"), "2026/12/25");
+  assert.equal(longYmd("2026-12-25", "zh-TW"), "2026/12/25");
+  assert.equal(longYmd("2026-12-25", "es-PA"), "25/12/2026");
+  assert.equal(longYmd("2026-12-25", "en-GB"), "25/12/2026");
 });
