@@ -74,7 +74,8 @@ test("los textos legales y recursos Android no mezclan caracteres exclusivos ent
 
 test("los términos chinos evitan repeticiones y expresiones calcadas", async () => {
   const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
-  assert.ok(terms.includes("你同意遵守本條款和适用法律") === false);
+  assert.ok(terms.includes("访问或使用本服务，即表示你同意遵守本条款和适用法律。"));
+  assert.ok(terms.includes("存取或使用本服務，即表示你同意遵守本條款及適用法律。"));
   assert.ok(terms.includes("FIA'O 可用來記錄客戶資料、賒帳與收款"));
   assert.ok(terms.includes("你無權管理的資訊"));
   assert.ok(terms.includes("你无权管理的信息"));
