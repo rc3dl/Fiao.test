@@ -37,7 +37,7 @@ export function reportSheets(tables) {
       landscape: true,
       rows: [
         head(text.heads),
-        ...tables.rows.map((r) => [dateCell(r.date), r.name, r.type, r.description, amount(r.credit), amount(r.payment), dateCell(r.due), r.status]),
+        ...tables.rows.map((r) => [dateCell(r.date, tables.locale), r.name, r.type, r.description, amount(r.credit), amount(r.payment), dateCell(r.due, tables.locale), r.status]),
       ],
     },
   ];
