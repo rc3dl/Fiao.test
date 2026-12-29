@@ -22,7 +22,7 @@ const startEntries = (language) => {
   const traditional = language === "zh-Hant-TW";
   return [
   entry("m2", "marisol", "pago", 5, 1),
-  entry("m1", "marisol", "fiado", 10.95, 3, simplified ? "大米 5 磅、牛奶 2" : traditional ? "白米 5 磅、牛奶 2" : es ? "Arroz 5 lb, leche 2" : "Rice 5 lb, milk 2"),
+  entry("m1", "marisol", "fiado", 10.95, 3, simplified ? "大米 5 磅、牛奶 2 瓶" : traditional ? "白米 5 磅、牛奶 2 瓶" : es ? "Arroz 5 lb, leche 2" : "Rice 5 lb, milk 2"),
   entry("p1", "pedro", "pago", 12.5, 4),
   entry("m0", "marisol", "fiado", 4.2, 9, simplified ? "面包和鸡蛋" : traditional ? "麵包和雞蛋" : es ? "Pan y huevos" : "Bread and eggs"),
   entry("a1", "ana", "fiado", 27.4, 6),
