@@ -35,3 +35,10 @@ test("el widget de resumen de hoy usa el mismo nombre chino que las notas de ver
   assert.match(hans, /name="widget_dia_nombre">今日概览</);
   assert.match(hant, /name="widget_dia_nombre">今日概覽</);
 });
+
+test("los errores de instalación tradicional usan frases naturales en taiwanés", async () => {
+  const xml = await readFile(new URL("../android/app/src/main/res/values-b+zh+Hant+TW/strings.xml", import.meta.url), "utf8");
+  assert.match(xml, /此版本需要較新版的 Android 系統。/);
+  assert.match(xml, /此檔案的版本並未高於目前版本，因此不會安裝。/);
+  assert.doesNotMatch(xml, /此版本需要較新版本/);
+});
