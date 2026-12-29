@@ -223,3 +223,25 @@ test("la constancia de pago está localizada en ambos chinos", () => {
   assert.ok(hans.includes("支付的款项 B/. 5.00 已收到。尚欠金额：B/. 2.00"));
   assert.ok(hant.includes("支付的款項 B/. 5.00 已收到。目前無欠款"));
 });
+
+
+test("el estado de cuenta chino limita descripciones largas sin exceder el enlace de WhatsApp", () => {
+  const entries = Array.from({ length: 5 }, (_, index) => ({
+    id: String(index),
+    kind: "fiado",
+    amount: 1,
+    created_at: `2026-11-0${index + 1}T15:00:00Z`,
+    description: "客户说明".repeat(20),
+  }));
+  const message = accountText({
+    name: "Li Wen",
+    balance: 5,
+    entries,
+    store: "本店",
+    language: "zh-Hans",
+    locale: "zh-CN",
+  });
+  const link = waLink("6000-0001", message);
+  assert.ok(message.includes("客户说明"), "conserva el contenido de las descripciones");
+  assert.ok(link.length < 2500, `el enlace conserva un tamaño manejable: ${link.length}`);
+});
