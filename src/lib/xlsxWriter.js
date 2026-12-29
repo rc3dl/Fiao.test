@@ -10,6 +10,23 @@ export const dateCell = (ymd, locale = "") => (ymd ? {
   s: locale === "zh-CN" || locale === "zh-TW" ? S.dateYmd : S.date,
 } : null);
 
+// Excel calcula el ancho de columna en unidades de caracteres latinos. Los ideogramas CJK
+// y los caracteres de ancho completo ocupan aproximadamente dos unidades visuales.
+function displayWidth(value) {
+  return Array.from(String(value ?? "")).reduce((width, character) => {
+    const cp = character.codePointAt(0);
+    if (cp === 0x200d || (cp >= 0xfe00 && cp <= 0xfe0f) || (cp >= 0x0300 && cp <= 0x036f)) return width;
+    const wide =
+      (cp >= 0x1100 && cp <= 0x115f) || cp === 0x2329 || cp === 0x232a ||
+      (cp >= 0x2e80 && cp <= 0xa4cf && cp !== 0x303f) ||
+      (cp >= 0xac00 && cp <= 0xd7a3) || (cp >= 0xf900 && cp <= 0xfaff) ||
+      (cp >= 0xfe10 && cp <= 0xfe19) || (cp >= 0xfe30 && cp <= 0xfe6f) ||
+      (cp >= 0xff01 && cp <= 0xff60) || (cp >= 0xffe0 && cp <= 0xffe6) ||
+      (cp >= 0x1f300 && cp <= 0x1faff) || (cp >= 0x20000 && cp <= 0x3fffd);
+    return width + (wide ? 2 : 1);
+  }, 0);
+}
+
 const encoder = new TextEncoder();
 
 // --- ZIP (sin compresión) ---------------------------------------------------
@@ -129,7 +146,7 @@ function sheetXml({ rows, table = false, landscape = false }) {
   rows.forEach((row) =>
     row.forEach((cell, c) => {
       const v = cell && typeof cell === "object" ? cell.v : cell;
-      const len = typeof v === "number" ? v.toFixed(2).length + 3 : String(v ?? "").length;
+      const len = typeof v === "number" ? v.toFixed(2).length + 3 : displayWidth(v);
       widths[c] = Math.max(widths[c] || 0, len);
     })
   );
