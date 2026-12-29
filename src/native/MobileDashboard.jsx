@@ -35,7 +35,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
       <div data-tour="dash-stats" className="mt-4">
         <section className="fiao-hero fiao-stitch" style={card}>
           <p className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{t("Outstanding Debt")}</p>
-          <p className={`mt-1.5 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "Poppins" }}>
+          <p className={`mt-1.5 font-extrabold leading-none ${query.isPending ? "fiao-skeleton" : ""}`} style={{ fontSize: "clamp(1.7rem, 8.6vw, 2.4rem)", color: "var(--text)", fontFamily: "var(--font-display)" }}>
             <span className="fiao-marker">{waiting ? "—" : money(overview.outstanding)}</span>
           </p>
           {owed && <div className="mt-4"><OwedBar total={overview.outstanding} overdue={overview.overdue} /></div>}
@@ -67,7 +67,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           {/* A quién cobrar: los mismos grupos y renglones que en la web */}
           <div data-tour="dash-collect" className="mt-5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-2.5 px-1">
-              <h2 className="text-white font-bold text-lg" style={{ fontFamily: "Poppins" }}>{t(collectTitle(groups))}</h2>
+              <h2 className="text-white font-bold text-lg" style={{ fontFamily: "var(--font-heading)" }}>{t(collectTitle(groups))}</h2>
               <Link to="/clients" className="fiao-more text-sm font-semibold flex items-center gap-1 text-white/90">
                 {t("All clients")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -120,7 +120,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           {/* Actividad reciente */}
           <div data-tour="dash-activity" className="mt-7 rounded-3xl p-4" style={card}>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-bold text-lg" style={{ color: "var(--text)", fontFamily: "Poppins" }}>{t("Recent activity")}</h2>
+              <h2 className="font-bold text-lg" style={{ color: "var(--text)", fontFamily: "var(--font-heading)" }}>{t("Recent activity")}</h2>
               <Link to="/credit" className="fiao-more text-sm font-semibold flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
                 {t("Debts & payments")} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
