@@ -181,7 +181,7 @@ test("exportación de informes en chino conserva saldos, nombres y descripciones
   assert.ok(xml.includes("店铺经营报表"));
   assert.ok(xml.includes("交易明细"));
   assert.equal(reportSheets(tables)[2].rows[1][0].s, 6, "el Excel simplificado usa fecha año/mes/día");
-  assert.equal(reportSheets(tables)[2].rows[1][0].s, 6, "el PDF/Excel tradicional usa fecha año/mes/día");
+
 });
 
 test("exportación de informes en chino tradicional conserva etiquetas y saldos", () => {
@@ -196,6 +196,7 @@ test("exportación de informes en chino tradicional conserva etiquetas y saldos"
   const xml = new TextDecoder().decode(buildXlsx(reportSheets(tables)));
   assert.ok(xml.includes("店鋪營運報表"));
   assert.ok(xml.includes("交易明細"));
+  assert.equal(reportSheets(tables)[2].rows[1][0].s, 6, "el Excel tradicional usa fecha año/mes/día");
 });
 
 test("las fechas de los informes chinos usan año/mes/día sin cambiar español e inglés", () => {
