@@ -57,3 +57,10 @@ test("el historial de sincronización distingue correctamente los registros arch
   assert.equal(describeOp({ type: "product.archive", payload: { name: "Rice" } }, "zh-Hans"), "已移除商品：Rice");
   assert.equal(describeOp({ type: "product.archive", payload: { name: "Rice" } }, "zh-Hant-TW"), "已移除商品：Rice");
 });
+
+test("las descripciones de crédito y recordatorio son frases naturales en ambos chinos", () => {
+  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hans", money), "登记赊账：12.50");
+  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hant-TW", money), "登記賒帳：12.50");
+  assert.equal(describeOp({ type: "reminder.log", payload: { name: "Li Wen" } }, "zh-Hans"), "已打开 WhatsApp，准备发送提醒：Li Wen");
+  assert.equal(describeOp({ type: "reminder.log", payload: { name: "Li Wen" } }, "zh-Hant-TW"), "已開啟 WhatsApp，準備傳送提醒：Li Wen");
+});
