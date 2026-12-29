@@ -14,6 +14,6 @@ test("las cinco FAQ de contacto están completas en ambos locales chinos", () =>
 });
 
 test("la FAQ nombra el bloqueo de crédito con el mismo término que la interfaz", () => {
-  assert.match(CONTACT_FAQ_ZH_HANS.map((item) => item.a).join("\\n"), /超額赊帳|超额赊账拦截/);
+  assert.match(CONTACT_FAQ_ZH_HANS.map((item) => item.a).join("\\n"), /超额赊账拦截/);
   assert.match(CONTACT_FAQ_ZH_HANT_TW.map((item) => item.a).join("\\n"), /超額賒帳攔截/);
 });
