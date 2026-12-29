@@ -29,6 +29,6 @@ test("la terminología de privacidad sobre perfiles publicitarios y control de d
   assert.match(hans, /广告画像/);
   assert.match(hant, /廣告輪廓/);
   assert.doesNotMatch(hant, /廣告檔案/);
-  assert.match(hant, /資料列層級安全策略/);
+  assert.match(hant, /資料列安全原則/);
   assert.match(hant, /資料擁有者/);
 });
