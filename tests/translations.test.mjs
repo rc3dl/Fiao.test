@@ -444,3 +444,10 @@ test("los formularios tradicionales usan 留空 para un campo sin valor", () => 
   assert.match(translations["zh-Hant-TW"].copy["Credit limit (B/.) — empty = use your default"], /留空/);
   assert.doesNotMatch(translations["zh-Hant-TW"].copy["Credit limit (B/.) — empty = use your default"], /留白/);
 });
+test("los estilos tipográficos de cifras y hojas respetan el fallback regional chino", async () => {
+  const css = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
+  assert.match(css, /html\[lang="zh-Hans"\][\s\S]*?Noto Sans CJK SC/);
+  assert.match(css, /html\[lang="zh-Hant-TW"\][\s\S]*?Noto Sans CJK TC/);
+  assert.match(css, /\.fiao-num:not\([^)]*\)\s*\{\s*font-family:\s*"FIAO Cifras",\s*var\(--font-body\)/);
+  assert.match(css, /\.fiao-sheet-title\s*\{\s*font-family:\s*var\(--font-heading\)/);
+});
