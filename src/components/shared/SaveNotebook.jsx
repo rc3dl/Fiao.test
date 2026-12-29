@@ -8,7 +8,7 @@ import { cardStyle, muted, yellowButton } from "@/components/shared/styles";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { money } from "@/lib/credit";
-import { notebookSheets } from "@/lib/notebook";
+import { notebookFileName, notebookSheets } from "@/lib/notebook";
 import { exportNotebook } from "@/lib/reportExport";
 import { shareFile } from "@/native/bridge";
 import { IS_NATIVE } from "@/native/useIsNative";
@@ -22,7 +22,7 @@ export default function SaveNotebook({ className = "" }) {
   const save = useMutation({
     mutationFn: async () => {
       const { sheets, total, today } = notebookSheets({ ...(await fetchNotebook()), store: user?.store_name, language, t, phones });
-      const name = `fiao-libreta-${today}.xlsx`;
+      const name = notebookFileName(language, today);
       await exportNotebook(sheets, name, IS_NATIVE ? shareFile : undefined).catch((error) => {
         console.error("Notebook export failed:", error);
         throw new Error("Could not create the file. Try again.");
