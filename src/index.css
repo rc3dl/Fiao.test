@@ -43,6 +43,19 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+
+/* Poppins solo incluye glifos latinos; el chino usa una fuente de sistema adecuada a cada escritura. */
+html[lang="zh-Hans"] {
+  --font-heading: "Poppins", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Poppins", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+}
+html[lang="zh-Hant-TW"] {
+  --font-heading: "Poppins", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Poppins", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+}
+
   .dark {
     --background: 17 15% 9%;
     --foreground: 38 48% 90%;
