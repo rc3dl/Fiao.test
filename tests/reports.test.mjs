@@ -181,3 +181,17 @@ test("exportación de informes en chino conserva saldos, nombres y descripciones
   assert.ok(xml.includes("店铺经营报表"));
   assert.ok(xml.includes("交易明细"));
 });
+
+test("exportación de informes en chino tradicional conserva etiquetas y saldos", () => {
+  const tables = reportTables(named({ entries }), { language: "zh-Hant-TW", store: "Minisúper Sol", now: new Date("2026-11-15T02:00:00Z") });
+  assert.equal(tables.text.title, "店鋪營運報表");
+  assert.equal(tables.text.status.Pending, "待收款");
+  assert.equal(tables.text.status.Overdue, "已逾期");
+  assert.ok(tables.owedTitle.includes("待收欠款"));
+  assert.ok(tables.rows.some((row) => row.description === "收款"));
+  assert.equal(tables.rows.reduce((sum, row) => sum + (row.credit || 0), 0), 25);
+  assert.equal(tables.rows.reduce((sum, row) => sum + (row.payment || 0), 0), 5);
+  const xml = new TextDecoder().decode(buildXlsx(reportSheets(tables)));
+  assert.ok(xml.includes("店鋪營運報表"));
+  assert.ok(xml.includes("交易明細"));
+});
