@@ -59,8 +59,8 @@
     <string name="err_huella">檔案與 FIA\'O 發布的版本不一致，因此不會安裝。</string>
     <string name="err_paquete">此檔案並非 FIA\'O 的應用程式，因此不會安裝。</string>
     <string name="err_firma">此檔案沒有 FIA\'O 的簽章，因此不會安裝。</string>
-    <string name="err_version">此檔案的版本並不比目前版本新。</string>
-    <string name="err_android">此版本需要較新版本的 Android 系統。</string>
+    <string name="err_version">此檔案的版本並未高於目前版本，因此不會安裝。</string>
+    <string name="err_android">此版本需要較新版的 Android 系統。</string>
     <string name="err_instalar">Android 無法安裝更新。請再試一次。</string>
     <string name="err_bloqueada">這支手機不允許安裝此更新。</string>
 </resources>
