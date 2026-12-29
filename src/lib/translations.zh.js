@@ -822,7 +822,7 @@ export const zhHantTW = {
     "New client": "新增客戶",
     "Name *": "姓名 *",
     "Phone (for WhatsApp reminders)": "電話號碼（用於 WhatsApp 付款提醒）",
-    "Credit limit (B/.) — empty = use your default": "賒帳額度（B/.）；留白則使用預設額度",
+    "Credit limit (B/.) — empty = use your default": "賒帳額度（B/.）；留空則使用預設額度",
     "Saving...": "正在儲存…",
     "Add client": "新增客戶",
     "Save changes": "儲存變更",
