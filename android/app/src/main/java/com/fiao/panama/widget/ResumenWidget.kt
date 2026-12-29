@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.LocaleList
 import android.text.format.DateFormat
 import android.util.Log
 import android.util.TypedValue
@@ -175,13 +176,13 @@ private fun Tarjeta(resumen: Resumen?, ocultas: Boolean) {
                     Text(titulo, style = TextStyle(color(if (vieja) R.color.fiao_acento else R.color.fiao_texto_suave), if (linea) 11.sp else 13.sp, FontWeight.Medium), maxLines = 1)
                 }
                 if (ancho && !linea) Spacer(GlanceModifier.height(4.dp))
-                if (linea || ancho) Cifra(cifra, cuerpo, sitio)
+                if (linea || ancho) Cifra(cifra, cuerpo, sitio, idioma = resumen.idioma)
             }
             if (!linea) {
                 Ojo(resumen.idioma, ocultas, ancho)
             }
         }
-        if (!linea && !ancho) Cifra(cifra, cuerpo, sitio)
+        if (!linea && !ancho) Cifra(cifra, cuerpo, sitio, idioma = resumen.idioma)
 
         if (linea) return@Column
 
@@ -231,12 +232,14 @@ internal fun fuenteParaCifra(context: Context, texto: String, letra: Int): Typef
 }
 
 @Composable
-internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color.fiao_texto, tope: Float = Float.MAX_VALUE, letra: Int = R.font.poppins_negrita, nombre: String = texto) {
+internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color.fiao_texto, tope: Float = Float.MAX_VALUE, letra: Int = R.font.poppins_negrita, nombre: String = texto, idioma: String? = null) {
     val context = LocalContext.current
     val pantalla = context.resources.displayMetrics
     val pincel = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
         color = Color.WHITE
         typeface = fuenteParaCifra(context, texto, letra)
+        val tag = when (idioma) { "zh-Hans" -> "zh-CN"; "zh-Hant-TW" -> "zh-TW"; "en" -> "en-PA"; else -> "es-PA" }
+        textLocales = LocaleList.forLanguageTags(tag)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla).coerceAtMost(cuerpo * tope * pantalla.density)
     }
     val cabe = sitio.value * pantalla.density
