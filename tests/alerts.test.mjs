@@ -53,3 +53,13 @@ test("las alertas chinas localizan también las libras y las unidades por pieza"
   assert.ok(hant[0].detail.includes("剩餘 1 件"));
   assert.ok(hant[1].detail.includes("剩餘 2 磅"));
 });
+
+test("las alertas chinas describen el mínimo como umbral de aviso", () => {
+  const data = { clients: [], lowStock: [{ id: "p", name: "Rice", unit: "unit", stock: 2, min_stock: 5 }] };
+  const hans = alerts.buildAlerts(data, "zh-Hans")[0];
+  const hant = alerts.buildAlerts(data, "zh-Hant-TW")[0];
+  assert.ok(hans.detail.includes("（提醒阈值：5）"));
+  assert.ok(hant.detail.includes("（提醒門檻：5）"));
+  assert.doesNotMatch(hans.detail, /低于 5 时提醒/);
+  assert.doesNotMatch(hant.detail, /低於 5 時提醒/);
+});
