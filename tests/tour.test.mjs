@@ -47,3 +47,8 @@ test("el tutorial tradicional usa 留空 para los campos que se dejan vacíos", 
     assert.doesNotMatch(step.body, /留白/);
   }
 });
+
+test("el tutorial tradicional usa 紀錄 como sustantivo para el historial", () => {
+  const step = localizeTourStep(TOUR_STEPS.find((item) => item.id === "credit-fix"), "zh-Hant-TW");
+  assert.equal(step.title, "如果紀錄有誤");
+});
