@@ -48,6 +48,6 @@ test("la política tradicional distingue datos personales y usa terminología ta
   assert.match(first, /建立帳戶並經營店鋪的使用者/);
   assert.match(first, /客戶資料/);
   assert.match(sharing, /使用者的個人資料/);
-  assert.match(security, /資料列層級安全性/);
+  assert.match(security, /資料列安全原則/);
   assert.doesNotMatch(sharing, /個人資訊/);
 });
