@@ -29,3 +29,8 @@ test("la portada describe como diarios los recordatorios Android en ambos chinos
   assert.equal(getLandingCopy("zh-Hans").androidPoints[2].title, "每日提醒");
   assert.equal(getLandingCopy("zh-Hant-TW").androidPoints[2].title, "每日提醒");
 });
+
+test("la FAQ de la portada usa el nombre exacto del bloqueo de crédito", () => {
+  assert.match(getLandingCopy("zh-Hans").faqs[4].a, /超额赊账拦截/);
+  assert.match(getLandingCopy("zh-Hant-TW").faqs[4].a, /超額賒帳攔截/);
+});
