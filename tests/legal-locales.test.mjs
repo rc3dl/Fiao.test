@@ -19,3 +19,9 @@ test("Términos conserva diez secciones por variante china", async () => {
   const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
   assert.equal((terms.match(/"heading":/g) || []).length, 20);
 });
+
+test("los términos en chino tradicional no mezclan la forma simplificada de 准", async () => {
+  const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
+  assert.ok(terms.includes("你獲準管理"));
+  assert.ok(!terms.includes("你獲准管理"));
+});
