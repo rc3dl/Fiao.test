@@ -7,7 +7,7 @@ const OPTIONS = [
   { value: "zh-Hant-TW", label: "繁體中文（台灣）" },
 ];
 
-export default function LanguageButton({ className = "" }) {
+export default function LanguageButton({ className = "", compact = false }) {
   const { language, setLanguage, t } = useLanguage();
   return (
     <select
@@ -28,7 +28,7 @@ export default function LanguageButton({ className = "" }) {
           value={option.value}
           style={{ backgroundColor: "var(--surface)", color: "var(--text)" }}
         >
-          {option.label}
+          {compact && option.value === "zh-Hant-TW" ? "繁體中文" : option.label}
         </option>
       ))}
     </select>
