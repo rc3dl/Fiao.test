@@ -199,6 +199,16 @@ test("exportación de informes en chino tradicional conserva etiquetas y saldos"
   assert.equal(reportSheets(tables)[2].rows[1][0].s, 6, "el Excel tradicional usa fecha año/mes/día");
 });
 
+test("Excel calcula el ancho visual de columnas chinas y conserva las latinas", () => {
+  const xml = new TextDecoder().decode(buildXlsx([{
+    name: "Anchos",
+    rows: [["Name", "客户姓名及地址"], ["A customer name", "陈美玲"]],
+  }]));
+  const widths = [...xml.matchAll(/<col min="(\\d+)" max="(\\d+)" width="([\\d.]+)"/g)]
+    .map((match) => Number(match[3]));
+  assert.deepEqual(widths, [17, 16], "las columnas CJK cuentan dos unidades por ideograma; las latinas mantienen su ancho");
+});
+
 test("las fechas de los informes chinos usan año/mes/día sin cambiar español e inglés", () => {
   assert.equal(longYmd("2026-12-25", "zh-CN"), "2026/12/25");
   assert.equal(longYmd("2026-12-25", "zh-TW"), "2026/12/25");
