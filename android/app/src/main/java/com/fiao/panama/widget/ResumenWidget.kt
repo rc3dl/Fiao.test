@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.text.format.DateFormat
 import android.util.Log
 import android.util.TypedValue
@@ -219,13 +220,23 @@ internal fun Ojo(idioma: String, ocultas: Boolean, ancho: Boolean) {
  * La cifra con la letra de FIA'O. Glance solo sabe usar la del sistema, así que se dibuja y el lanzador le pone el color.
  * Crece con el tamaño de letra del teléfono y, si no cabe, encoge antes que cortarse. TalkBack lee el texto.
  */
+/** Poppins se empaqueta en subconjunto latino; los textos CJK usan la familia del sistema y su fallback completo. */
+internal fun fuenteParaCifra(context: Context, texto: String, letra: Int): Typeface {
+    if (texto.any { it.code > 0x024F }) {
+        val familia = if (letra == R.font.poppins_media) "sans-serif-medium" else "sans-serif"
+        val estilo = if (letra == R.font.poppins_media) Typeface.NORMAL else Typeface.BOLD
+        return Typeface.create(familia, estilo)
+    }
+    return ResourcesCompat.getFont(context, letra) ?: Typeface.DEFAULT
+}
+
 @Composable
 internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color.fiao_texto, tope: Float = Float.MAX_VALUE, letra: Int = R.font.poppins_negrita, nombre: String = texto) {
     val context = LocalContext.current
     val pantalla = context.resources.displayMetrics
     val pincel = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
         color = Color.WHITE
-        typeface = ResourcesCompat.getFont(context, letra)
+        typeface = fuenteParaCifra(context, texto, letra)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla).coerceAtMost(cuerpo * tope * pantalla.density)
     }
     val cabe = sitio.value * pantalla.density
