@@ -50,3 +50,10 @@ test("los valores de conflicto se muestran localizados y los objetos se serializ
   assert.equal(formatConflictValue(null), "—");
   assert.equal(formatConflictValue({ auto_block: true }), '{"auto_block":true}');
 });
+
+test("el historial de sincronización distingue correctamente los registros archivados o retirados en chino", () => {
+  assert.equal(describeOp({ type: "client.archive", payload: { name: "Li Wen" } }, "zh-Hans"), "已归档客户：Li Wen");
+  assert.equal(describeOp({ type: "client.archive", payload: { name: "Li Wen" } }, "zh-Hant-TW"), "已封存客戶：Li Wen");
+  assert.equal(describeOp({ type: "product.archive", payload: { name: "Rice" } }, "zh-Hans"), "已移除商品：Rice");
+  assert.equal(describeOp({ type: "product.archive", payload: { name: "Rice" } }, "zh-Hant-TW"), "已移除商品：Rice");
+});
