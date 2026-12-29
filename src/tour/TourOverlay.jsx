@@ -471,7 +471,7 @@ export default function TourOverlay({ step, index, total, pathname, language = "
           </button>
         </div>
 
-        <h2 id="fiao-tour-title" style={{ margin: "0 0 8px", fontSize: 19, lineHeight: 1.25, fontWeight: 700, fontFamily: "Poppins, system-ui, sans-serif", color: "var(--text, #2D2926)" }}>
+        <h2 id="fiao-tour-title" style={{ margin: "0 0 8px", fontSize: 19, lineHeight: 1.25, fontWeight: 700, fontFamily: "var(--font-heading)", color: "var(--text, #2D2926)" }}>
           {content.title}
         </h2>
 
