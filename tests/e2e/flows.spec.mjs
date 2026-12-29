@@ -518,7 +518,13 @@ test("la navegación web móvil en chino no se sale de pantalla ni recorta opcio
       expect(selectBox.x, language).toBeGreaterThanOrEqual(0);
       expect(selectBox.x + selectBox.width, language).toBeLessThanOrEqual(width + 1);
 
-      await page.locator('button[data-tour="nav-menu"]').click();
+      const menuButton = page.locator('button[data-tour="nav-menu"]');
+      const menuButtonBox = await menuButton.boundingBox();
+      const menuButtonLabel = width + "px " + language + ": botón de menú";
+      expect(menuButtonBox, menuButtonLabel).not.toBeNull();
+      expect(menuButtonBox.x, menuButtonLabel).toBeGreaterThanOrEqual(0);
+      expect(menuButtonBox.x + menuButtonBox.width, menuButtonLabel).toBeLessThanOrEqual(width + 1);
+      await menuButton.click();
       for (const path of ["/credit", "/products", "/clients", "/reports", "/contact", "/profile"]) {
         const link = page.locator(`header a[href="${path}"]:visible`).last();
         await expect(link, `${width}px ${language} ${path}`).toBeVisible();
