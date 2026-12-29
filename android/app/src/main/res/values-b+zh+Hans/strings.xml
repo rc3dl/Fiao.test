@@ -6,7 +6,7 @@
     <string name="widget_anotar_descripcion">快捷登记赊账或收款，不显示金额。</string>
     <string name="widget_cobrar_nombre">待收款项</string>
     <string name="widget_cobrar_descripcion">显示逾期客户人数及逾期欠款总额，不显示姓名。</string>
-    <string name="widget_dia_nombre">今日经营</string>
+    <string name="widget_dia_nombre">今日概览</string>
     <string name="widget_dia_descripcion">今日收款金额和赊账金额。</string>
     <string name="w_por_cobrar">待收款项</string>
     <string name="w_nadie_atrasado">没有逾期客户</string>
