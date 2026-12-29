@@ -17,3 +17,9 @@ test("la FAQ nombra el bloqueo de crédito con el mismo término que la interfaz
   assert.match(CONTACT_FAQ_ZH_HANS.map((item) => item.a).join("\\n"), /超额赊账拦截/);
   assert.match(CONTACT_FAQ_ZH_HANT_TW.map((item) => item.a).join("\\n"), /超額賒帳攔截/);
 });
+
+test("la FAQ tradicional usa una expresión natural para indicar que no hace falta formación", () => {
+  const answer = CONTACT_FAQ_ZH_HANT_TW[1].a;
+  assert.match(answer, /不需要特別訓練/);
+  assert.doesNotMatch(answer, /無需培訓/);
+});
