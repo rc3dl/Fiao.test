@@ -138,7 +138,7 @@ export default function Navbar() {
         </nav>
 
         {open && isAuthenticated && (
-          <div className="mx-auto mt-2 flex max-w-6xl flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl p-3 lg:hidden" style={{ backgroundColor: "var(--navbar-pill)" }}>
+          <div className="mx-auto mt-2 flex w-full min-w-0 max-w-6xl flex-col gap-1.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-3xl p-3 lg:hidden" style={{ backgroundColor: "var(--navbar-pill)" }}>
             {NAV_ITEMS.map((item) => {
               const target = item.key === "home" ? homePath : item.path;
               const active = location.pathname === target;
@@ -148,14 +148,14 @@ export default function Navbar() {
                   to={target}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-full px-4 py-3 text-center text-sm font-semibold ${active ? "bg-[#F9D103] text-[#2D2926]" : "text-white hover:bg-white/10"}`}
+                  className={`min-w-0 w-full rounded-full px-4 py-3 text-center text-sm font-semibold [overflow-wrap:anywhere] ${active ? "bg-[#F9D103] text-[#2D2926]" : "text-white hover:bg-white/10"}`}
                 >
                   {t("nav." + item.key)}
                 </Link>
               );
             })}
 
-            <Link to="/profile" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">
+            <Link to="/profile" onClick={() => setOpen(false)} className="flex min-w-0 w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white hover:bg-white/10 [overflow-wrap:anywhere]">
               <UserCircle className="h-4 w-4" />{t("nav.profile")}
             </Link>
             <TourMobileItems onDone={() => setOpen(false)} />
