@@ -198,7 +198,7 @@ export function drawReportPdf(doc, tables, logo = null) {
     ],
     rows: tables.rows.map((r) => ({
       cells: [
-        longYmd(r.date), r.name, r.description,
+        longYmd(r.date, tables.locale), r.name, r.description,
         r.status, r.credit === null ? "" : money(r.credit), r.payment === null ? "" : money(r.payment),
       ],
       colors: [MUTED, INK, INK, r.overdue ? RED : MUTED, INK, "#166534"],
