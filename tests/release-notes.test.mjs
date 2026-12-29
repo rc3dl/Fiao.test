@@ -55,3 +55,8 @@ test("la nota 1.0.11 usa los nombres exactos de los tres widgets en chino", () =
   assert.match(releaseNotes(release("1.0.11"), "zh-Hans"), /「快速记账」、「待收款项」和「今日概览」/);
   assert.match(releaseNotes(release("1.0.11"), "zh-Hant-TW"), /「快速記帳」、「待收款項」和「今日概覽」/);
 });
+
+test("la nota tradicional usa una redacción más natural para la página de inicio", () => {
+  assert.match(releaseNotes(release("1.0.10"), "zh-Hant-TW"), /更清晰的首頁與歷史紀錄/);
+  assert.doesNotMatch(releaseNotes(release("1.0.10"), "zh-Hant-TW"), /更清楚的首頁和歷史紀錄/);
+});
