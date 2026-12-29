@@ -88,7 +88,7 @@ export default function Navbar() {
               </div>
 
               <div className="hidden items-center gap-2 lg:flex">
-                <LanguageButton compact className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
+                <LanguageButton className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
                 <NotificationBell />
                 <TourButton />
                 <button data-tour="theme-toggle" type="button" onClick={toggleTheme} className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/10" aria-label={t("nav.toggleTheme")}>
