@@ -558,12 +558,12 @@ test("la portada muestra provincias en chino, conserva valores y evita recortar 
       const style = getComputedStyle(element);
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
-      context.font = \`\${style.fontWeight} \${style.fontSize} \${style.fontFamily}\`;
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const textWidth = context.measureText(element.selectedOptions[0].textContent).width;
       const availableWidth = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       return { textWidth, availableWidth };
     });
-    expect(width.textWidth, \`\${locale}: texto seleccionado de provincia\`).toBeLessThanOrEqual(width.availableWidth);
+    expect(width.textWidth, `${locale}: texto seleccionado de provincia`).toBeLessThanOrEqual(width.availableWidth);
   }
 });
 
