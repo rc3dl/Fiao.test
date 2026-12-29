@@ -536,8 +536,8 @@ test("la navegación web móvil en chino no se sale de pantalla ni recorta opcio
   }
 });
 
-test("la portada muestra provincias y comarcas en chino y conserva sus valores originales", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+test("la portada muestra provincias en chino, conserva valores y evita recortar el nombre más largo", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/");
   const language = page.locator('[data-testid="language-select"]:visible').first();
   const provinces = page.locator('[data-testid="store-province"]');
@@ -551,8 +551,19 @@ test("la portada muestra provincias y comarcas en chino y conserva sus valores o
     expect(options.every((item) => /\p{Script=Han}/u.test(item.label))).toBe(true);
     const chiriqui = options.find((item) => item.value === "Chiriquí");
     expect(chiriqui.label).toBe("奇里基省");
-    await provinces.selectOption("Chiriquí");
-    await expect(provinces).toHaveValue("Chiriquí");
+
+    await provinces.selectOption("Ngäbe-Buglé");
+    await expect(provinces).toHaveValue("Ngäbe-Buglé");
+    const width = await provinces.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      context.font = \`\${style.fontWeight} \${style.fontSize} \${style.fontFamily}\`;
+      const textWidth = context.measureText(element.selectedOptions[0].textContent).width;
+      const availableWidth = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return { textWidth, availableWidth };
+    });
+    expect(width.textWidth, \`\${locale}: texto seleccionado de provincia\`).toBeLessThanOrEqual(width.availableWidth);
   }
 });
 
