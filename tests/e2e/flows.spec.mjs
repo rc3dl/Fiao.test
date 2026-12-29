@@ -548,7 +548,7 @@ test("la portada muestra provincias y comarcas en chino y conserva sus valores o
       items.filter((item) => item.value).map((item) => ({ value: item.value, label: item.textContent.trim() })),
     );
     expect(options).toHaveLength(13);
-    expect(options.every((item) => /\\p{Script=Han}/u.test(item.label))).toBe(true);
+    expect(options.every((item) => /\p{Script=Han}/u.test(item.label))).toBe(true);
     const chiriqui = options.find((item) => item.value === "Chiriquí");
     expect(chiriqui.label).toBe("奇里基省");
     await provinces.selectOption("Chiriquí");

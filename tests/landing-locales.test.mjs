@@ -40,7 +40,7 @@ test("las provincias y comarcas de la portada se traducen sin cambiar sus valore
   for (const language of ["zh-Hans", "zh-Hant-TW"]) {
     const labels = PROVINCES.map(({ name }) => getProvinceLabel(language, name));
     assert.equal(labels.length, 13);
-    assert.ok(labels.every((label) => /\\p{Script=Han}/u.test(label)));
+    assert.ok(labels.every((label) => /\p{Script=Han}/u.test(label)));
     assert.ok(labels.every((label, index) => label !== PROVINCES[index].name));
   }
   assert.equal(getProvinceLabel("zh-Hans", "Chiriquí"), "奇里基省");
