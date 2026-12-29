@@ -123,18 +123,18 @@ private fun Cobrar(resumen: Resumen?, ocultas: Boolean) {
         // En el tamaño ancho y bajo la fecha sube al título: es lo que no puede faltar.
         Titulo(if (!ancho) null else if (alto) textos.getString(R.string.w_por_cobrar) else pie(context, resumen, hora = resumen.sinSubir == 0), resumen.idioma, ocultas)
         if (ocultas) {
-            Ajustado("••", 24f, nombre = textos.getString(R.string.w_ocultas))
+            Ajustado("••", 24f, nombre = textos.getString(R.string.w_ocultas), idioma = resumen.idioma)
         } else if (dia.atrasados == 0) {
-            Ajustado(textos.getString(R.string.w_nadie_atrasado), if (ancho) 20f else 16f, R.color.fiao_ok)
+            Ajustado(textos.getString(R.string.w_nadie_atrasado), if (ancho) 20f else 16f, R.color.fiao_ok, idioma = resumen.idioma)
         } else {
             // "3 atrasados": el número manda y la palabra lo explica.
-            Ajustado(textos.getQuantityString(R.plurals.w_atrasados, dia.atrasados, dia.atrasados), if (alto) 26f else 24f, R.color.fiao_acento)
+            Ajustado(textos.getQuantityString(R.plurals.w_atrasados, dia.atrasados, dia.atrasados), if (alto) 26f else 24f, R.color.fiao_acento, idioma = resumen.idioma)
             Aire()
-            Ajustado(textos.getString(R.string.w_vencido, balboas(resumen.vencido)), 13f)
+            Ajustado(textos.getString(R.string.w_vencido, balboas(resumen.vencido)), 13f, idioma = resumen.idioma)
         }
         if (dia.vencen > 0 && !ocultas && (alto || dia.atrasados == 0) && dia.esHoy(System.currentTimeMillis())) {
             Aire()
-            Ajustado(textos.getString(R.string.w_vence_el, escribirDia(dia.fecha, resumen.idioma, "dMMM"), balboas(dia.vence)), 12f, R.color.fiao_texto_suave)
+            Ajustado(textos.getString(R.string.w_vence_el, escribirDia(dia.fecha, resumen.idioma, "dMMM"), balboas(dia.vence)), 12f, R.color.fiao_texto_suave, idioma = resumen.idioma)
         }
         if (alto || !ancho) Pie(context, resumen)
     }
@@ -159,19 +159,19 @@ private fun TuDia(resumen: Resumen?, ocultas: Boolean) {
             Row(GlanceModifier.fillMaxWidth()) {
                 listOf(Triple(R.string.w_cobrado, dia.cobrado, R.color.fiao_ok), Triple(R.string.w_fiaste, dia.fiado, R.color.fiao_texto)).forEach { (titulo, centimos, tinta) ->
                     Column(GlanceModifier.defaultWeight()) {
-                        Ajustado(textos.getString(titulo), 12f, R.color.fiao_texto_suave)
+                        Ajustado(textos.getString(titulo), 12f, R.color.fiao_texto_suave, idioma = resumen.idioma)
                         Aire()
                         Cifra(importe(centimos), if (alto) 24f else 21f, sitio, tinta, TOPE, nombre = nombre(titulo, centimos))
                     }
                 }
             }
         } else {
-            Ajustado(textos.getString(R.string.w_cobrado), 11f, R.color.fiao_texto_suave)
-            Ajustado(importe(dia.cobrado), if (alto) 24f else 18f, R.color.fiao_ok, nombre(R.string.w_cobrado, dia.cobrado))
+            Ajustado(textos.getString(R.string.w_cobrado), 11f, R.color.fiao_texto_suave, idioma = resumen.idioma)
+            Ajustado(importe(dia.cobrado), if (alto) 24f else 18f, R.color.fiao_ok, nombre(R.string.w_cobrado, dia.cobrado), resumen.idioma)
             Aire()
             // En el tamaño mínimo no cabe el pie: si algo falta por subir, eso va antes que lo fiado.
             val aviso = sinSubir?.takeIf { !alto }
-            Ajustado(aviso ?: textos.getString(R.string.w_fiaste_corto, importe(dia.fiado)), 12f, nombre = aviso ?: nombre(R.string.w_fiaste, dia.fiado))
+            Ajustado(aviso ?: textos.getString(R.string.w_fiaste_corto, importe(dia.fiado)), 12f, nombre = aviso ?: nombre(R.string.w_fiaste, dia.fiado), idioma = resumen.idioma)
         }
         if (alto) Pie(context, resumen)
     }
@@ -202,8 +202,8 @@ private fun Titulo(texto: String?, idioma: String, ocultas: Boolean) {
 
 /** Una línea que se encoge antes que cortarse: "B/. 86.4…" sería otra cifra. */
 @Composable
-private fun Ajustado(texto: String, cuerpo: Float, tinta: Int = R.color.fiao_texto, nombre: String = texto) =
-    Cifra(texto, cuerpo, LocalSize.current.width - LADOS, tinta, TOPE, letraDe(tinta), nombre)
+private fun Ajustado(texto: String, cuerpo: Float, tinta: Int = R.color.fiao_texto, nombre: String = texto, idioma: String? = null) =
+    Cifra(texto, cuerpo, LocalSize.current.width - LADOS, tinta, TOPE, letraDe(tinta), nombre, idioma)
 
 private fun letraDe(tinta: Int) = if (tinta == R.color.fiao_texto_suave) R.font.poppins_media else R.font.poppins_negrita
 
@@ -215,7 +215,7 @@ private fun Aire() { if (LocalSize.current.height > CUADRADO.height) Spacer(Glan
 private fun ColumnScope.Pie(context: Context, resumen: Resumen) {
     val size = LocalSize.current
     Spacer(GlanceModifier.defaultWeight())
-    Ajustado(pie(context, resumen, hora = size.width >= LARGO.width || (size.height > CUADRADO.height && resumen.sinSubir == 0)), 10.5f, R.color.fiao_texto_suave)
+    Ajustado(pie(context, resumen, hora = size.width >= LARGO.width || (size.height > CUADRADO.height && resumen.sinSubir == 0)), 10.5f, R.color.fiao_texto_suave, idioma = resumen.idioma)
 }
 
 /** Sin sesión, o recién actualizada la app y todavía sin abrir: no se enseña ningún número. */
