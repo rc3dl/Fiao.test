@@ -19,8 +19,8 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
           : client.name + " is overdue";
       let detail;
       if (chinese) {
-        detail = "逾期金额：" + money(client.overdue);
-        if (client.dueToday > 0) detail += "；另有今日到期款项：" + money(client.dueToday);
+        detail = (zhHans ? "逾期金额：" : "逾期金額：") + money(client.overdue);
+        if (client.dueToday > 0) detail += (zhHans ? "；另有今日到期款项：" : "；另有今日到期款項：") + money(client.dueToday);
       } else {
         detail = (es ? money(client.overdue) + " vencido desde la fecha de pago" : money(client.overdue) + " past the due date")
           + (client.dueToday > 0 ? (es ? ". Hoy vencen " + money(client.dueToday) + " más" : ". " + money(client.dueToday) + " more due today") : "");
