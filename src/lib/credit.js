@@ -138,10 +138,10 @@ export const lastEntry = (entries) => [...entries].sort(byDate).at(-1);
 
 // Lo que se anotó, en un renglón y sin cortar un emoji por la mitad. Los compuestos pesan mucho en el enlace: cuentan por lo que ocupan.
 function oneLine(text, max = 60) {
-  const clean = text.replace(/\\s+/g, " ").trim();
+  const clean = text.replace(/\s+/g, " ").trim();
   const letters = typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter().segment(clean), (s) => s.segment) : Array.from(clean);
   // Un ideograma ocupa aproximadamente el doble que una letra latina; los emojis conservan su longitud completa.
-  const units = (letter) => /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\u3000-\\u303f\\uff01-\\uff60\\uffe0-\\uffe6]/u.test(letter)
+  const units = (letter) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff01-\uff60\uffe0-\uffe6]/u.test(letter)
     ? Math.max(2, letter.length)
     : letter.length;
   if (letters.reduce((sum, letter) => sum + units(letter), 0) <= max) return clean;
