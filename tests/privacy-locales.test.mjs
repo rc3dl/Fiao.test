@@ -40,3 +40,14 @@ test("la política formula con claridad las condiciones para compartir informaci
   assert.match(hant, /只有在為了提供你所使用的功能而確有必要/);
   assert.doesNotMatch(hant, /只有在營運你所使用的功能/);
 });
+
+test("la política tradicional distingue datos personales y usa terminología taiwanesa natural", () => {
+  const first = PRIVACY_ZH_HANT_TW[0].paragraphs[0];
+  const sharing = PRIVACY_ZH_HANT_TW[5].paragraphs[0];
+  const security = PRIVACY_ZH_HANT_TW[6].paragraphs[0];
+  assert.match(first, /建立帳戶並經營店鋪的使用者/);
+  assert.match(first, /客戶資料/);
+  assert.match(sharing, /使用者的個人資料/);
+  assert.match(security, /資料列層級安全性/);
+  assert.doesNotMatch(sharing, /個人資訊/);
+});
