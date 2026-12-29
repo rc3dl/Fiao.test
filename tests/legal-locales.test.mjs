@@ -71,3 +71,11 @@ test("los textos legales y recursos Android no mezclan caracteres exclusivos ent
   const privacyIntroHant = privacy.split("zhHant ? \"")[1]?.split("\" : \"This page")[0] || "";
   assert.equal(hasAny(privacyIntroHant, simplifiedOnly), false, "Aviso de privacidad tradicional");
 });
+
+test("los términos chinos evitan repeticiones y expresiones calcadas", async () => {
+  const terms = await readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8");
+  assert.ok(terms.includes("你同意遵守本條款和适用法律") === false);
+  assert.ok(terms.includes("FIA'O 可用來記錄客戶資料、賒帳與收款"));
+  assert.ok(terms.includes("你無權管理的資訊"));
+  assert.ok(terms.includes("你无权管理的信息"));
+});
