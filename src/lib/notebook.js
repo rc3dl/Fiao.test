@@ -7,6 +7,13 @@ const toCents = (n) => Math.round(Number(n || 0) * 100);
 export const INCOMPLETE = "The notebook could not be read complete, so no file was created. Try again.";
 export { MISMATCH };
 
+export function notebookFileName(language, today) {
+  if (language === "zh-Hans") return `FIAO-账本-${today}.xlsx`;
+  if (language === "zh-Hant-TW") return `FIAO-帳本-${today}.xlsx`;
+  if (language === "en") return `fiao-notebook-${today}.xlsx`;
+  return `fiao-libreta-${today}.xlsx`;
+}
+
 const TEXTS = {
   es: {
     title: "FIA'O - Mi libreta", store: "Negocio", made: "Copia creada", owed: "Te deben", overdue: "De eso, vencido",
