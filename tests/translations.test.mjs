@@ -439,3 +439,8 @@ test("los errores de dirección en chino identifican los campos administrativos 
   assert.match(translations["zh-Hant-TW"].copy["Corregimiento is too long (maximum {count} characters)."], /巴拿馬行政區（Corregimiento）/);
   assert.match(translations["zh-Hant-TW"].copy["District is too long (maximum {count} characters)."], /區（Distrito）/);
 });
+
+test("los formularios tradicionales usan 留空 para un campo sin valor", () => {
+  assert.match(translations["zh-Hant-TW"].copy["Credit limit (B/.) — empty = use your default"], /留空/);
+  assert.doesNotMatch(translations["zh-Hant-TW"].copy["Credit limit (B/.) — empty = use your default"], /留白/);
+});
