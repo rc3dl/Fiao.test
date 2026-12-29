@@ -11,8 +11,8 @@ test("los textos auxiliares legales usan la escritura correcta para cada locale"
   assert.ok(terms.includes("FIA'O 仍在開發中"));
   assert.ok(privacy.includes("本页说明 FIA'O 可能使用哪些信息"));
   assert.ok(privacy.includes("本頁說明 FIA'O 可能使用哪些資訊"));
-  assert.ok(privacy.includes("正式商业发布前"));
-  assert.ok(privacy.includes("正式商業推出前"));
+  assert.ok(privacy.includes("在正式对外提供服务前"));
+  assert.ok(privacy.includes("在正式對外提供服務前"));
 });
 
 test("Términos conserva diez secciones por variante china", async () => {
