@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
@@ -19,6 +20,7 @@ import com.fiao.panama.widget.AnotarWidget
 import com.fiao.panama.widget.CobrarWidget
 import com.fiao.panama.widget.Dia
 import com.fiao.panama.widget.DiaWidget
+import com.fiao.panama.widget.fuenteParaCifra
 import com.fiao.panama.widget.Resumen
 import com.fiao.panama.widget.ResumenGuardado
 import com.fiao.panama.widget.ResumenWidget
@@ -85,6 +87,14 @@ class MuestrasTest {
         }
     }
 
+    @Test fun lasEtiquetasChinasSeDibujanConGlifosDelSistema() {
+        for (idioma in listOf("zh-Hans", "zh-Hant-TW")) {
+            val context = app.contextoEn(idioma)
+            val pincel = Paint().apply { typeface = fuenteParaCifra(context, "待收欠款", R.font.poppins_negrita) }
+            assertTrue("$idioma: la fuente del sistema debe contener glifos chinos", pincel.hasGlyph("待收欠款"))
+            assertTrue("$idioma: los importes siguen siendo legibles", pincel.hasGlyph("B/. 1,234.50"))
+        }
+    }
     @Test fun estados() {
         val todos = listOf("anotar" to AnotarWidget(), "cobrar" to CobrarWidget(), "dia" to DiaWidget())
         fun caso(nombre: String, letra: Float = 1f) = todos.forEach { (n, w) ->
