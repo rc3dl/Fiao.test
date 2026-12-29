@@ -505,7 +505,7 @@ export const zhHans = {
     "Automatic blocking": "超额赊账拦截",
     "Search client by name or phone...": "按姓名或电话号码搜索…",
     "Your email address": "你的电子邮箱地址",
-    "Pending for {days} days": "尚未结清的欠款已持续 {days} 天",
+    "Pending for {days} days": "尚有欠款已持续 {days} 天",
     "{count} running low": "{count} 件商品库存不足",
     "{count} overdue": "有 {count} 位客户的欠款已逾期",
     "and {count} more": "还有 {count} 个",
@@ -1197,7 +1197,7 @@ export const zhHantTW = {
     "Automatic blocking": "超額賒帳攔截",
     "Search client by name or phone...": "依姓名或電話號碼搜尋…",
     "Your email address": "你的電子郵件地址",
-    "Pending for {days} days": "尚未結清的欠款已持續 {days} 天",
+    "Pending for {days} days": "尚有欠款已持續 {days} 天",
     "{count} running low": "{count} 件商品庫存不足",
     "{count} overdue": "有 {count} 位客戶的欠款已逾期",
     "and {count} more": "還有 {count} 個",
@@ -1602,10 +1602,10 @@ Object.assign(zhHantTW.copy, {
 
 
 Object.assign(zhHans.copy, {
-  "Pending for {days}": "待收款已持续 {days} 天",
-  "Pending for {days} day": "待收款已持续 {days} 天"
+  "Pending for {days}": "尚有欠款已持续 {days} 天",
+  "Pending for {days} day": "尚有欠款已持续 {days} 天"
 });
 Object.assign(zhHantTW.copy, {
-  "Pending for {days}": "尚未結清的欠款已持續 {days} 天",
-  "Pending for {days} day": "尚未結清的欠款已持續 {days} 天"
+  "Pending for {days}": "尚有欠款已持續 {days} 天",
+  "Pending for {days} day": "尚有欠款已持續 {days} 天"
 });
