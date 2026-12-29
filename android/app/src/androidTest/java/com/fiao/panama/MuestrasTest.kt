@@ -95,6 +95,17 @@ class MuestrasTest {
             assertTrue("$idioma: los importes siguen siendo legibles", pincel.hasGlyph("B/. 1,234.50"))
         }
     }
+    @Test fun losWidgetsUsanElPluralChinoSinFormasLatinas() {
+        val casos = listOf(
+            Triple("zh-Hans", "1 位逾期客户", "2 位逾期客户"),
+            Triple("zh-Hant-TW", "1 位逾期客戶", "2 位逾期客戶"),
+        )
+        for ((idioma, uno, dos) in casos) {
+            val recursos = app.contextoEn(idioma).resources
+            assertEquals(uno, recursos.getQuantityString(R.plurals.w_atrasados, 1, 1))
+            assertEquals(dos, recursos.getQuantityString(R.plurals.w_atrasados, 2, 2))
+        }
+    }
     @Test fun estados() {
         val todos = listOf("anotar" to AnotarWidget(), "cobrar" to CobrarWidget(), "dia" to DiaWidget())
         fun caso(nombre: String, letra: Float = 1f) = todos.forEach { (n, w) ->
