@@ -63,3 +63,13 @@ test("las alertas chinas describen el mínimo como umbral de aviso", () => {
   assert.doesNotMatch(hans.detail, /低于 5 时提醒/);
   assert.doesNotMatch(hant.detail, /低於 5 時提醒/);
 });
+
+test("el detalle de una alerta china separa el importe vencido del que vence hoy", () => {
+  const data = { clients: [{ id: "c", name: "Li Wen", overdue: 4.5, dueToday: 1 }], lowStock: [] };
+  const hans = alerts.buildAlerts(data, "zh-Hans")[0];
+  const hant = alerts.buildAlerts(data, "zh-Hant-TW")[0];
+  assert.ok(hans.detail.includes("逾期金额：B/. 4.50"));
+  assert.ok(hans.detail.includes("另有今日到期款项：B/. 1.00"));
+  assert.ok(hant.detail.includes("逾期金額：B/. 4.50"));
+  assert.ok(hant.detail.includes("另有今日到期款項：B/. 1.00"));
+});
