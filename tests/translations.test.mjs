@@ -390,10 +390,10 @@ test("la etiqueta genérica Change no se confunde con cambiar el idioma", () => 
 });
 
 test("los diccionarios chinos conservan las etiquetas válidas de antigüedad sin notas editoriales", () => {
-  assert.equal(translations["zh-Hans"].copy["Pending for {days}"], "待收款已持续 {days} 天");
-  assert.equal(translations["zh-Hans"].copy["Pending for {days} day"], "待收款已持续 {days} 天");
-  assert.equal(translations["zh-Hant-TW"].copy["Pending for {days}"], "尚未結清的欠款已持續 {days} 天");
-  assert.equal(translations["zh-Hant-TW"].copy["Pending for {days} day"], "尚未結清的欠款已持續 {days} 天");
+  assert.equal(translations["zh-Hans"].copy["Pending for {days}"], "尚有欠款已持续 {days} 天");
+  assert.equal(translations["zh-Hans"].copy["Pending for {days} day"], "尚有欠款已持续 {days} 天");
+  assert.equal(translations["zh-Hant-TW"].copy["Pending for {days}"], "尚有欠款已持續 {days} 天");
+  assert.equal(translations["zh-Hant-TW"].copy["Pending for {days} day"], "尚有欠款已持續 {days} 天");
   for (const language of ["zh-Hans", "zh-Hant-TW"]) {
     assert.doesNotMatch(Object.values(translations[language].copy).join("\\n"), /~~|旧稿，弃用/);
   }
