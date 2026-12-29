@@ -1526,7 +1526,7 @@ Object.assign(zhHans.copy, {
   "Street or avenue is too long (maximum {count} characters).": "街道或大道的长度不能超过 {count} 个字符。",
   "Corregimiento is too long (maximum {count} characters).": "Corregimiento 栏位不能超过 {count} 个字符。",
   "District is too long (maximum {count} characters).": "区的长度不能超过 {count} 个字符。",
-  "Province is too long (maximum {count} characters).": "省份的长度不能超过 {count} 个字符。",
+  "Province is too long (maximum {count} characters).": "省份或原住民自治区名称过长，最多可输入 {count} 个字符。",
   "Additional address reference is too long (maximum {count} characters).": "补充地址说明的长度不能超过 {count} 个字符。",
   "Google did not return an ID token. Please try again.": "Google 未返回 ID Token，请重试。",
   "Could not create the file. Try again.": "无法创建文件，请重试。"
@@ -1538,7 +1538,7 @@ Object.assign(zhHantTW.copy, {
   "Street or avenue is too long (maximum {count} characters).": "街道或大道的長度不能超過 {count} 個字元。",
   "Corregimiento is too long (maximum {count} characters).": "Corregimiento 欄位不得超過 {count} 個字元。",
   "District is too long (maximum {count} characters).": "區的長度不能超過 {count} 個字元。",
-  "Province is too long (maximum {count} characters).": "省份的長度不能超過 {count} 個字元。",
+  "Province is too long (maximum {count} characters).": "省份或原住民自治區名稱過長，最多可輸入 {count} 個字元。",
   "Additional address reference is too long (maximum {count} characters).": "補充地址參考不得超過 {count} 個字元。",
   "Google did not return an ID token. Please try again.": "Google 未傳回 ID Token，請再試一次。",
   "Could not create the file. Try again.": "無法建立檔案，請重試。"
