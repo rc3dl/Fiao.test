@@ -536,6 +536,26 @@ test("la navegación web móvil en chino no se sale de pantalla ni recorta opcio
   }
 });
 
+test("la portada muestra provincias y comarcas en chino y conserva sus valores originales", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const language = page.locator('[data-testid="language-select"]:visible').first();
+  const provinces = page.locator('[data-testid="store-province"]');
+  for (const locale of ["zh-Hans", "zh-Hant-TW"]) {
+    await language.selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    const options = await provinces.locator("option").evaluateAll((items) =>
+      items.filter((item) => item.value).map((item) => ({ value: item.value, label: item.textContent.trim() })),
+    );
+    expect(options).toHaveLength(13);
+    expect(options.every((item) => /\\p{Script=Han}/u.test(item.label))).toBe(true);
+    const chiriqui = options.find((item) => item.value === "Chiriquí");
+    expect(chiriqui.label).toBe("奇里基省");
+    await provinces.selectOption("Chiriquí");
+    await expect(provinces).toHaveValue("Chiriquí");
+  }
+});
+
 test("desde el panel, anotar un fiado o un pago pregunta primero de quién es", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Anotar fiado" }).click();

@@ -186,6 +186,27 @@ const TRADITIONAL = {
   "finalAction": "建立帳戶"
 };
 
+const PROVINCE_LABELS = {
+  "Bocas del Toro": ["博卡斯·德尔托罗省", "博卡斯·德爾托羅省"],
+  "Chiriquí": ["奇里基省", "奇里基省"],
+  "Coclé": ["科克莱省", "科克萊省"],
+  "Colón": ["科隆省", "科隆省"],
+  "Darién": ["达连省", "達連省"],
+  "Emberá-Wounaan": ["恩贝拉-沃南自治区", "恩貝拉-沃南自治區"],
+  "Guna Yala": ["库纳雅拉自治区", "庫納雅拉自治區"],
+  "Herrera": ["埃雷拉省", "埃雷拉省"],
+  "Los Santos": ["洛斯·桑托斯省", "洛斯·桑托斯省"],
+  "Ngäbe-Buglé": ["恩戈贝-布格莱自治区", "恩戈貝-布格萊自治區"],
+  "Panamá": ["巴拿马省", "巴拿馬省"],
+  "Panamá Oeste": ["西巴拿马省", "西巴拿馬省"],
+  "Veraguas": ["维拉瓜斯省", "維拉瓜斯省"],
+};
+
+export function getProvinceLabel(language, name) {
+  const index = language === "zh-Hans" ? 0 : language === "zh-Hant-TW" ? 1 : -1;
+  return index < 0 ? name : (PROVINCE_LABELS[name]?.[index] ?? name);
+}
+
 export function getLandingCopy(language) {
   const copy = language === "zh-Hans" ? SIMPLIFIED : language === "zh-Hant-TW" ? TRADITIONAL : null;
   return copy ? { ...copy, phoneLabel: (amount) => copy.phoneLabel.replace("{amount}", amount) } : null;

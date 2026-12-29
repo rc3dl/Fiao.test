@@ -5,6 +5,7 @@ import { PANAMA_PATH, PANAMA_SIZE, PROVINCES } from "@/components/home/panama";
 import BrandRing from "@/components/shared/BrandRing";
 import Logo from "@/components/shared/Logo";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getProvinceLabel } from "@/components/home/landingTranslations.zh.js";
 import { readStoreDraft, saveStoreDraft } from "@/lib/storeDraft";
 
 const CAPITAL = PROVINCES.find(({ name }) => name === "Panamá");
@@ -13,7 +14,7 @@ const percent = (value, total) => `${(value / total) * 100}%`;
 // Panamá cosido como la libreta. No enseña comercios de nadie: la única tienda del mapa es la de quien está mirando.
 // Escribe el nombre en la portada de su libreta, elige su provincia y el rótulo aparece en su sitio.
 export default function StoreNotebook() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [draft, setDraft] = useState(() => ({ store_name: "", province: "", ...readStoreDraft() }));
   const place = PROVINCES.find(({ name }) => name === draft.province) ?? CAPITAL;
   const change = (field, value) => {
@@ -70,9 +71,9 @@ export default function StoreNotebook() {
           </label>
           <label className="relative mt-4 block text-xs font-semibold" style={{ color: "#6B6357" }}>
             {t("Province or comarca")}
-            <select value={draft.province} onChange={(e) => change("province", e.target.value)} className="fiao-line mt-1 appearance-none pr-8 text-base font-bold">
+            <select data-testid="store-province" value={draft.province} onChange={(e) => change("province", e.target.value)} className="fiao-line mt-1 appearance-none pr-8 text-base font-bold">
               <option value="">{t("Choose yours")}</option>
-              {PROVINCES.map(({ name }) => <option key={name}>{name}</option>)}
+              {PROVINCES.map(({ name }) => <option key={name} value={name}>{getProvinceLabel(language, name)}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute bottom-3.5 right-1 h-4 w-4" style={{ color: "#B91C1C" }} />
           </label>
