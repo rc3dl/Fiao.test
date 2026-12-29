@@ -22,3 +22,13 @@ test("la política conserva referencias normativas, proveedores y garantías des
     assert.match(all, /RLS/);
   }
 });
+
+test("la terminología de privacidad sobre perfiles publicitarios y control de datos es correcta", () => {
+  const hans = PRIVACY_ZH_HANS.flatMap((section) => [section.heading, ...(section.paragraphs || []), ...(section.bullets || [])]).join("\\n");
+  const hant = PRIVACY_ZH_HANT_TW.flatMap((section) => [section.heading, ...(section.paragraphs || []), ...(section.bullets || [])]).join("\\n");
+  assert.match(hans, /广告画像/);
+  assert.match(hant, /廣告輪廓/);
+  assert.doesNotMatch(hant, /廣告檔案/);
+  assert.match(hant, /資料架構/);
+  assert.match(hant, /資料擁有者/);
+});
