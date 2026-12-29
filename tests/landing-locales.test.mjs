@@ -24,3 +24,8 @@ test("cada locale usa su escritura y vocabulario propio", () => {
   assert.match(hans.faqs[0].q, /哪些内容/);
   assert.match(hant.faqs[0].q, /哪些項目/);
 });
+
+test("la portada describe como diarios los recordatorios Android en ambos chinos", () => {
+  assert.equal(getLandingCopy("zh-Hans").androidPoints[2].title, "每日提醒");
+  assert.equal(getLandingCopy("zh-Hant-TW").androidPoints[2].title, "每日提醒");
+});
