@@ -220,6 +220,6 @@ test("la constancia de pago está localizada en ambos chinos", () => {
   const entry = { id: "pay", kind: "pago", amount: 5, created_at: "2026-11-15T04:30:00Z" };
   const hans = receiptText({ name: "Li Wen", entry, balance: 2, store: "Minisúper Sol", language: "zh-Hans", locale: "zh-CN" });
   const hant = receiptText({ name: "Li Wen", entry, balance: 0, store: "Minisúper Sol", language: "zh-Hant-TW", locale: "zh-TW" });
-  assert.ok(hans.includes("已收到。尚欠金额：B/. 2.00"));
-  assert.ok(hant.includes("已收到。目前無欠款"));
+  assert.ok(hans.includes("支付的款项 B/. 5.00 已收到。尚欠金额：B/. 2.00"));
+  assert.ok(hant.includes("支付的款項 B/. 5.00 已收到。目前無欠款"));
 });
