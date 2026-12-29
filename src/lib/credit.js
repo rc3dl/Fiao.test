@@ -204,12 +204,12 @@ export function receiptText({ name, entry, balance, store, language = "es", loca
   if (language === "zh-Hans") {
     const shop = store || "本店";
     const remaining = balance > 0 ? "尚欠金额：" + money(balance) : "目前无欠款";
-    return "您好，您于 " + day + " 在 " + shop + " 支付的 " + paid + " 已收到。" + remaining + "。谢谢您！";
+    return "您好，您于 " + day + " 在 " + shop + " 支付的款项 " + paid + " 已收到。" + remaining + "。谢谢您！";
   }
   if (language === "zh-Hant-TW") {
     const shop = store || "本店";
     const remaining = balance > 0 ? "尚欠金額：" + money(balance) : "目前無欠款";
-    return "您好，您於 " + day + " 在 " + shop + " 支付的 " + paid + " 已收到。" + remaining + "。謝謝您！";
+    return "您好，您於 " + day + " 在 " + shop + " 支付的款項 " + paid + " 已收到。" + remaining + "。謝謝您！";
   }
   if (language === "en") {
     return "Hi " + first + ", we received your payment of " + paid + " on " + day + " at " + (store || "our store") + ". " + (balance > 0 ? "You still owe " + money(balance) : "You owe nothing now") + ". Thank you!";
