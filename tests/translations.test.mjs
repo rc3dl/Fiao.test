@@ -383,3 +383,8 @@ test("los valores booleanos del panel de sincronización están localizados en l
   assert.equal(translations["zh-Hant-TW"].copy.Enabled, "已啟用");
   assert.equal(translations["zh-Hant-TW"].copy.Disabled, "已停用");
 });
+
+test("la etiqueta genérica Change no se confunde con cambiar el idioma", () => {
+  assert.equal(translations["zh-Hans"].copy.Change, "更改");
+  assert.equal(translations["zh-Hant-TW"].copy.Change, "更改");
+});
