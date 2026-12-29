@@ -150,7 +150,7 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1
 @font-face { font-family: "FIAO Cifras"; font-weight: 600; font-display: swap; src: url("./assets/fonts/fiao-cifras-600.woff2") format("woff2"); unicode-range: U+30-39; }
 @font-face { font-family: "FIAO Cifras"; font-weight: 700; font-display: swap; src: url("./assets/fonts/fiao-cifras-700.woff2") format("woff2"); unicode-range: U+30-39; }
 @font-face { font-family: "FIAO Cifras"; font-weight: 800; font-display: swap; src: url("./assets/fonts/fiao-cifras-800.woff2") format("woff2"); unicode-range: U+30-39; }
-.fiao-num:not(.tracking-tight, .fiao-amount) { font-family: "FIAO Cifras", Poppins, system-ui, sans-serif; }
+.fiao-num:not(.tracking-tight, .fiao-amount) { font-family: "FIAO Cifras", var(--font-body); }
 /* La línea roja del margen de la libreta: la fecha a la izquierda, lo anotado a la derecha */
 .fiao-margin { position: relative; }
 .fiao-margin::before { content: ""; position: absolute; top: 0; bottom: 0; left: 3.125rem; width: 2px; background-color: var(--margin-line); }
@@ -386,7 +386,7 @@ html[data-kb] :is([data-tour="clients-new"], [data-tour="products-add"]) { opaci
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3); animation: fiao-sheet 0.34s var(--ease-out) both;
 }
 .fiao-grab { display: block; width: 42px; height: 5px; border-radius: 9999px; margin: 0 auto 14px; background-color: var(--border-cream); }
-.fiao-sheet-title { font-family: Poppins, sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--text); margin-bottom: 16px; }
+.fiao-sheet-title { font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--text); margin-bottom: 16px; }
 html.is-native .fixed.inset-0:has(> [role="dialog"]) { align-items: flex-end !important; padding: 0 !important; animation: fiao-fade 0.2s both; }
 html.is-native .fixed.inset-0 > [role="dialog"] {
   max-width: 100% !important; width: 100%;
