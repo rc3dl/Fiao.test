@@ -39,3 +39,11 @@ test("los dos idiomas chinos localizan todos los pasos y sus variantes", () => {
     assert.ok(ui.stepOf(2, 8).includes("2"));
   }
 });
+
+test("el tutorial tradicional usa 留空 para los campos que se dejan vacíos", () => {
+  for (const id of ["clients-new", "credit-new"]) {
+    const step = localizeTourStep(TOUR_STEPS.find((item) => item.id === id), "zh-Hant-TW");
+    assert.match(step.body, /留空/);
+    assert.doesNotMatch(step.body, /留白/);
+  }
+});
