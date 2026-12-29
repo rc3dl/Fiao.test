@@ -161,7 +161,7 @@ private fun TuDia(resumen: Resumen?, ocultas: Boolean) {
                     Column(GlanceModifier.defaultWeight()) {
                         Ajustado(textos.getString(titulo), 12f, R.color.fiao_texto_suave, idioma = resumen.idioma)
                         Aire()
-                        Cifra(importe(centimos), if (alto) 24f else 21f, sitio, tinta, TOPE, nombre = nombre(titulo, centimos))
+                        Cifra(importe(centimos), if (alto) 24f else 21f, sitio, tinta, TOPE, nombre = nombre(titulo, centimos), idioma = resumen.idioma)
                     }
                 }
             }
@@ -194,7 +194,7 @@ private fun Titulo(texto: String?, idioma: String, ocultas: Boolean) {
         if (ancho || texto == null) Image(ImageProvider(R.drawable.logo_fiao), contentDescription = "FIA'O", modifier = GlanceModifier.width(45.dp).height(13.dp))
         if (ancho) Spacer(GlanceModifier.width(8.dp))
         Box(GlanceModifier.defaultWeight()) {
-            if (texto != null) Cifra(texto, 12f, size.width - LADOS - 48.dp - if (ancho) 53.dp else 0.dp, R.color.fiao_texto_suave, TOPE, R.font.poppins_media)
+            if (texto != null) Cifra(texto, 12f, size.width - LADOS - 48.dp - if (ancho) 53.dp else 0.dp, R.color.fiao_texto_suave, TOPE, R.font.poppins_media, idioma = idioma)
         }
         Ojo(idioma, ocultas, false)
     }
