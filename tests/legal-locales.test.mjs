@@ -25,3 +25,9 @@ test("los términos en chino tradicional no mezclan la forma simplificada de 准
   assert.ok(terms.includes("你獲準管理"));
   assert.ok(!terms.includes("你獲准管理"));
 });
+
+test("el aviso tradicional de privacidad no repite el sustantivo 資料", async () => {
+  const privacy = await readFile(new URL("../src/pages/Privacy.jsx", import.meta.url), "utf8");
+  assert.ok(privacy.includes("並補齊資料控制者的法定身分資訊。"));
+  assert.ok(!privacy.includes("並補上資料控制者的法定身分資料。"));
+});
