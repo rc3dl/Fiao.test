@@ -500,6 +500,42 @@ test("chino simplificado y tradicional se mantienen al navegar por las pantallas
   }
 });
 
+test("la navegación web móvil en chino no se sale de pantalla ni recorta opciones", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+      const selector = page.locator('[data-testid="language-select"]:visible').first();
+      await selector.selectOption(language);
+      await page.goto("/clients");
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+
+      const visibleSelector = page.locator('header [data-testid="language-select"]:visible').first();
+      const selectBox = await visibleSelector.boundingBox();
+      expect(selectBox, language).not.toBeNull();
+      expect(selectBox.x, language).toBeGreaterThanOrEqual(0);
+      expect(selectBox.x + selectBox.width, language).toBeLessThanOrEqual(width + 1);
+
+      await page.locator('button[data-tour="nav-menu"]').click();
+      for (const path of ["/credit", "/products", "/clients", "/reports", "/contact", "/profile"]) {
+        const link = page.locator(`header a[href="${path}"]:visible`).last();
+        await expect(link, `${width}px ${language} ${path}`).toBeVisible();
+        const box = await link.boundingBox();
+        const dimensions = await link.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+        expect(box, `${width}px ${language} ${path}`).not.toBeNull();
+        expect(box.x, `${width}px ${language} ${path}`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${width}px ${language} ${path}`).toBeLessThanOrEqual(width + 1);
+        expect(dimensions.scrollWidth, `${width}px ${language} ${path}`).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+      }
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${width}px ${language}: desbordamiento horizontal`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test("desde el panel, anotar un fiado o un pago pregunta primero de quién es", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Anotar fiado" }).click();
