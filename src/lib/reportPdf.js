@@ -15,9 +15,14 @@ const LEADING = 1.3;
 const LATIN = /^[\x20-\x7E\u00A1-\u00FF]*$/;
 const SCALE = 4;
 let pen = null;
-const penFor = (size, bold) => {
+const penFor = (size, bold, locale = "en-GB") => {
   pen ??= document.createElement("canvas").getContext("2d");
-  pen.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`;
+  const family = locale === "zh-CN"
+    ? '"Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif'
+    : locale === "zh-TW"
+      ? '"Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif'
+      : "Helvetica, Arial, sans-serif";
+  pen.font = `${bold ? "bold " : ""}${size}px ${family}`;
   return pen;
 };
 
@@ -32,7 +37,7 @@ export function drawReportPdf(doc, tables, logo = null) {
   let y = 0;
 
   const measure = (value, size, bold) => {
-    if (!LATIN.test(value)) return penFor(size, bold).measureText(value).width;
+    if (!LATIN.test(value)) return penFor(size, bold, tables.locale).measureText(value).width;
     doc.setFont("helvetica", bold ? "bold" : "normal");
     doc.setFontSize(size);
     return doc.getTextWidth(value);
@@ -53,7 +58,7 @@ export function drawReportPdf(doc, tables, logo = null) {
       canvas.width = Math.ceil(width * SCALE) + SCALE;
       canvas.height = Math.ceil(size * 1.5 * SCALE);
       const context = canvas.getContext("2d");
-      context.font = penFor(size * SCALE, bold).font;
+      context.font = penFor(size * SCALE, bold, tables.locale).font;
       context.fillStyle = color;
       context.fillText(line, 0, size * 1.1 * SCALE);
       pictures.set(key, { data: canvas.toDataURL("image/png"), alias: `t${pictures.size}`, w: canvas.width / SCALE, h: canvas.height / SCALE });
