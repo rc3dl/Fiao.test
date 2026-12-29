@@ -26,8 +26,8 @@ test("tiempo relativo legible", () => {
 
 test("las operaciones offline y el tiempo relativo tienen variantes chinas", () => {
   const op = { type: "credit.fiado", payload: { amount: 12.5, name: "Li Wen" } };
-  assert.equal(describeOp(op, "zh-Hans", money), "登记赊账 B/. 12.50，客户：Li Wen");
-  assert.equal(describeOp(op, "zh-Hant-TW", money), "登記賒帳 B/. 12.50，客戶：Li Wen");
+  assert.equal(describeOp(op, "zh-Hans", money), "登记赊账：B/. 12.50，客户：Li Wen");
+  assert.equal(describeOp(op, "zh-Hant-TW", money), "登記賒帳：B/. 12.50，客戶：Li Wen");
   const now = Date.parse("2026-11-12T12:00:00Z");
   assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hans", now), "昨天");
   assert.equal(timeAgo("2026-11-11T12:00:00Z", "zh-Hant-TW", now), "昨天");
@@ -59,8 +59,8 @@ test("el historial de sincronización distingue correctamente los registros arch
 });
 
 test("las descripciones de crédito y recordatorio son frases naturales en ambos chinos", () => {
-  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hans", money), "登记赊账：12.50");
-  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hant-TW", money), "登記賒帳：12.50");
+  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hans", money), "登记赊账：B/. 12.50");
+  assert.equal(describeOp({ type: "credit.fiado", payload: { amount: 12.5 } }, "zh-Hant-TW", money), "登記賒帳：B/. 12.50");
   assert.equal(describeOp({ type: "reminder.log", payload: { name: "Li Wen" } }, "zh-Hans"), "已打开 WhatsApp，准备发送提醒：Li Wen");
   assert.equal(describeOp({ type: "reminder.log", payload: { name: "Li Wen" } }, "zh-Hant-TW"), "已開啟 WhatsApp，準備傳送提醒：Li Wen");
 });
