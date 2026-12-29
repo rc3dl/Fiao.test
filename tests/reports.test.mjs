@@ -204,8 +204,8 @@ test("Excel calcula el ancho visual de columnas chinas y conserva las latinas", 
     name: "Anchos",
     rows: [["Name", "客户姓名及地址"], ["A customer name", "陈美玲"]],
   }]));
-  const widths = [...xml.matchAll(/<col min="(\\d+)" max="(\\d+)" width="([\\d.]+)"/g)]
-    .map((match) => Number(match[3]));
+  const widths = xml.split('<col min="').slice(1)
+    .map((column) => Number(column.split('width="')[1].split('"')[0]));
   assert.deepEqual(widths, [17, 16], "las columnas CJK cuentan dos unidades por ideograma; las latinas mantienen su ancho");
 });
 
