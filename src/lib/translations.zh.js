@@ -1599,3 +1599,13 @@ Object.assign(zhHantTW.copy, {
   "Stock must be a whole number for this unit.": "庫存數量必須為整數。",
   "Minimum stock must be a whole number for this unit.": "最低庫存量必須為整數。"
 });
+
+
+Object.assign(zhHans.copy, {
+  "Pending for {days}": "待收款已持续 {days} 天",
+  "Pending for {days} day": "待收款已持续 {days} 天"
+});
+Object.assign(zhHantTW.copy, {
+  "Pending for {days}": "尚未結清的欠款已持續 {days} 天",
+  "Pending for {days} day": "尚未結清的欠款已持續 {days} 天"
+});
