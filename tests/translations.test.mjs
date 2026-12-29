@@ -432,3 +432,10 @@ test("el campo de ubicación Province incluye las comarcas en ambos locales chin
   assert.equal(translations["zh-Hans"].copy.Province, "省份或原住民自治区（Comarca）");
   assert.equal(translations["zh-Hant-TW"].copy.Province, "省份或原住民自治區（Comarca）");
 });
+
+test("los errores de dirección en chino identifican los campos administrativos de Panamá", () => {
+  assert.match(translations["zh-Hans"].copy["Corregimiento is too long (maximum {count} characters)."], /巴拿马行政区（Corregimiento）/);
+  assert.match(translations["zh-Hans"].copy["District is too long (maximum {count} characters)."], /区（Distrito）/);
+  assert.match(translations["zh-Hant-TW"].copy["Corregimiento is too long (maximum {count} characters)."], /巴拿馬行政區（Corregimiento）/);
+  assert.match(translations["zh-Hant-TW"].copy["District is too long (maximum {count} characters)."], /區（Distrito）/);
+});
