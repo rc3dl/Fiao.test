@@ -178,8 +178,8 @@ export default function Privacy() {
         : "This page explains what information FIA'O may use, why it is used, and what options you have when using the website and Android app."}
       notice={es
         ? "FIA'O sigue en desarrollo. Este texto es una base informativa basada en las funciones actuales; debe revisarse con asesoría jurídica y completarse con la identificación legal del responsable antes de un lanzamiento comercial."
-        : zhHans ? "FIA'O 仍在开发中。本内容是依据目前功能整理的说明性草案；正式商业发布前，应由法律顾问审阅，并补充数据控制者的法律身份。"
-        : zhHant ? "FIA'O 仍在開發中。本內容是依據目前功能整理的說明性草案；正式商業推出前，應由法律顧問審閱，並補上資料控制者的法律身分。"
+        : zhHans ? "FIA'O 仍在开发中。本内容是依据目前功能整理的说明性草案；在正式对外提供服务前，应由法律顾问审阅，并补充数据控制者的法定身份信息。"
+        : zhHant ? "FIA'O 仍在開發中。本內容是依據目前功能整理的說明性草案；在正式對外提供服務前，應由法律顧問審閱，並補上資料控制者的法定身分資料。"
         : "FIA'O is still in development. This text is an informational draft based on current features; it should be reviewed by legal counsel and completed with the controller's legal identity before a commercial launch."}
       sections={sections}
     />
