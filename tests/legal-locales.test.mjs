@@ -55,7 +55,11 @@ test("los textos legales y recursos Android no mezclan caracteres exclusivos ent
   const hantPrivacyStart = privacyCatalog.indexOf("export const PRIVACY_ZH_HANT_TW");
   assert.ok(hantPrivacyStart >= 0);
   const hantPrivacy = privacyCatalog.slice(hantPrivacyStart);
-  const hantTour = tour.slice(tour.indexOf("const TOUR_UI_ZH_HANT_TW"));
+  const hantTour = [
+    tour.slice(tour.indexOf("const TOUR_UI_ZH_HANT_TW"), tour.indexOf("const CHAPTERS_ZH_HANS")),
+    tour.slice(tour.indexOf("const CHAPTERS_ZH_HANT_TW"), tour.indexOf("const STEPS_ZH_HANS")),
+    tour.slice(tour.indexOf("const STEPS_ZH_HANT_TW"), tour.indexOf("const CHAPTERS_ES")),
+  ].join("\\n");
 
   assert.equal(hasAny(hansTerms, traditionalOnly), false, "Términos simplificados");
   assert.equal(hasAny(hantTerms, simplifiedOnly), false, "Términos tradicionales");
