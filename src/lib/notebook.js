@@ -115,7 +115,7 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
       rows: [
         head(without(text.clientHeads, 1)),
         ...people.map((c) => without([
-          names.get(c.id), c.phone, amount(c.balance), amount(c.overdue), dateCell(firstDue(byClient.get(c.id))),
+          names.get(c.id), c.phone, amount(c.balance), amount(c.overdue), dateCell(firstDue(byClient.get(c.id)), sortLocale),
           c.credit_limit === null || c.credit_limit === undefined ? null : amount(c.credit_limit), c.archived ? text.yes : null,
         ], 1)),
       ],
@@ -128,8 +128,8 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
         ...[...entries].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).map((e) => {
           const paid = e.kind === "pago";
           return without([
-            dateCell(dateInPanama(e.created_at)), names.get(e.client_id), phoneOf.get(e.client_id), paid ? text.pago : text.fiado, describe(e),
-            paid ? null : amount(e.amount), paid ? amount(e.amount) : null, paid ? null : dateCell(e.due_date), paid ? null : text.status[status.get(e.id)],
+            dateCell(dateInPanama(e.created_at), sortLocale), names.get(e.client_id), phoneOf.get(e.client_id), paid ? text.pago : text.fiado, describe(e),
+            paid ? null : amount(e.amount), paid ? amount(e.amount) : null, paid ? null : dateCell(e.due_date, sortLocale), paid ? null : text.status[status.get(e.id)],
           ], 2);
         }),
       ],
