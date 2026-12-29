@@ -83,7 +83,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://build-placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: build-placeholder-anon-key
-      - run: bash ./gradlew assembleDebug testDebugUnitTest lintDebug
+      - run: bash ./gradlew assembleDebug testDebugUnitTest compileDebugAndroidTestKotlin lintDebug
         working-directory: android
 
   build:
