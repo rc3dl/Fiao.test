@@ -28,3 +28,10 @@ test("los recursos Android chinos conservan los 61 IDs traducibles y los marcado
     }
   }
 });
+
+test("el widget de resumen de hoy usa el mismo nombre chino que las notas de versión", async () => {
+  const hans = await readFile(new URL("../android/app/src/main/res/values-b+zh+Hans/strings.xml", import.meta.url), "utf8");
+  const hant = await readFile(new URL("../android/app/src/main/res/values-b+zh+Hant+TW/strings.xml", import.meta.url), "utf8");
+  assert.match(hans, /name="widget_dia_nombre">今日概览</);
+  assert.match(hant, /name="widget_dia_nombre">今日概覽</);
+});
