@@ -398,3 +398,12 @@ test("los diccionarios chinos conservan las etiquetas válidas de antigüedad si
     assert.doesNotMatch(Object.values(translations[language].copy).join("\\n"), /~~|旧稿，弃用/);
   }
 });
+
+test("los diccionarios no mezclan caracteres exclusivos del otro sistema de escritura", () => {
+  const traditionalOnly = "後發業會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無網電門問寫車東買賣邊遠處聲聽觀萬專眾國經數線標備試雲傳設記論動區號圖頁給請現務邊沒學盡廣際簡轉張兒準養復園穩歡響隨團";
+  const simplifiedOnly = "后发业会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无网电门问写车东买卖边远处声听观万专众国经数线标备试云传设记论动区号图页给请现务边没学尽广际简转张儿准养复园稳欢响随团";
+  const hans = JSON.stringify(translations["zh-Hans"]);
+  const hant = JSON.stringify(translations["zh-Hant-TW"]);
+  assert.equal([...traditionalOnly].find((char) => hans.includes(char)), undefined);
+  assert.equal([...simplifiedOnly].find((char) => hant.includes(char)), undefined);
+});
