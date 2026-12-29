@@ -74,7 +74,7 @@ export default function Setup() {
         <Logo className="h-9 mx-auto mb-8" />
 
         <form onSubmit={submit} className="rounded-[28px] p-5 sm:p-8" style={{ backgroundColor: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
-          <h1 className="font-bold text-2xl sm:text-3xl mb-2" style={{ color: "var(--text)", fontFamily: "Poppins" }}>
+          <h1 className="font-bold text-2xl sm:text-3xl mb-2" style={{ color: "var(--text)", fontFamily: "var(--font-heading)" }}>
             {t("Welcome to FIA'O 👋")}
           </h1>
           <p className="text-sm mb-8" style={{ color: "var(--text-muted)" }}>
