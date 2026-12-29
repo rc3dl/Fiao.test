@@ -60,12 +60,12 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
           title = out ? product.name + " 已售罄" : product.name + " 库存偏低";
           detail = out
             ? "请补充库存后再继续销售。"
-            : "剩余 " + formatQty(product.stock) + " " + unit + "（低于 " + formatQty(product.min_stock) + " 时提醒）";
+            : "剩余 " + formatQty(product.stock) + " " + unit + "（提醒阈值：" + formatQty(product.min_stock) + "）";
         } else {
           title = out ? product.name + " 已售罄" : product.name + " 庫存偏低";
           detail = out
             ? "請補充庫存後再繼續銷售。"
-            : "剩餘 " + formatQty(product.stock) + " " + unit + "（低於 " + formatQty(product.min_stock) + " 時提醒）";
+            : "剩餘 " + formatQty(product.stock) + " " + unit + "（提醒門檻：" + formatQty(product.min_stock) + "）";
         }
       } else {
         const spanishUnit = {
