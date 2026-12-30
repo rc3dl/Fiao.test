@@ -207,6 +207,13 @@ export function getProvinceLabel(language, name) {
   return index < 0 ? name : (PROVINCE_LABELS[name]?.[index] ?? name);
 }
 
+export function getDemoStoreName(language) {
+  if (language === "zh-Hans") return "街角小店";
+  if (language === "zh-Hant-TW") return "街角小店";
+  if (language === "en") return "The Corner Store";
+  return "Tienda La Esquina";
+}
+
 export function getLandingCopy(language) {
   const copy = language === "zh-Hans" ? SIMPLIFIED : language === "zh-Hant-TW" ? TRADITIONAL : null;
   return copy ? { ...copy, phoneLabel: (amount) => copy.phoneLabel.replace("{amount}", amount) } : null;
