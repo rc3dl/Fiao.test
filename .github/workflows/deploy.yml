@@ -85,6 +85,50 @@ jobs:
           VITE_SUPABASE_ANON_KEY: build-placeholder-anon-key
       - run: bash ./gradlew assembleDebug testDebugUnitTest compileDebugAndroidTestKotlin lintDebug
         working-directory: android
+      # En PR: ejecuta los widgets en un emulador real de Android y guarda sus vistas previas traducidas.
+      - name: Enable KVM for the Android emulator
+        if: github.event_name == 'pull_request'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@v7
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: '3.13'
+      - name: Install Pillow for widget preview conversion
+        if: github.event_name == 'pull_request'
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Run Android widget tests and export localized previews
+        if: github.event_name == 'pull_request'
+        uses: reactivecircus/android-emulator-runner@v2.13.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          working-directory: android
+          script: |
+            set -euo pipefail
+            ./gradlew connectedDebugAndroidTest
+            mkdir -p ../widget-preview-output
+            adb exec-out run-as com.fiao.panama tar c -C files muestras | tar x -C ../widget-preview-output
+            python ../scripts/muestras-widgets.py ../widget-preview-output/muestras
+            mkdir -p ../widget-preview-output/webp
+            for folder in drawable-xxhdpi drawable-night-xxhdpi drawable-en-xxhdpi drawable-en-night-xxhdpi drawable-b+zh+Hans-xxhdpi drawable-b+zh+Hans-night-xxhdpi drawable-b+zh+Hant+TW-xxhdpi drawable-b+zh+Hant+TW-night-xxhdpi; do
+              mkdir -p "../widget-preview-output/webp/$folder"
+              cp "app/src/main/res/$folder"/muestra_*.webp "../widget-preview-output/webp/$folder/"
+            done
+      - name: Upload Android widget previews
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiao-widget-previews-${{ github.sha }}
+          path: widget-preview-output/
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     needs: verify
