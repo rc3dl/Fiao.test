@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { getLanguageMetadata } from "../src/lib/languageMetadata.js";
 
 test("los cuatro idiomas tienen metadatos completos y localizados", () => {
@@ -16,4 +17,14 @@ test("los cuatro idiomas tienen metadatos completos y localizados", () => {
 
 test("un locale desconocido vuelve a los metadatos españoles", () => {
   assert.deepEqual(getLanguageMetadata("fr"), getLanguageMetadata("es"));
+});
+
+
+test("PageTitle conserva el título localizado de cada ruta", async () => {
+  const [context, pageTitle] = await Promise.all([
+    readFile(new URL("../src/contexts/LanguageContext.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/PageTitle.jsx", import.meta.url), "utf8"),
+  ]);
+  assert.doesNotMatch(context, /document\\.title\\s*=/, "LanguageContext no debe sobrescribir el título de la ruta");
+  assert.match(pageTitle, /document\\.title = name \\? name \\+ " \\| FIA'O" : metadata\\.title/);
 });
