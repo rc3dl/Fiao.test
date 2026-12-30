@@ -59,3 +59,13 @@ test("los errores SQL de unidades no exponen el código interno de unidad", () =
   );
   assert.equal(localizableDatabaseRuleMessage("unrecognized SQL detail"), null);
 });
+
+
+test("el acceso nativo con Google normaliza los errores antes de mostrarlos", async () => {
+  const source = await readFile(new URL("../src/api/authClient.js", import.meta.url), "utf8");
+  assert.match(source, /\\/Google did not return an ID token\\/i, "Google did not return an ID token\\. Please try again\\."/);
+  assert.match(
+    source,
+    /if \\(IS_NATIVE && provider === "google"\\) \\{[\\s\\S]*?try \\{\\s*await loginWithGoogleNative\\(returnTo\\);\\s*\\} catch \\(error\\) \\{\\s*fail\\(error\\);\\s*\\}/
+  );
+});
