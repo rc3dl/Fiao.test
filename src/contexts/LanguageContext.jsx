@@ -83,7 +83,6 @@ export function LanguageProvider({ children }) {
   React.useEffect(() => {
     document.documentElement.lang = language;
     const metadata = getLanguageMetadata(language);
-    document.title = metadata.title;
 
     const setMeta = (kind, name, value) => {
       let element = document.head.querySelector('meta[' + kind + '="' + name + '"]');
