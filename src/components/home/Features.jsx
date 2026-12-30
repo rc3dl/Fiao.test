@@ -1,6 +1,6 @@
 import { FileSpreadsheet, FileText, MessageCircle } from "lucide-react";
 import ProductImage from "@/components/products/ProductImage";
-import { DEMO_STORE } from "@/components/home/useDemoLedger";
+import { getDemoStoreName } from "@/components/home/landingTranslations.zh.js";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { describeEntry, money, reminderText } from "@/lib/credit";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,6 +14,7 @@ export default function Features({ demo }) {
   const zhHans = language === "zh-Hans";
   const zhHant = language === "zh-Hant-TW";
   const chinese = zhHans || zhHant;
+  const demoStore = getDemoStoreName(language);
   const shelf = chinese
     ? [{ name: zhHans ? "大米 5 磅" : "白米 5 磅", category: "Pantry", stock: 18 }, { name: zhHans ? "面包" : "麵包", category: "Bakery", stock: 2 }, { name: "牛奶", category: "Dairy", stock: 9 }]
     : es
@@ -43,7 +44,7 @@ export default function Features({ demo }) {
         title={t("WhatsApp reminders")}
         text={t("FIA'O writes the message. You review it and send it.")}>
         <div className="rounded-2xl rounded-br-md bg-white p-4 text-[0.9375rem] leading-relaxed" style={{ color: INK }}>
-          {reminderText({ name: "Marisol", balance: demo.marisol.balance || 5.95, store: DEMO_STORE, language })}
+          {reminderText({ name: "Marisol", balance: demo.marisol.balance || 5.95, store: demoStore, language })}
         </div>
         <span className="ml-auto mt-3 flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold" style={{ backgroundColor: INK, color: "#FFFFFF" }}>
           <MessageCircle className="h-4 w-4" /> {t("Open in WhatsApp")}
