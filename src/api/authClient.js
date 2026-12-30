@@ -20,6 +20,7 @@ const assertReady = () => {
 /** @type {[RegExp, string][]} */
 const AUTH_MESSAGES = [
   [/unsupported provider|provider.*(not enabled|disabled)/i, "This sign-in method is not available."],
+  [/Google did not return an ID token/i, "Google did not return an ID token. Please try again."],
   [/email not confirmed/i, "Your email is not verified yet. Sign up again to receive another code."],
   [/invalid login credentials/i, "Wrong email or password."],
   [/already registered|already exists/i, "This email is already registered. Sign in."],
@@ -230,7 +231,11 @@ export const authClient = {
     // Los demás proveedores pasan por el navegador del teléfono, con PKCE.
     if (IS_NATIVE && provider === "google") {
       const { loginWithGoogleNative } = await import("@/native/googleAuth");
-      await loginWithGoogleNative(returnTo);
+      try {
+        await loginWithGoogleNative(returnTo);
+      } catch (error) {
+        fail(error);
+      }
       return;
     }
 
