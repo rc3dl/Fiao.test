@@ -69,4 +69,8 @@ test("el acceso nativo con Google normaliza los errores antes de mostrarlos", as
     source,
     /if \(IS_NATIVE && provider === "google"\) \{[\s\S]*?try \{\s*await loginWithGoogleNative\(returnTo\);\s*\} catch \(error\) \{\s*fail\(error\);\s*\}/
   );
+  assert.match(
+    source,
+    /try \{\s*const \{ Browser \} = await import\("@capacitor\/browser"\);[\s\S]*?await Browser\.open\(\{ url \}\);\s*\} catch \(error\) \{\s*fail\(error\);\s*\}/
+  );
 });
