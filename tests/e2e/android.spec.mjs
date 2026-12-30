@@ -5,6 +5,31 @@ import { expect, signIn, test } from "./helpers.mjs";
 test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, failOnConsoleError: false });
 test.beforeEach(({ page }) => page.addInitScript(() => { window.androidBridge = { postMessage() {} }; }));
 
+test("Android: se puede elegir chino antes de iniciar sesión y la preferencia sobrevive a una recarga", async ({ page }) => {
+  await page.goto("/login");
+  const selector = page.getByTestId("language-select");
+  const cases = [
+    { locale: "zh-Hans", title: "欢迎回来", email: "电子邮箱", password: "密码", submit: "登录" },
+    { locale: "zh-Hant-TW", title: "歡迎回來", email: "電子郵件", password: "密碼", submit: "登入" },
+  ];
+
+  for (const item of cases) {
+    await selector.selectOption(item.locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", item.locale);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.title);
+    await expect(page.getByLabel(item.email)).toBeVisible();
+    await expect(page.getByLabel(item.password)).toBeVisible();
+    await expect(page.getByRole("button", { name: item.submit })).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", item.locale);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.title);
+    await expect(page.getByLabel(item.email)).toBeVisible();
+    await expect(page.getByLabel(item.password)).toBeVisible();
+  }
+});
+
+
 test("Android: «Nuevo cliente» y «Nuevo producto» se ven sin bajar, y siguen ahí al bajar", async ({ page }) => {
   await signIn(page);
   for (const [path, button] of [["/clients", "clients-new"], ["/products", "products-add"]]) {
