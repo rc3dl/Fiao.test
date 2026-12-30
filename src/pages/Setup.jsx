@@ -13,10 +13,11 @@ import QueryState from "@/components/shared/QueryState";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { clearStoreDraft, readStoreDraft } from "@/lib/storeDraft";
 import Logo from "@/components/shared/Logo";
+import { getDemoStoreName } from "@/components/home/landingTranslations.zh.js";
 
 // Pantalla que aparece después de iniciar sesión cuando todavía falta información del negocio.
 export default function Setup() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, logout, refreshUser } = useAuth();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -93,7 +94,7 @@ export default function Setup() {
             {t("Your store")}
           </h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder="Minisúper Doña Chela" hint={t("Your customers will see it in the reminders you send them.")} />
+            <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder={getDemoStoreName(language)} hint={t("Your customers will see it in the reminders you send them.")} />
             <IconField icon={IdCard} label={t("RUC / ID")} name="ruc" value={info.ruc} onChange={onInfo} placeholder={t("Optional")} />
             <LocationFields form={info} onChange={onInfo} placeholder={t("Optional")} />
           </div>
