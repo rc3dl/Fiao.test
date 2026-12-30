@@ -64,3 +64,10 @@ test("el generador de vistas previas cubre cada idioma y tema que dibuja Muestra
   assert.match(instrumentation, /for \(idioma in listOf\("es", "en", "zh-Hans", "zh-Hant-TW"\)\) for \(oscuro in listOf\(false, true\)\)/);
   assert.match(script, /for widget in \("resumen", "anotar", "cobrar", "dia"\)/);
 });
+
+
+test("el acceso Android permite cambiar el idioma antes de iniciar sesión", async () => {
+  const source = await readFile(new URL("../src/components/AuthLayout.jsx", import.meta.url), "utf8");
+  const nativeLayout = source.split("if (IS_NATIVE) {")[1]?.split("const highlights")[0] ?? "";
+  assert.match(nativeLayout, /<LanguageButton/);
+});
