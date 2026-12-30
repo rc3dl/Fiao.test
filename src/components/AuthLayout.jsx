@@ -25,7 +25,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           )}
-          <div className="absolute right-3 top-[calc(var(--sat)+12px)] z-10">
+          <div className="absolute right-3 z-10" style={{ top: "calc(var(--sat) + 12px)" }}>
             <LanguageButton className="min-h-10 rounded-full border border-white/30 px-3 text-xs font-bold transition" />
           </div>
           <Logo className="fiao-auth-logo" />
