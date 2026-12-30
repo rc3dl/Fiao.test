@@ -42,3 +42,25 @@ test("los errores de instalación tradicional usan frases naturales en taiwanés
   assert.match(xml, /此檔案的版本並未高於目前版本，因此不會安裝。/);
   assert.doesNotMatch(xml, /此版本需要較新版本/);
 });
+
+test("el generador de vistas previas cubre cada idioma y tema que dibuja MuestrasTest", async () => {
+  const [script, instrumentation] = await Promise.all([
+    readFile(new URL("../scripts/muestras-widgets.py", import.meta.url), "utf8"),
+    readFile(new URL("../android/app/src/androidTest/java/com/fiao/panama/MuestrasTest.kt", import.meta.url), "utf8"),
+  ]);
+  const folders = {
+    "es-dia": "drawable-xxhdpi",
+    "es-noche": "drawable-night-xxhdpi",
+    "en-dia": "drawable-en-xxhdpi",
+    "en-noche": "drawable-en-night-xxhdpi",
+    "zh-Hans-dia": "drawable-b+zh+Hans-xxhdpi",
+    "zh-Hans-noche": "drawable-b+zh+Hans-night-xxhdpi",
+    "zh-Hant-TW-dia": "drawable-b+zh+Hant+TW-xxhdpi",
+    "zh-Hant-TW-noche": "drawable-b+zh+Hant+TW-night-xxhdpi",
+  };
+  for (const [suffix, folder] of Object.entries(folders)) {
+    assert.ok(script.includes(`"${suffix}": "${folder}"`), suffix + " preview folder");
+  }
+  assert.match(instrumentation, /for \(idioma in listOf\("es", "en", "zh-Hans", "zh-Hant-TW"\)\) for \(oscuro in listOf\(false, true\)\)/);
+  assert.match(script, /for widget in \("resumen", "anotar", "cobrar", "dia"\)/);
+});
