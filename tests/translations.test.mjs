@@ -457,3 +457,27 @@ test("los estilos tipográficos de cifras y hojas respetan el fallback regional 
     assert.match(source, /fontFamily:\s*"var\(--font-(?:heading|display)\)"/);
   }
 });
+
+
+test("las claves que llegan a t() desde arreglos y funciones están en ambos locales chinos", () => {
+  // Estas etiquetas no aparecen como literales en t(...): llegan desde constantes, opciones o funciones.
+  const keys = [
+    "Features", "How it works", "Android app", "FAQ",
+    "Partial Payment", "Full Payment", "Inventory", "Register Fiado Sale",
+    "Add a fiado", "Register Payment",
+    "Pantry", "Bakery", "Beverages", "Dairy", "Snacks", "Cleaning", "Other",
+    "unit", "units", "lb", "kg", "bottle", "bottles", "pack", "packs",
+    "box", "boxes", "bag", "bags", "liter", "liters",
+    "Paid", "Pending", "Overdue",
+    "Behind on payment", "Due today", "Next 7 days", "Further ahead",
+    "Collect today", "Who to collect", "Today", "Yesterday",
+    "Status: {status}",
+  ];
+  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
+    for (const key of keys) {
+      const value = translations[language].copy[key];
+      assert.equal(typeof value, "string", language + ": " + key);
+      assert.deepEqual(placeholders(value), placeholders(key), language + ": " + key);
+    }
+  }
+});
