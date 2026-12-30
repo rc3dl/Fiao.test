@@ -245,9 +245,13 @@ export const authClient = {
       const { startOAuth } = await import("@/native/oauthPkce");
       const { url, error: oauthError } = await startOAuth(provider);
       fail(oauthError);
-      const { Browser } = await import("@capacitor/browser");
-      localStorage.setItem(OAUTH_STARTED_KEY, String(Date.now())); // native.js solo acepta un retorno que se pidió aquí
-      await Browser.open({ url });
+      try {
+        const { Browser } = await import("@capacitor/browser");
+        localStorage.setItem(OAUTH_STARTED_KEY, String(Date.now())); // native.js solo acepta un retorno que se pidió aquí
+        await Browser.open({ url });
+      } catch (error) {
+        fail(error);
+      }
       return;
     }
 
