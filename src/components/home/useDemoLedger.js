@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { addDays, annotateEntries, computeClientStats, rankDebtors, summarize, todayPanama } from "@/lib/credit";
 
 // Libreta de ejemplo de la portada. Los datos son inventados, pero los saldos salen de las mismas reglas que usa la app.
-export const DEMO_STORE = "Tienda La Esquina";
 const PEOPLE = [
   { id: "marisol", name: "Marisol Vega" },
   { id: "juan", name: "Juan Pérez" },
