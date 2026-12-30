@@ -25,7 +25,7 @@ test("Android: se puede elegir chino antes de iniciar sesión y la preferencia s
     await expect(page.locator("html")).toHaveAttribute("lang", item.locale);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.title);
     await expect(page.getByLabel(item.email)).toBeVisible();
-    await expect(page.getByLabel(item.password)).toBeVisible();
+    await expect(page.locator("#password")).toBeVisible();
   }
 });
 
