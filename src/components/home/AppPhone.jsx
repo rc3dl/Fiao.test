@@ -1,7 +1,7 @@
 import { Bell, House, LayoutGrid, Package, UserCircle, Users, Wallet } from "lucide-react";
 import Logo from "@/components/shared/Logo";
 import MobileDashboard from "@/native/MobileDashboard";
-import { DEMO_STORE } from "@/components/home/useDemoLedger";
+import { getDemoStoreName } from "@/components/home/landingTranslations.zh.js";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const DOCK = [
@@ -13,7 +13,7 @@ const LOADED = (data) => ({ data, isError: false, isPending: false });
 // El teléfono de la portada muestra la pantalla de inicio de la app de verdad (MobileDashboard), a escala y con datos de ejemplo.
 // Si esa pantalla cambia, la portada cambia con ella. No se puede tocar ni leer con lector: el texto alternativo la resume.
 export default function AppPhone({ demo, label }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <div role="img" aria-label={label} className="fiao-phone">
       <div aria-hidden="true" {...{ inert: "" }} className="fiao-phone-screen">
@@ -24,7 +24,7 @@ export default function AppPhone({ demo, label }) {
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"><UserCircle className="h-6 w-6" /></span>
           </div>
           <MobileDashboard
-            headingLevel="p" name={DEMO_STORE} query={LOADED(demo)} overview={demo.overview} debtors={demo.debtors}
+            headingLevel="p" name={getDemoStoreName(language)} query={LOADED(demo)} overview={demo.overview} debtors={demo.debtors}
             entries={demo.entries} names={demo.names} lowStock={[]} clients={demo.clients} today={demo.today}
           />
           <div className="fiao-dock">
