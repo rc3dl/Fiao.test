@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { isKnownDatabaseRuleMessage, localizableDatabaseRuleMessage, toApiError, SERVER_MESSAGE, SESSION_MESSAGE } from "../src/lib/apiError.js";
 
 test("todos los errores P0001 de las migraciones están en la lista blanca", () => {
