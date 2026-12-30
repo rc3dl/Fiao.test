@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLandingCopy, getProvinceLabel } from "../src/components/home/landingTranslations.zh.js";
+import { getLandingCopy, getProvinceLabel, getDemoStoreName } from "../src/components/home/landingTranslations.zh.js";
 import { PROVINCES } from "../src/components/home/panama.js";
 
 test("la portada tiene cobertura estructural completa para los dos idiomas chinos", () => {
@@ -47,4 +47,12 @@ test("las provincias y comarcas de la portada se traducen sin cambiar sus valore
   assert.equal(getProvinceLabel("zh-Hant-TW", "Chiriquí"), "奇里基省");
   assert.equal(getProvinceLabel("es", "Chiriquí"), "Chiriquí");
   assert.equal(getProvinceLabel("en", "Chiriquí"), "Chiriquí");
+});
+
+
+test("el comercio ficticio de ejemplo se muestra en el idioma elegido", () => {
+  assert.equal(getDemoStoreName("es"), "Tienda La Esquina");
+  assert.equal(getDemoStoreName("en"), "The Corner Store");
+  assert.equal(getDemoStoreName("zh-Hans"), "街角小店");
+  assert.equal(getDemoStoreName("zh-Hant-TW"), "街角小店");
 });
