@@ -9,7 +9,16 @@ from pathlib import Path
 from PIL import Image
 
 RES = Path(__file__).resolve().parent.parent / "android/app/src/main/res"
-CARPETAS = {"es-dia": "drawable-xxhdpi", "es-noche": "drawable-night-xxhdpi", "en-dia": "drawable-en-xxhdpi", "en-noche": "drawable-en-night-xxhdpi"}
+CARPETAS = {
+    "es-dia": "drawable-xxhdpi",
+    "es-noche": "drawable-night-xxhdpi",
+    "en-dia": "drawable-en-xxhdpi",
+    "en-noche": "drawable-en-night-xxhdpi",
+    "zh-Hans-dia": "drawable-b+zh+Hans-xxhdpi",
+    "zh-Hans-noche": "drawable-b+zh+Hans-night-xxhdpi",
+    "zh-Hant-TW-dia": "drawable-b+zh+Hant+TW-xxhdpi",
+    "zh-Hant-TW-noche": "drawable-b+zh+Hant+TW-night-xxhdpi",
+}
 
 for sufijo, carpeta in CARPETAS.items():
     (RES / carpeta).mkdir(exist_ok=True)
