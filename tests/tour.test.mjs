@@ -57,13 +57,13 @@ test("los dos idiomas chinos localizan todos los pasos y sus variantes", () => {
 test("el tutorial chino no mezcla caracteres exclusivos del otro sistema de escritura", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/tour/tourTranslations.js", import.meta.url), "utf8");
-  const lines = source.split("\\n");
+  const lines = source.split("\n");
   const hansStart = lines.findIndex((line) => line.startsWith("const STEPS_ZH_HANS"));
   const hantStart = lines.findIndex((line) => line.startsWith("const STEPS_ZH_HANT_TW"));
   const spanishStart = lines.findIndex((line, index) => index > hantStart && line.startsWith("const CHAPTERS_ES"));
   assert.ok(hansStart >= 0 && hantStart > hansStart && spanishStart > hantStart, "se encuentran ambos catálogos chinos");
-  const hans = lines.slice(hansStart, hantStart).join("\\n");
-  const hant = lines.slice(hantStart, spanishStart).join("\\n");
+  const hans = lines.slice(hansStart, hantStart).join("\n");
+  const hant = lines.slice(hantStart, spanishStart).join("\n");
   const traditionalOnly = "後發業會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無網電門問寫車東買賣邊遠處聲聽觀萬專眾國經數線標備試雲傳設記論動區號圖頁給請現務邊沒學盡廣際簡轉張兒準養復園穩歡響隨團";
   const simplifiedOnly = "后发业会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无网电门问写车东买卖边远处声听观万专众国经数线标备试云传设记论动区号图页给请现务边没学尽广际简转张儿准养复园稳欢响随团";
   assert.equal([...traditionalOnly].find((character) => hans.includes(character)), undefined);
