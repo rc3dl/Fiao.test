@@ -458,6 +458,39 @@ test("un enlace directo a una sección de la portada baja hasta ella, y con sesi
   expect(links.filter((href) => href.includes("#") || href.startsWith("/login"))).toEqual([]);
 });
 
+test("el panel lateral del acceso web muestra el texto chino regional correcto", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/login");
+  const selector = page.locator('[data-testid="language-select"]:visible').first();
+  const heading = page.locator(".auth-sidebar-heading");
+  const description = page.locator(".auth-sidebar-copy");
+  const highlights = page.locator(".auth-sidebar-highlights li");
+  const cases = [
+    {
+      locale: "zh-Hans",
+      heading: "账目清楚，经营有序。",
+      description: "登录 FIA'O，在一个地方管理客户、赊账、收款和库存。",
+      highlights: ["客户与赊账一目了然", "库存与销售尽在掌握", "经营报表清晰明了"],
+    },
+    {
+      locale: "zh-Hant-TW",
+      heading: "帳目清楚，營運有序。",
+      description: "登入 FIA'O，在同一處管理客戶、賒帳、收款和庫存。",
+      highlights: ["客戶與賒帳一目了然", "庫存與銷售盡在掌握", "營運報表清楚明瞭"],
+    },
+  ];
+
+  await expect(heading).toBeVisible();
+  await expect(highlights).toHaveCount(3);
+  for (const item of cases) {
+    await selector.selectOption(item.locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", item.locale);
+    await expect(heading).toHaveText(item.heading);
+    await expect(description).toHaveText(item.description);
+    await expect(highlights).toHaveText(item.highlights);
+  }
+});
+
 test("en inglés no quedan textos en español en las pantallas internas", async ({ page }) => {
   await signIn(page);
   const languageSelect = page.locator('[data-testid="language-select"]:visible').first();
