@@ -25,6 +25,6 @@ test("PageTitle conserva el título localizado de cada ruta", async () => {
     readFile(new URL("../src/contexts/LanguageContext.jsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/PageTitle.jsx", import.meta.url), "utf8"),
   ]);
-  assert.doesNotMatch(context, /document\\.title\\s*=/, "LanguageContext no debe sobrescribir el título de la ruta");
-  assert.match(pageTitle, /document\\.title = name \\? name \\+ " \\| FIA'O" : metadata\\.title/);
+  assert.doesNotMatch(context, /document\.title\s*=/, "LanguageContext no debe sobrescribir el título de la ruta");
+  assert.match(pageTitle, /document\.title = name \? name \+ " \| FIA'O" : metadata\.title/);
 });
