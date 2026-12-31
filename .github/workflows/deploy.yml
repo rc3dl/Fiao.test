@@ -165,8 +165,6 @@ jobs:
           path: widget-preview-output/
           if-no-files-found: warn
           retention-days: 7
-          if-no-files-found: error
-          retention-days: 7
 
   build:
     needs: verify
