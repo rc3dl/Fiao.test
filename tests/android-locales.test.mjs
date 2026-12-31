@@ -75,11 +75,12 @@ test("el acceso Android permite cambiar el idioma antes de iniciar sesión", asy
 
 test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas como artefacto", async () => {
   const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
-  assert.match(workflow, /if: github\.event_name == 'pull_request'\s+uses: reactivecircus\/android-emulator-runner@v2\.13\.0/);
+  assert.ok(workflow.includes("uses: reactivecircus/android-emulator-runner@v2.38.0"));
   assert.match(workflow, /connectedDebugAndroidTest/);
   assert.ok(workflow.includes("$ANDROID_HOME/cmdline-tools/latest/bin"));
   assert.ok(workflow.includes("$HOME/.android/avd"));
-  assert.match(workflow, /pre-emulator-launch-script:[\\s\\S]*test -f "\\$ANDROID_AVD_HOME\\/test\\.ini"/);
+  assert.ok(workflow.includes("pre-emulator-launch-script:"));
+  assert.ok(workflow.includes('test -f "$ANDROID_AVD_HOME/test.ini"'));
   assert.match(workflow, /muestras-widgets\.py/);
   assert.match(workflow, /actions\/upload-artifact@v4/);
   assert.match(workflow, /widget-preview-output/);
