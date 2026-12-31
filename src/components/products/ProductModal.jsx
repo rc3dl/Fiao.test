@@ -54,7 +54,7 @@ export default function ProductModal({ product, categories, onClose }) {
   return (
     <Modal title={isNew ? t("New product") : t("Edit product")} onClose={onClose} busy={save.isPending}>
       <form onSubmit={submit} className="space-y-4">
-        {field("name", "Name *", { autoFocus: true, placeholder: t("Rice") })}
+        {field("name", "Product name *", { autoFocus: true, placeholder: t("Rice") })}
         {field("category", "Category", { list: "product-categories", placeholder: t("Pantry") })}
         <datalist id="product-categories">
           {categories.map((c) => (

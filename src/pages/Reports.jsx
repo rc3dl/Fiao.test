@@ -204,7 +204,7 @@ export default function Reports() {
                     </div>
                     <div className="flex items-baseline justify-between gap-3 pt-3">
                       <dt className="text-sm" style={{ color: "var(--text)" }}>{t("New customers")}</dt>
-                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{t("New customers: {count} of {total}", { count: c.newCustomers, total: c.customers })}</dd>
+                      <dd className="fiao-num font-bold" style={{ color: "var(--text)" }}>{c.newCustomers} <span className="font-medium" style={{ color: "var(--text-muted)" }}>{t("of {total}", { total: c.customers })}</span></dd>
                     </div>
                   </dl>
                 </section>

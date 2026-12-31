@@ -140,7 +140,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>{names[a.client_id] || t("Client")}</p>
                         <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          {paid ? t("Paid") : t("New debt")} · {t(relativeDay(a.created_at, today, locale))}
+                          {paid ? t("Payment received") : t("New debt")} · {t(relativeDay(a.created_at, today, locale))}
                         </p>
                       </div>
                       <span className="text-sm font-bold" style={{ color: paid ? "var(--ok-text)" : "var(--text)" }}>

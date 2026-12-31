@@ -10,7 +10,8 @@ const PANAMA_YMD = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Panama"
 const dayMonthFormats = new Map();
 function dayMonth(date, locale, timeZone) {
   const key = `${locale}|${timeZone}`;
-  if (!dayMonthFormats.has(key)) dayMonthFormats.set(key, new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", timeZone }));
+  // En chino no se escribe el cero delante del día: 1月4日, no 1月04日.
+  if (!dayMonthFormats.has(key)) dayMonthFormats.set(key, new Intl.DateTimeFormat(locale, { day: locale.startsWith("zh") ? "numeric" : "2-digit", month: "short", timeZone }));
   return dayMonthFormats.get(key).format(date).toUpperCase();
 }
 

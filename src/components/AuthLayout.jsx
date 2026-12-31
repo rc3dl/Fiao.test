@@ -95,8 +95,8 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
                   type="button"
                   onClick={toggleTheme}
                   className="auth-theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-full border transition"
-                  aria-label={t(isDark ? "Switch to light theme" : "Switch to dark theme")}
-                  title={t(isDark ? "Light theme" : "Dark theme")}
+                  aria-label={es ? (isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro") : t(isDark ? "Switch to light theme" : "Switch to dark theme")}
+                  title={es ? (isDark ? "Tema claro" : "Tema oscuro") : t(isDark ? "Light theme" : "Dark theme")}
                 >
                   {isDark
                     ? <Sun className="h-4 w-4" aria-hidden="true" />

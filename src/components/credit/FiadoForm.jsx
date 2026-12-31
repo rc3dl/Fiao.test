@@ -61,7 +61,7 @@ export default function FiadoForm({ client, entries, limit, settings, onSettled 
       <input id="fiado-desc" value={description} onChange={(e) => setDescription(e.target.value)} autoComplete="off" enterKeyHint="done" placeholder={t("Rice 5 lb, milk 2")}
         className={`${fieldClass} mb-4`} style={fieldStyle} />
       <label htmlFor="fiado-due" className={labelClass} style={muted}>
-        {t("Due date (empty =")} {settings.default_due_days} {t("days,")} <span className="whitespace-nowrap">{shortYmd(addDays(today, settings.default_due_days), locale)})</span>
+        {t("Due date (empty = {days} days, {date})", { days: settings.default_due_days, date: shortYmd(addDays(today, settings.default_due_days), locale) })}
       </label>
       <input id="fiado-due" type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} className={`${fieldClass} mb-5`} style={fieldStyle} />
       <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-full text-[0.9375rem] font-bold disabled:opacity-60" style={redButton}>

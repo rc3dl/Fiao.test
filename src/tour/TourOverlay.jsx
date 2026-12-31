@@ -492,7 +492,18 @@ export default function TourOverlay({ step, index, total, pathname, language = "
         {content.tip && (
           <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "var(--warn-bg, #FEF3C7)", color: "var(--warn-text, #92400E)", fontSize: 12.5, lineHeight: 1.5 }} data-tour-tip="">
             <span style={{ marginTop: 1, flexShrink: 0 }}><Bulb /></span>
-            <span>{content.tip}</span>
+            <span>
+              {parseRichText(content.tip).flatMap((parts, i) => [
+                i > 0 ? <br key={`br${i}`} /> : null,
+                ...parts.map((part, j) =>
+                  part.bold ? (
+                    <strong key={`${i}-${j}`} style={{ fontWeight: 700 }}>{part.text}</strong>
+                  ) : (
+                    <React.Fragment key={`${i}-${j}`}>{part.text}</React.Fragment>
+                  )
+                ),
+              ])}
+            </span>
           </div>
         )}
 

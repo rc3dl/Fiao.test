@@ -41,6 +41,7 @@ export const translations = {
       "On Time": "Al día",
       "Overdue": "Vencido",
       "Paid": "Pagado",
+      "Payment received": "Pagado",
       "New debt": "Nuevo fiado",
       "Payment": "Abono",
       "Credit sale": "Compra fiada",
@@ -88,6 +89,8 @@ export const translations = {
       "Credit limit must be a number of 0 or more.": "El límite de crédito debe ser un número igual o mayor que 0.",
       "New client": "Nuevo cliente",
       "Name *": "Nombre *",
+      "Product name *": "Nombre *",
+      "Due date (empty = {days} days, {date})": "Fecha de vencimiento (vacío = {days} días, {date})",
       "Phone (for WhatsApp reminders)": "Teléfono (para recordatorios por WhatsApp)",
       "Credit limit (B/.) — empty = use your default": "Límite de crédito (B/.) — vacío = usar el predeterminado",
       "Saving...": "Guardando...",
@@ -702,7 +705,7 @@ Object.assign(translations.es.copy, {
   "No movements yet for {name}.": "Todavía no hay movimientos en la cuenta de {name}.",
   "Add a phone number to {name} to send it by WhatsApp.": "Añade un número de teléfono a {name} para enviarle un recordatorio por WhatsApp.",
   "Message language": "Idioma del mensaje",
-  "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "Mantén pulsada la pantalla de inicio, elige Widgets y busca FIA'O.",
+  "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "Deja el dedo puesto en la pantalla de inicio, elige Widgets y busca FIA'O.",
   "Features": "Funciones",
   "How it works": "Cómo funciona",
   "Android app": "App Android",
@@ -726,7 +729,7 @@ Object.assign(translations.es.copy, {
   "Sell on credit and the stock goes down by itself.": "Al registrar una venta fiada, las existencias se descuentan automáticamente.",
   "Reports": "Informes",
   "What you lent and what you collected, ready for Excel or PDF.": "Consulta cuánto fiaste y cuánto cobraste, y exporta la información a Excel o PDF.",
-  "Credit": "Fiado",
+  "Credit": "Fiados",
   "Collected": "Cobrado",
   "Try the notebook": "Prueba la libreta",
   "Marisol owes": "Marisol debe",
@@ -778,7 +781,7 @@ Object.assign(translations.en.copy, {
 });
 
 Object.assign(translations.es.copy, {
-  "Not enough stock of {name}: only {stock} available.": "No hay suficiente existencia de {name}: solo quedan {stock}.",
+  "Not enough stock of {name}: only {stock} available.": "No hay suficientes existencias de {name}: solo quedan {stock}.",
   "{name} is sold in whole units: enter a whole number.": "El producto {name} se vende por unidades enteras: introduce un número entero.",
   "Street or avenue is too long (maximum {count} characters).": "La calle o avenida supera el máximo de {count} caracteres.",
   "Corregimiento is too long (maximum {count} characters).": "El corregimiento supera el máximo de {count} caracteres.",
@@ -802,25 +805,25 @@ Object.assign(translations.en.copy, {
 });
 
 Object.assign(translations.es.copy, {
-  "Stock and minimum stock must be whole numbers for unit {unit}.": "El inventario actual y el mínimo deben ser números enteros para la unidad {unit}.",
-  "Correct stock and minimum stock before changing to whole units.": "Corrige el inventario actual y el mínimo antes de cambiar a unidades enteras.",
-  "Stock must be a whole number for unit {unit}.": "El inventario debe ser un número entero para la unidad {unit}.",
-  "Minimum stock must be a whole number for unit {unit}.": "El inventario mínimo debe ser un número entero para la unidad {unit}.",
+  "Stock and minimum stock must be whole numbers for unit {unit}.": "El inventario y el mínimo deben ser números enteros para esta unidad ({unit}).",
+  "Correct stock and minimum stock before changing to whole units.": "Corrige el inventario y el mínimo antes de cambiar a una unidad entera.",
+  "Stock must be a whole number for unit {unit}.": "El inventario debe ser un número entero para esta unidad ({unit}).",
+  "Minimum stock must be a whole number for unit {unit}.": "El mínimo de inventario debe ser un número entero para esta unidad ({unit}).",
   "The payment (B/. {payment}) is higher than the debt (B/. {debt}).": "El pago (B/. {payment}) supera la deuda (B/. {debt}).",
-  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "Operación bloqueada: la deuda (B/. {debt}) más este fiado (B/. {credit}) supera el límite (B/. {limit}).",
-  "Customer not found or already archived.": "El cliente ya no está disponible. Actualiza la lista.",
-  "Customer not found.": "No se encontró el cliente. Actualiza la lista e inténtalo de nuevo.",
-  "Cannot archive a customer with an outstanding balance.": "No puedes archivar un cliente que todavía tiene una deuda pendiente.",
-  "Not authenticated.": "Tu sesión ha caducado. Inicia sesión de nuevo.",
-  "An idempotency key is required to register a credit sale.": "No se pudo confirmar esta venta fiada. Actualiza la aplicación e inténtalo de nuevo.",
+  "Blocked: debt (B/. {debt}) plus this credit (B/. {credit}) is over the limit (B/. {limit}).": "Bloqueado: la deuda (B/. {debt}) más este fiado (B/. {credit}) supera el límite (B/. {limit}).",
+  "Customer not found or already archived.": "El cliente no existe o ya está archivado.",
+  "Customer not found.": "El cliente no existe.",
+  "Cannot archive a customer with an outstanding balance.": "No se puede archivar un cliente con deuda.",
+  "Not authenticated.": "No has iniciado sesión.",
+  "An idempotency key is required to register a credit sale.": "Actualiza la app para registrar ventas fiadas.",
   "Add at least one product.": "Agrega al menos un producto.",
   "Quantities must be greater than 0.": "Las cantidades deben ser mayores que 0.",
-  "Product not found.": "El producto ya no está disponible. Actualiza la lista.",
+  "Product not found.": "El producto no existe.",
   "The total must be greater than 0.": "El total debe ser mayor que 0.",
-  "Invalid operation.": "No se pudo sincronizar este cambio. Contacta con soporte.",
-  "Unknown operation type.": "No se pudo sincronizar este cambio. Contacta con soporte.",
-  "The customer was changed on another device.": "El cliente cambió en otro dispositivo. Revisa el cambio antes de continuar.",
-  "The product was changed on another device.": "El producto cambió en otro dispositivo. Revisa el cambio antes de continuar."
+  "Invalid operation.": "La operación no es válida.",
+  "Unknown operation type.": "El servidor todavía no reconoce este cambio.",
+  "The customer was changed on another device.": "El cliente se cambió en otro dispositivo.",
+  "The product was changed on another device.": "El producto se cambió en otro dispositivo."
 });
 
 Object.assign(translations.en.copy, {
@@ -856,3 +859,27 @@ Object.assign(translations.en.copy, {
   "Stock must be a whole number for this unit.": "Stock must be a whole number for this unit.",
   "Minimum stock must be a whole number for this unit.": "Minimum stock must be a whole number for this unit."
 });
+
+Object.assign(translations.en.copy, { "Payment received": "Paid", "Product name *": "Name *" });
+
+// Español de main: textos que la rama había cambiado sin pedirlo (las claves en inglés no cambian).
+Object.assign(translations.es.copy, {
+  "Help and legal": "Ayuda y legal",
+  "Sign in to your account": "Acceso a tu cuenta",
+  "About the project's status": "Nota sobre el estado del proyecto",
+  "Sign in.": "Iniciar sesión.",
+  "Add something and watch the phone": "Anótale algo y mira el teléfono",
+  "Each payment covers the oldest debt first. The balance adds itself up.": "Cada abono cubre primero lo más viejo. El saldo se calcula solo.",
+  "FIA'O writes the message. You review it and send it.": "FIA'O escribe el mensaje. Tú lo revisas y lo envías.",
+  "Sell on credit and the stock goes down by itself.": "Vendes fiado y las existencias bajan solas.",
+  "What you lent and what you collected, ready for Excel or PDF.": "Cuánto fiaste y cuánto cobraste, para llevarlo a Excel o PDF.",
+  "Every community's heart is its corner store": "El corazón de cada comunidad es su comercio",
+  "Name yours and see it on the map.": "Ponle nombre al tuyo y mira cómo queda en el mapa.",
+  "Start my notebook": "Estrenar mi libreta",
+  "When you create your account, this will already be filled in.": "Al crear tu cuenta, estos datos ya estarán puestos.",
+  "Continue with": "Continúa con",
+  "Marisol owes": "Marisol debe"
+});
+Object.assign(translations.es.copy, { "of {total}": "de {total}" });
+Object.assign(translations["zh-Hans"].copy, { "of {total}": "/ {total}" });
+Object.assign(translations["zh-Hant-TW"].copy, { "of {total}": "/ {total}" });
