@@ -25,9 +25,9 @@ fi
 
 adb logcat -d > "$OUT_DIR/emulator-logcat.txt" 2>&1 || true
 adb shell pm list packages | grep -Ei 'fiao|panama' > "$OUT_DIR/installed-fiao-packages.txt" || true
-adb shell ls -la /sdcard/Download/fiao-widget-previews > "$OUT_DIR/android-muestras-list.txt" 2>&1 || true
+adb shell ls -la /sdcard/Download/FIAOWidgetPreviews > "$OUT_DIR/android-muestras-list.txt" 2>&1 || true
 : > "$OUT_DIR/adb-extract-error.txt"
-adb pull /sdcard/Download/fiao-widget-previews/. "$OUT_DIR/muestras/" >> "$OUT_DIR/adb-extract-error.txt" 2>&1 || true
+adb pull /sdcard/Download/FIAOWidgetPreviews/. "$OUT_DIR/muestras/" >> "$OUT_DIR/adb-extract-error.txt" 2>&1 || true
 png_count=$(find "$OUT_DIR/muestras" -maxdepth 1 -type f -name "*.png" | wc -l)
 printf "PNG files extracted: %s / 32\n" "$png_count" >> "$OUT_DIR/run-status.txt"
 if [ "$png_count" -eq 32 ]; then
