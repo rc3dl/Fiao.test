@@ -9,8 +9,8 @@ const release = (version_name, extras = {}) => ({
   ...extras,
 });
 
-test("las once notas publicadas tienen traducción simplificada y tradicional", () => {
-  const versions = ["1.0.11", "1.0.10", "1.0.9", "1.0.8", "1.0.7", "1.0.5", "1.0.4", "1.0.3", "1.0.2", "1.0.1", "1.0.0"];
+test("las notas publicadas tienen traducción simplificada y tradicional", () => {
+  const versions = ["1.0.12", "1.0.11", "1.0.10", "1.0.9", "1.0.8", "1.0.7", "1.0.5", "1.0.4", "1.0.3", "1.0.2", "1.0.1", "1.0.0"];
   for (const version of versions) {
     const source = release(version);
     assert.match(releaseNotes(source, "zh-Hans"), /[\u4e00-\u9fff]/, version);
