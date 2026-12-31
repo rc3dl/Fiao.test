@@ -120,8 +120,12 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_5
+          avd-name: test
           force-avd-creation: true
           emulator-boot-timeout: 600
+          pre-emulator-launch-script: |
+            test -f "$ANDROID_AVD_HOME/test.ini"
+            emulator -list-avds | grep -Fx test
           disable-animations: true
           emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android
