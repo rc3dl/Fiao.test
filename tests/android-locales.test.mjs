@@ -86,12 +86,13 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   assert.ok(script.includes("pm list packages"));
   assert.ok(script.includes("PNG files extracted: %s / 32"));
   assert.ok(script.includes("set +e"));
-  assert.ok(script.includes("adb pull /sdcard/Download/fiao-widget-previews/."));
+  assert.ok(script.includes("adb pull /sdcard/Download/FIAOWidgetPreviews/."));
   assert.ok(script.includes('mkdir -p "$OUT_DIR/reports"'));
   assert.ok(instrumented.includes("LocaleList.forLanguageTags(tag)"));
-  assert.ok(instrumented.includes("uiAutomation.executeShellCommand(comando)"));
-  assert.ok(instrumented.includes("/sdcard/Download/fiao-widget-previews"));
   assert.ok(instrumented.includes("PNG exportados a Download"));
+  assert.ok(instrumented.includes("MediaStore.Downloads.EXTERNAL_CONTENT_URI"));
+  assert.ok(instrumented.includes("MediaStore.MediaColumns.RELATIVE_PATH"));
+  assert.ok(instrumented.includes("FIAOWidgetPreviews"));
   assert.ok(instrumented.includes("assertEquals(\"deben guardarse los 4 widgets × 4 locales × 2 temas\", 32, pngs.size)"));
   assert.ok(instrumented.includes('it.name.startsWith("muestra_")'));
   assert.ok(instrumented.includes("Poppins conserva todos los dígitos"));
