@@ -80,14 +80,13 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   assert.match(script, /connectedDebugAndroidTest exit:/);
   assert.match(script, /adb logcat -d/);
   assert.match(script, /muestras-widgets\.py/);
+  assert.ok(script.includes('app/build/reports/androidTests/connected/debug'));
+  assert.ok(script.includes('app/build/outputs/androidTest-results/connected/debug'));
+  assert.ok(script.includes("adb exec-out run-as com.fiao.panama tar c -C files muestras"));
+  assert.ok(script.includes('mkdir -p "$OUT_DIR/reports"'));
   assert.match(script, /exit "\$test_status"/);
   assert.ok(workflow.includes("uses: reactivecircus/android-emulator-runner@v2.38.0"));
-  assert.match(workflow, /connectedDebugAndroidTest/);
   assert.ok(workflow.includes("script: bash ../scripts/ci-android-widget-previews.sh"));
-  assert.ok(workflow.includes("path: android/widget-preview-output/"));
-
-
-
   assert.ok(workflow.includes("if: always() && github.event_name == 'pull_request'"));
   assert.ok(workflow.includes("path: android/widget-preview-output/"));
 
@@ -95,7 +94,6 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   assert.ok(workflow.includes("$HOME/.android/avd"));
   assert.ok(workflow.includes("pre-emulator-launch-script:"));
   assert.ok(workflow.includes('test -f "$ANDROID_AVD_HOME/test.ini"'));
-  assert.match(workflow, /muestras-widgets\.py/);
   assert.match(workflow, /actions\/upload-artifact@v4/);
   assert.match(workflow, /widget-preview-output/);
 });
