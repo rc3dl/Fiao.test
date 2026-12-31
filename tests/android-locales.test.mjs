@@ -87,10 +87,15 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   assert.ok(script.includes('for tema in dia noche; do'));
   assert.ok(script.includes('for widget in resumen anotar cobrar dia; do'));
   assert.ok(script.includes('cat "files/muestras/$nombre"'));
+  assert.ok(script.includes("TARGET_PACKAGE=") || script.includes("TARGET_PACKAGE"));
+  assert.ok(script.includes("pm list packages"));
+  assert.ok(script.includes('run-as "$target_package"'));
   assert.ok(script.includes("PNG files extracted: %s / 32"));
   assert.ok(script.includes('mkdir -p "$OUT_DIR/reports"'));
   assert.ok(instrumented.includes("LocaleList.forLanguageTags(tag)"));
   assert.ok(instrumented.includes("assertEquals(\"deben guardarse los 4 widgets × 4 locales × 2 temas\", 32, pngs.size)"));
+  assert.ok(instrumented.includes('it.name.startsWith("muestra_")'));
+  assert.ok(instrumented.includes('"Poppins conserva los glifos numéricos"'));
   assert.match(script, /exit "\$test_status"/);
   assert.ok(workflow.includes("uses: reactivecircus/android-emulator-runner@v2.38.0"));
   assert.ok(workflow.includes("script: bash ../scripts/ci-android-widget-previews.sh"));
