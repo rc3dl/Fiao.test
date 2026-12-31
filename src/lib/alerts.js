@@ -44,33 +44,26 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
       to: "/clients",
     }));
 
-  const units = {
-    "zh-Hans": { unit: "件", lb: "磅", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "升" },
-    "zh-Hant-TW": { unit: "件", lb: "磅", kg: "公斤", bottle: "瓶", pack: "包", box: "箱", bag: "袋", liter: "公升" },
-  };
   const stock = [...lowStock]
     .sort((a, b) => Number(a.stock) - Number(b.stock))
     .map((product) => {
       const out = Number(product.stock) <= 0;
+      const stockText = stockLabel(product, (unit) => translations[language]?.copy?.[unit] ?? unit);
       let title;
       let detail;
       if (chinese) {
-        const unit = units[language][product.unit] || product.unit;
         if (zhHans) {
           title = out ? product.name + " 已售罄" : product.name + " 库存偏低";
           detail = out
             ? "请补充库存后再继续销售。"
-            : "剩余 " + formatQty(product.stock) + " " + unit + "（提醒阈值：" + formatQty(product.min_stock) + "）";
+            : "剩余 " + stockText + "（提醒阈值：" + formatQty(product.min_stock) + "）";
         } else {
           title = out ? product.name + " 已售罄" : product.name + " 庫存偏低";
           detail = out
             ? "請補充庫存後再繼續銷售。"
-            : "剩餘 " + formatQty(product.stock) + " " + unit + "（提醒門檻：" + formatQty(product.min_stock) + "）";
+            : "剩餘 " + stockText + "（提醒門檻：" + formatQty(product.min_stock) + "）";
         }
       } else {
-        const stockText = es
-          ? stockLabel(product, (unit) => translations.es.copy[unit] ?? unit)
-          : stockLabel(product);
         title = es
           ? (out ? product.name + " está agotado" : product.name + " tiene pocas existencias")
           : (out ? product.name + " is out of stock" : product.name + " is running low");

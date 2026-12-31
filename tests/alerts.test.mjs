@@ -80,14 +80,35 @@ test("las alertas chinas localizan también las libras y las unidades por pieza"
     lowStock: [
       { id: "lb", name: "Rice", unit: "lb", stock: 2, min_stock: 5 },
       { id: "unit", name: "Bread", unit: "unit", stock: 1, min_stock: 3 },
+      { id: "kg", name: "Flour", unit: "kg", stock: 2, min_stock: 5 },
+      { id: "bottle", name: "Milk", unit: "bottle", stock: 2, min_stock: 5 },
+      { id: "pack", name: "Snacks", unit: "pack", stock: 2, min_stock: 5 },
+      { id: "box", name: "Boxes", unit: "box", stock: 2, min_stock: 5 },
+      { id: "bag", name: "Rice bag", unit: "bag", stock: 2, min_stock: 5 },
+      { id: "liter", name: "Water", unit: "liter", stock: 2, min_stock: 5 },
     ],
   };
-  const hans = alerts.buildAlerts(data, "zh-Hans");
-  const hant = alerts.buildAlerts(data, "zh-Hant-TW");
-  assert.ok(hans[0].detail.includes("剩余 1 件"));
-  assert.ok(hans[1].detail.includes("剩余 2 磅"));
-  assert.ok(hant[0].detail.includes("剩餘 1 件"));
-  assert.ok(hant[1].detail.includes("剩餘 2 磅"));
+  const byId = (language) => Object.fromEntries(
+    alerts.buildAlerts(data, language).map(({ id, detail }) => [id, detail])
+  );
+  const hans = byId("zh-Hans");
+  const hant = byId("zh-Hant-TW");
+  assert.ok(hans["stock-unit"].includes("剩余 1 件"));
+  assert.ok(hans["stock-lb"].includes("剩余 2 磅"));
+  assert.ok(hans["stock-kg"].includes("剩余 2 公斤"));
+  assert.ok(hans["stock-bottle"].includes("剩余 2 瓶"));
+  assert.ok(hans["stock-pack"].includes("剩余 2 包"));
+  assert.ok(hans["stock-box"].includes("剩余 2 箱"));
+  assert.ok(hans["stock-bag"].includes("剩余 2 袋"));
+  assert.ok(hans["stock-liter"].includes("剩余 2 升"));
+  assert.ok(hant["stock-unit"].includes("剩餘 1 件"));
+  assert.ok(hant["stock-lb"].includes("剩餘 2 磅"));
+  assert.ok(hant["stock-kg"].includes("剩餘 2 公斤"));
+  assert.ok(hant["stock-bottle"].includes("剩餘 2 瓶"));
+  assert.ok(hant["stock-pack"].includes("剩餘 2 包"));
+  assert.ok(hant["stock-box"].includes("剩餘 2 箱"));
+  assert.ok(hant["stock-bag"].includes("剩餘 2 袋"));
+  assert.ok(hant["stock-liter"].includes("剩餘 2 公升"));
 });
 
 test("las alertas chinas describen el mínimo como umbral de aviso", () => {
