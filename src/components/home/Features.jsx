@@ -81,7 +81,7 @@ export default function Features({ demo }) {
             ))}
           </div>
           <div className="space-y-2 text-sm font-semibold">
-            <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#F9D103]" />{t("Credit")}</p>
+            <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-[#F9D103]" />{es ? "Fiado" : t("Credit")}</p>
             <p className="flex items-center gap-2 pb-2"><span className="h-3 w-3 rounded-sm bg-white/85" />{t("Collected")}</p>
             <p className="flex items-center gap-2 text-white/85"><FileSpreadsheet className="h-4 w-4" />Excel</p>
             <p className="flex items-center gap-2 text-white/85"><FileText className="h-4 w-4" />PDF</p>

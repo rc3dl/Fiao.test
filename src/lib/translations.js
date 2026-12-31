@@ -708,8 +708,8 @@ Object.assign(translations.es.copy, {
   "Hold your finger on the home screen, choose Widgets and look for FIA'O.": "Deja el dedo puesto en la pantalla de inicio, elige Widgets y busca FIA'O.",
   "Features": "Funciones",
   "How it works": "Cómo funciona",
-  "Android app": "App Android",
-  "FAQ": "Preguntas",
+  "Android app": "Aplicación Android",
+  "FAQ": "Preguntas frecuentes",
   "Sign in": "Iniciar sesión",
   "Open menu": "Abrir menú"
 });
@@ -758,7 +758,7 @@ Object.assign(translations.es.copy, {
   "Made for small businesses.": "Hecho para pequeños negocios.",
   "A clearer way to organize customers, credit, payments, and inventory for small businesses.": "Una forma más clara de organizar clientes, fiados, pagos e inventario para pequeños negocios.",
   "Clear accounts. A business in order.": "Tus cuentas claras. Tu negocio en orden.",
-  "Sign in to FIA'O and manage customers, credit, payments, and inventory in one place.": "Inicia sesión en FIA'O y gestiona clientes, fiados, pagos e inventario desde un solo lugar.",
+  "Sign in to FIA'O and manage customers, credit, payments, and inventory in one place.": "Accede a FIA'O para llevar el control de tus clientes, fiados, pagos e inventario desde un solo lugar.",
   "Back to home": "Volver al inicio",
   "Switch to light theme": "Cambiar al tema claro",
   "Switch to dark theme": "Cambiar al tema oscuro",

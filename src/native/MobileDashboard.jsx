@@ -109,7 +109,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
           {lowStock.length > 0 && (
             <Link to="/products" className="mt-4 rounded-3xl px-4 py-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--warn-bg)" }}>
               <p className="text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
-                {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{" "}
+                {lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low:")}{locale.startsWith("zh") ? "" : " "}
                 {lowStock.slice(0, 2).map((p) => p.name).join(", ")}
                 {lowStock.length > 2 ? ` ${t("and {count} more", { count: lowStock.length - 2 })}` : ""}
               </p>

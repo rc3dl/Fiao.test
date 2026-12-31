@@ -11,14 +11,14 @@ const iconButton = "flex h-11 w-11 items-center justify-center rounded-full disa
 
 // Pestaña "Inventory": qué se está acabando y una ficha por producto (precio y existencias a la vista).
 export default function InventoryTab({ products, visible, onEdit, onRemove, removing }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const lowStock = useMemo(() => products.filter(isLowStock), [products]);
 
   return (
     <>
       {lowStock.length > 0 && (
         <p className="mb-5 break-words rounded-2xl px-4 py-3 text-sm font-medium" style={{ backgroundColor: "var(--warn-bg)", color: "var(--warn-text)" }}>
-          <b>{lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low or out of stock:")}</b>{" "}
+          <b>{lowStock.length} {lowStock.length === 1 ? t("product is") : t("products are")} {t("running low or out of stock:")}</b>{locale.startsWith("zh") ? "" : " "}
           {lowStock.slice(0, 4).map((p) => p.name).join(", ")}
           {lowStock.length > 4 ? ` ${t("and {count} more", { count: lowStock.length - 4 })}` : ""}
         </p>
