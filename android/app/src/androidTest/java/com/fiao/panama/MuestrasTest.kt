@@ -104,7 +104,7 @@ class MuestrasTest {
         shell("rm -rf '$compartidas' && mkdir -p '$compartidas'")
         for (png in pngs) {
             val destino = "$compartidas/${png.name}"
-            val salida = shell("run-as '${app.packageName}' cat '${png.absolutePath}' > '$destino' 2>&1; echo __EXIT__:\\$?")
+            val salida = shell("run-as '${app.packageName}' cat '${png.absolutePath}' > '$destino' 2>&1; echo __EXIT__:\$?")
             assertTrue("No se pudo exportar ${png.name}: $salida", salida.contains("__EXIT__:0"))
         }
         val copiadas = shell("find '$compartidas' -maxdepth 1 -type f -name 'muestra_*.png' | wc -l").trim().toInt()
