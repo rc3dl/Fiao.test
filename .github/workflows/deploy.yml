@@ -131,19 +131,40 @@ jobs:
           working-directory: android
           script: |
             set -euo pipefail
-            bash ./gradlew connectedDebugAndroidTest
-            mkdir -p ../widget-preview-output
-            adb exec-out run-as com.fiao.panama tar c -C files muestras | tar x -C ../widget-preview-output
-            python ../scripts/muestras-widgets.py ../widget-preview-output/muestras
+            mkdir -p ../widget-preview-output/reports
+            set +e
+            bash ./gradlew connectedDebugAndroidTest --stacktrace
+            test_status=$?
+            set -e
+            printf 'connectedDebugAndroidTest exit: %s\n' "$test_status" > ../widget-preview-output/run-status.txt
+            if [ -d app/build/reports/androidTests/connected/debug ]; then
+              cp -a app/build/reports/androidTests/connected/debug ../widget-preview-output/reports/html
+            fi
+            if [ -d app/build/outputs/androidTest-results/connected/debug ]; then
+              cp -a app/build/outputs/androidTest-results/connected/debug ../widget-preview-output/reports/xml
+            fi
+            adb logcat -d > ../widget-preview-output/emulator-logcat.txt 2>&1 || true
+            mkdir -p ../widget-preview-output/muestras
+            adb exec-out run-as com.fiao.panama tar c -C files muestras 2>../widget-preview-output/adb-extract-error.txt | tar x -C ../widget-preview-output || true
+            if [ -d ../widget-preview-output/muestras ]; then
+              python ../scripts/muestras-widgets.py ../widget-preview-output/muestras > ../widget-preview-output/webp-conversion.log 2>&1 || true
+            fi
             mkdir -p ../widget-preview-output/webp
             for folder in drawable-xxhdpi drawable-night-xxhdpi drawable-en-xxhdpi drawable-en-night-xxhdpi drawable-b+zh+Hans-xxhdpi drawable-b+zh+Hans-night-xxhdpi drawable-b+zh+Hant+TW-xxhdpi drawable-b+zh+Hant+TW-night-xxhdpi; do
               mkdir -p "../widget-preview-output/webp/$folder"
-              cp "app/src/main/res/$folder"/muestra_*.webp "../widget-preview-output/webp/$folder/"
+              if compgen -G "app/src/main/res/$folder/muestra_*.webp" > /dev/null; then
+                cp "app/src/main/res/$folder"/muestra_*.webp "../widget-preview-output/webp/$folder/"
+              fi
             done
-      - name: Upload Android widget previews
-        if: github.event_name == 'pull_request'
+            exit "$test_status"
+      - name: Upload Android widget previews and test diagnostics
+        if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
+          name: fiao-widget-previews-${{ github.sha }}
+          path: widget-preview-output/
+          if-no-files-found: warn
+          retention-days: 7
           name: fiao-widget-previews-${{ github.sha }}
           path: widget-preview-output/
           if-no-files-found: error
