@@ -1,14 +1,16 @@
 package com.fiao.panama
 
 import android.content.Context
+import android.content.ContentValues
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
+import android.os.Environment
 import android.os.LocaleList
-import android.os.ParcelFileDescriptor
 import android.util.Log
+import android.provider.MediaStore
 import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.ui.unit.DpSize
@@ -48,10 +50,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MuestrasTest {
-    private fun shell(comando: String): String {
-        val descriptor = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(comando)
-        return ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().use { it.readText() }
-    }
 
     private val app: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val carpeta = File(app.filesDir, "muestras").apply { mkdirs() }
@@ -60,6 +58,35 @@ class MuestrasTest {
     private val dia = Dia(hoy, 3, 1850, 2, 4275, 2640)
     private fun resumen(idioma: String, dia: Dia? = this.dia, sinSubir: Int = 0, vencido: Long = 8640, calculado: Long = ahora) =
         Resumen.validar(24850, vencido, sinSubir, calculado, idioma, dia)!!
+
+    // Exporta las muestras a Descargas con MediaStore: sobreviven a la desinstalación del APK de test.
+    private fun exportarMuestras(pngs: List<File>): Int {
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { "MediaStore Downloads requiere Android 10 o superior" }
+        val relativePath = "${Environment.DIRECTORY_DOWNLOADS}/FIAOWidgetPreviews/"
+        var exportadas = 0
+        for (png in pngs) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, png.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw AssertionError("No se pudo crear el archivo compartido ${png.name}")
+            try {
+                val output = app.contentResolver.openOutputStream(uri, "w")
+                    ?: throw AssertionError("No se pudo abrir el archivo compartido ${png.name}")
+                png.inputStream().use { input -> output.use { input.copyTo(it) } }
+                val visible = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                app.contentResolver.update(uri, visible, null, null)
+                exportadas++
+            } catch (error: Throwable) {
+                app.contentResolver.delete(uri, null, null)
+                throw error
+            }
+        }
+        return exportadas
+    }
 
     init {
         // Gradle puede desinstalar la app al terminar: en un teléfono de verdad se perdería lo que falta por subir.
@@ -98,18 +125,10 @@ class MuestrasTest {
         assertEquals("deben guardarse los 4 widgets × 4 locales × 2 temas", 32, pngs.size)
         assertTrue("todas las muestras deben tener contenido", pngs.all { it.length() > 0 })
         Log.i("MuestrasTest", "Muestras guardadas en ${carpeta.absolutePath}: ${pngs.size} PNG")
-        // Copia a Download mediante shell mientras el APK de destino sigue instalado.
-        // Gradle puede desinstalar el paquete al terminar connectedDebugAndroidTest.
-        val compartidas = "/sdcard/Download/fiao-widget-previews"
-        shell("rm -rf '$compartidas' && mkdir -p '$compartidas'")
-        for (png in pngs) {
-            val destino = "$compartidas/${png.name}"
-            val salida = shell("run-as '${app.packageName}' cat '${png.absolutePath}' > '$destino' 2>&1; echo __EXIT__:\$?")
-            assertTrue("No se pudo exportar ${png.name}: $salida", salida.contains("__EXIT__:0"))
-        }
-        val copiadas = shell("find '$compartidas' -maxdepth 1 -type f -name 'muestra_*.png' | wc -l").trim().toInt()
-        assertEquals("Android debe dejar 32 PNG accesibles a CI", 32, copiadas)
-        Log.i("MuestrasTest", "PNG exportados a Download: $copiadas")
+        // Las muestras se guardan en Descargas mediante MediaStore; el archivo sobrevive a la limpieza del APK.
+        val exportadas = exportarMuestras(pngs)
+        assertEquals("Android debe dejar 32 PNG accesibles a CI", 32, exportadas)
+        Log.i("MuestrasTest", "PNG exportados a Download: $exportadas")
     }
 
     @Test fun lasEtiquetasChinasSeDibujanConGlifosDelSistema() {
