@@ -169,6 +169,7 @@ test("archivo PDF: vacío, un movimiento y 500, con textos largos, sin salirse d
 test("exportación de informes en chino conserva saldos, nombres y descripciones del comerciante", () => {
   const mixed = entries.map((row, index) => index === 2 ? { ...row, description: "Rice 5 lb" } : row); // November movement inside the report range.
   const tables = reportTables(named({ entries: mixed }), { language: "zh-Hans", store: "Minisúper Sol", now: new Date("2026-11-15T02:00:00Z") });
+  assert.equal(tables.locale, "zh-CN");
   assert.equal(tables.text.title, "店铺经营报表");
   assert.equal(tables.text.status.Pending, "待收款");
   assert.equal(tables.text.status.Overdue, "已逾期");
@@ -186,6 +187,7 @@ test("exportación de informes en chino conserva saldos, nombres y descripciones
 
 test("exportación de informes en chino tradicional conserva etiquetas y saldos", () => {
   const tables = reportTables(named({ entries }), { language: "zh-Hant-TW", store: "Minisúper Sol", now: new Date("2026-11-15T02:00:00Z") });
+  assert.equal(tables.locale, "zh-TW");
   assert.equal(tables.text.title, "店鋪營運報表");
   assert.equal(tables.text.status.Pending, "待收款");
   assert.equal(tables.text.status.Overdue, "已逾期");

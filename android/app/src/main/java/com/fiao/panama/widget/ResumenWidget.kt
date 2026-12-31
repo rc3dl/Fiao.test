@@ -238,8 +238,7 @@ internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color
     val pincel = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
         color = Color.WHITE
         typeface = fuenteParaCifra(context, texto, letra)
-        val tag = when (idioma) { "zh-Hans" -> "zh-CN"; "zh-Hant-TW" -> "zh-TW"; "en" -> "en-PA"; else -> "es-PA" }
-        textLocales = LocaleList.forLanguageTags(tag)
+        textLocales = LocaleList.forLanguageTags(localeDe(idioma).toLanguageTag())
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, cuerpo, pantalla).coerceAtMost(cuerpo * tope * pantalla.density)
     }
     val cabe = sitio.value * pantalla.density

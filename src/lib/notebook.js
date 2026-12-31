@@ -2,6 +2,7 @@
 import { allocatePayments, annotateEntries, dateInPanama, describeEntry } from "./credit.js";
 import { CHINESE_DESCRIPTIONS, distinctNames, ES_DESCRIPTIONS, MISMATCH } from "./reports.js";
 import { dateCell, S } from "./xlsxWriter.js";
+import { LANGUAGE_METADATA } from "./languageMetadata.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 export const INCOMPLETE = "The notebook could not be read complete, so no file was created. Try again.";
@@ -63,7 +64,7 @@ const TEXTS = {
 export function notebookSheets({ clients, archived, entries, products, phones = true, sync = null, store = "", language = "es", now = new Date(), t = (label) => label }) {
   const text = TEXTS[language] || TEXTS.es;
   const today = dateInPanama(now);
-  const sortLocale = ({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "es-PA";
+  const sortLocale = LANGUAGE_METADATA[language]?.locale || LANGUAGE_METADATA.es.locale;
   const people = [...clients, ...archived].sort((a, b) => String(a.name).localeCompare(String(b.name), sortLocale) || String(a.id).localeCompare(String(b.id)));
   const byClient = new Map(people.map((c) => [c.id, []]));
   for (const e of entries) {
@@ -82,7 +83,7 @@ export function notebookSheets({ clients, archived, entries, products, phones = 
   const firstDue = (list) => allocatePayments(list).filter((f) => f.remaining > 0 && f.entry.due_date).map((f) => f.entry.due_date).sort()[0];
   const describe = (e) => describeEntry(e, (label) => CHINESE_DESCRIPTIONS[language]?.[label] || (language === "es" ? ES_DESCRIPTIONS[label] || label : label));
   const status = new Map([...byClient.values()].flatMap((list) => annotateEntries(list, today)).map((e) => [e.id, e.status]));
-  const clock = new Intl.DateTimeFormat(({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "es-PA", { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
+  const clock = new Intl.DateTimeFormat(sortLocale, { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
   const origin = [
     sync?.readAt && [text.readAt, clock.format(new Date(sync.readAt))],
     sync?.unsent > 0 && [text.unsent, sync.unsent],

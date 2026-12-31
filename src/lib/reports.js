@@ -1,6 +1,7 @@
 // Todos los cálculos de la pantalla Reports. Aquí no hay pantalla: solo reglas y números,
 // así se pueden probar aparte y se usan igual para la vista, el Excel y el PDF.
 import { addDays, allocatePayments, annotateEntries, dateInPanama, describeEntry, rankDebtors, shortYmd, todayPanama } from "./credit.js";
+import { LANGUAGE_METADATA } from "./languageMetadata.js";
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
 
@@ -357,7 +358,7 @@ export function reportTables(report, { filterLabel: customers = "All customers",
   if (!same(debtors, "balance", c.activeCredit) || !same(debtors, "overdue", c.overdueAmount) || !same(rows, "credit", report.issued) || !same(rows, "payment", c.collected)) {
     throw new Error(MISMATCH);
   }
-  const locale = ({ es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" })[language] || "en-GB";
+  const locale = LANGUAGE_METADATA[language]?.locale || LANGUAGE_METADATA.en.locale;
   const clock = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short", timeZone: "America/Panama" });
   // Intl separa la hora con espacios especiales que las letras del PDF no traen
   const when = (value) => clock.format(new Date(value)).replace(/\s/g, " ");
