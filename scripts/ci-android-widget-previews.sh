@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Run the instrumented Android widget tests, then preserve diagnostics and every preview we managed to produce.
 # Called as one shell process by android-emulator-runner so exit status and variables survive between commands.
-set +euo pipefail
+set +e
+set -u
+set -o pipefail
 
 OUT_DIR="widget-preview-output"
 mkdir -p "$OUT_DIR/reports" "$OUT_DIR/muestras" "$OUT_DIR/webp"
