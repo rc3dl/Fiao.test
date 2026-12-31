@@ -165,8 +165,6 @@ jobs:
           path: widget-preview-output/
           if-no-files-found: warn
           retention-days: 7
-          name: fiao-widget-previews-${{ github.sha }}
-          path: widget-preview-output/
           if-no-files-found: error
           retention-days: 7
 
