@@ -25,9 +25,6 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
           )}
-          <div className="absolute right-3 z-10" style={{ top: "calc(var(--sat) + 12px)" }}>
-            <LanguageButton className="min-h-10 rounded-full border border-white/30 px-3 text-xs font-bold transition" />
-          </div>
           <Logo className="fiao-auth-logo" />
           <p className="fiao-auth-tagline">{t("Your credit notebook, now digital.")}</p>
         </div>
@@ -37,6 +34,9 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
           <div className="h-6" />
           {children}
           {footer && <div className="auth-footer mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
+          <div className="mt-3 flex justify-center">
+            <LanguageButton pill className="auth-language-footer h-[48px] max-w-[12rem] rounded-full px-3 text-sm font-semibold text-muted-foreground transition" />
+          </div>
         </div>
       </div>
     );
@@ -102,7 +102,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
                     ? <Sun className="h-4 w-4" aria-hidden="true" />
                     : <Moon className="h-4 w-4" aria-hidden="true" />}
                 </button>
-                <LanguageButton className="auth-language-toggle min-h-11 min-w-11 rounded-full border px-3 text-xs font-bold transition" />
+                <LanguageButton pill className="auth-language-toggle h-11 max-w-[11rem] rounded-full border px-3 text-sm font-semibold transition" />
               </div>
             </div>
 
