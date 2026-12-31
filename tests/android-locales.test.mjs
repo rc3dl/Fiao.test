@@ -77,6 +77,7 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("uses: reactivecircus/android-emulator-runner@v2.38.0"));
   assert.match(workflow, /connectedDebugAndroidTest/);
+  assert.ok(workflow.includes("bash ./gradlew connectedDebugAndroidTest"));
   assert.ok(workflow.includes("$ANDROID_HOME/cmdline-tools/latest/bin"));
   assert.ok(workflow.includes("$HOME/.android/avd"));
   assert.ok(workflow.includes("pre-emulator-launch-script:"));
