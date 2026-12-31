@@ -22,12 +22,28 @@ if [ -d app/build/outputs/androidTest-results/connected/debug ]; then
 fi
 
 adb logcat -d > "$OUT_DIR/emulator-logcat.txt" 2>&1 || true
-adb exec-out run-as com.fiao.panama tar c -C files muestras 2>"$OUT_DIR/adb-extract-error.txt" | tar x -C "$OUT_DIR" || true
-
-if compgen -G "$OUT_DIR/muestras/*.png" > /dev/null; then
+adb shell run-as com.fiao.panama sh -c 'pwd; ls -la files/muestras' > "$OUT_DIR/android-muestras-list.txt" 2>&1 || true
+: > "$OUT_DIR/adb-extract-error.txt"
+for idioma in es en zh-Hans zh-Hant-TW; do
+  for tema in dia noche; do
+    for widget in resumen anotar cobrar dia; do
+      nombre="muestra_"$widget"-"$idioma"-"$tema".png"
+      destino="$OUT_DIR/muestras/$nombre"
+      if adb exec-out run-as com.fiao.panama cat "files/muestras/$nombre" > "$destino" 2>>"$OUT_DIR/adb-extract-error.txt" && [ -s "$destino" ]; then
+        printf "copied %s (%s bytes)\n" "$nombre" "$(wc -c < "$destino")" >> "$OUT_DIR/adb-extract-error.txt"
+      else
+        rm -f "$destino"
+        printf "missing or empty: %s\n" "$nombre" >> "$OUT_DIR/adb-extract-error.txt"
+      fi
+    done
+  done
+done
+png_count=$(find "$OUT_DIR/muestras" -maxdepth 1 -type f -name "*.png" | wc -l)
+printf "PNG files extracted: %s / 32\n" "$png_count" >> "$OUT_DIR/run-status.txt"
+if [ "$png_count" -eq 32 ]; then
   python ../scripts/muestras-widgets.py "$OUT_DIR/muestras" > "$OUT_DIR/webp-conversion.log" 2>&1 || true
 else
-  printf 'No PNG widget samples were extracted.\n' > "$OUT_DIR/webp-conversion.log"
+  printf "Expected 32 PNG files; conversion skipped until extraction is complete.\n" > "$OUT_DIR/webp-conversion.log"
 fi
 
 folders=(
