@@ -42,7 +42,7 @@ export default function Credit() {
 }
 
 const ACTIONS = [
-  { key: "fiado", label: "Add credit sale", icon: ShoppingCart },
+  { key: "fiado", label: "Add a fiado", icon: ShoppingCart },
   { key: "pago", label: "Register Payment", icon: Banknote },
 ];
 

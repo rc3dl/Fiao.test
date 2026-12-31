@@ -6,7 +6,7 @@ import { muted } from "@/components/shared/styles";
 // y puede tapar lo vencido (los pagos cubren primero lo más antiguo): por eso cada caso se explica aparte.
 const CASES = [
   ["I wrote less than it was", "Add what was missing: another fiado with the same due date (today, if it was already overdue), or another payment. The account ends up exact."],
-  ["I wrote a payment that was too high", "Add a credit sale for the difference, with \"Correction\" as the description and the due date the debt had (today, if it was already overdue). The debt ends up right, but Reports will count that payment and that fiado in full."],
+  ["I wrote a payment that was too high", "Add a fiado for the difference, with \"Correction\" as the description and the due date the debt had (today, if it was already overdue). The debt ends up right, but Reports will count that payment and that fiado in full."],
   ["I wrote a fiado that was too high", "FIA'O can't cancel a fiado yet. If you make up for it with a payment, the debt ends up right, but that payment counts as money collected and can hide overdue debt for a few days. If it was an inventory sale, also fix the stock in Products."],
   ["I wrote it twice, or on another customer", "Follow the case above for a payment or a fiado, using the full amount. If it belonged to another customer, also write it on their account."],
 ];

@@ -31,7 +31,7 @@ export const TOUR_STEPS = [
     path: "/dashboard",
     title: "Welcome to FIA'O 👋",
     body:
-      "Let's see the essentials: **add a customer**, **write a fiado** and **register a payment**. It takes about two minutes and you can skip it whenever you like.",
+      "Let's see the essentials: **add a customer**, **write a fiado** (a sale the customer pays for later) and **register a payment**. It takes about two minutes and you can skip it whenever you like.",
     tip: "The ? button in the top bar replays it, and also explains the page you're on in more detail.",
     nativeTip: "From More (bottom right) you can replay it, or see the page you're on in more detail.",
   },
@@ -105,7 +105,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "What you do most",
     body:
-      "**Add credit sale** and **Register Payment** take you straight to the notebook: choose the customer, write the amount and save.",
+      "**Add a fiado** and **Register Payment** take you straight to the notebook: choose the customer, write the amount and save.",
   },
 
   // ------------------------------------------------------------------ Clients
@@ -222,7 +222,7 @@ export const TOUR_STEPS = [
     before: { click: "credit-tab-fiado" },
     skipIfMissing: true,
     placement: "auto",
-    title: "Register a credit sale",
+    title: "Register a credit (fiado)",
     body:
       "Enter the **amount** and, if you like, **what the customer took**. Before saving you see how much they **will owe**. Leave the due date empty to use your default days to pay.",
     tip: "You can also sell on credit straight from your inventory in **Products**.",
@@ -289,7 +289,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "Two tabs",
     body:
-      "**Inventory** is where you manage your products. **Register credit sale** lets you sell on credit straight from the inventory.",
+      "**Inventory** is where you manage your products. **Register Fiado Sale** lets you sell on credit straight from the inventory.",
   },
   {
     id: "products-search",

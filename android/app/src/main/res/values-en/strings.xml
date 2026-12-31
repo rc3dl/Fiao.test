@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_nombre">What you\'re owed</string>
-    <string name="widget_descripcion">Your store\'s outstanding total, plus shortcuts to add a fiado or a payment.</string>
+    <string name="widget_descripcion">Your store\'s outstanding total, plus shortcuts to add a fiado (a sale paid later) or a payment.</string>
     <string name="widget_anotar_nombre">Quick add</string>
     <string name="widget_anotar_descripcion">Buttons to add a fiado or a payment, with no amounts on show.</string>
     <string name="widget_cobrar_nombre">To collect</string>
@@ -24,7 +24,7 @@
     <string name="w_nadie">Nobody owes you</string>
     <string name="w_vencido">%1$s overdue</string>
     <string name="w_a_tiempo">Nothing overdue</string>
-    <string name="w_fiado">Credit</string>
+    <string name="w_fiado">Fiado</string>
     <string name="w_pago">Payment</string>
     <string name="w_al">As of %1$s</string>
     <string name="w_sin_subir">%1$d not uploaded</string>
@@ -33,7 +33,7 @@
     <string name="w_ocultas">amounts hidden</string>
     <string name="w_mostrar">Show amounts</string>
     <string name="w_ocultar">Hide amounts</string>
-    <string name="atajo_fiado">Add credit sale</string>
+    <string name="atajo_fiado">Add a fiado</string>
     <string name="atajo_pago">Add a payment</string>
     <string name="atajo_clientes">Customers</string>
     <string name="act_titulo">Version %1$s</string>
