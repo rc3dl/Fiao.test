@@ -59,6 +59,7 @@ class MuestrasTest {
         // Gradle puede desinstalar la app al terminar: en un teléfono de verdad se perdería lo que falta por subir.
         check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Solo en un emulador" }
         TimeZone.setDefault(TimeZone.getTimeZone("America/Panama"))
+        Log.i("MuestrasTest", "TARGET_PACKAGE=${app.packageName}")
     }
 
     @After fun limpiar() { if (ResumenGuardado.ocultas(app)) ResumenGuardado.alternarOcultas(app); ResumenGuardado.borrar(app) }
@@ -87,7 +88,7 @@ class MuestrasTest {
             dibujar(CobrarWidget(), 164, 164, idioma, oscuro, "muestra_cobrar-$sufijo")
             dibujar(DiaWidget(), 320, 150, idioma, oscuro, "muestra_dia-$sufijo")
         }
-        val pngs = carpeta.listFiles()?.filter { it.isFile && it.extension == "png" }.orEmpty()
+        val pngs = carpeta.listFiles()?.filter { it.isFile && it.name.startsWith("muestra_") && it.extension == "png" }.orEmpty()
         assertEquals("deben guardarse los 4 widgets × 4 locales × 2 temas", 32, pngs.size)
         assertTrue("todas las muestras deben tener contenido", pngs.all { it.length() > 0 })
         Log.i("MuestrasTest", "Muestras guardadas en ${carpeta.absolutePath}: ${pngs.size} PNG")
@@ -107,7 +108,8 @@ class MuestrasTest {
             }
             val faltantes = etiqueta.filterNot { pincel.hasGlyph(it.toString()) }.toSet()
             assertTrue("$idioma: faltan glifos del sistema para $etiqueta: $faltantes", faltantes.isEmpty())
-            assertTrue("$idioma: los importes siguen siendo legibles", pincel.hasGlyph("B/. 1,234.50"))
+            val numeros = Paint().apply { typeface = fuenteParaCifra(context, "B/. 1,234.50", R.font.poppins_negrita) }
+            assertTrue("$idioma: Poppins conserva los glifos numéricos", numeros.hasGlyph("B/. 1,234.50"))
         }
     }
 
