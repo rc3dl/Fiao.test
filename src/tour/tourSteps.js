@@ -1,4 +1,4 @@
-// El contenido del tutorial. Para cambiar un texto, edita estas líneas: no hace falta tocar nada más.
+// El contenido del recorrido de cada página (la práctica está en Practice.jsx). Para cambiar un texto, edita estas líneas: no hace falta tocar nada más.
 //
 // Cada paso puede tener:
 //   id           nombre único del paso
@@ -6,7 +6,6 @@
 //   path         página donde ocurre (el tutorial navega solo hasta ahí)
 //   target       cuál elemento se resalta: coincide con data-tour="..." en el código de la página
 //   mobileTarget elemento alternativo en pantallas pequeñas (menos de 1024 px)
-//   essential    true = sale en el recorrido rápido; los demás, solo en "Recorrido de esta página"
 //   only         "desktop" = el paso solo se muestra en pantallas grandes
 //   title, body  el texto. En body: **negrita** y una línea en blanco separa párrafos
 //   mobileBody   texto alternativo en pantallas pequeñas
@@ -17,29 +16,11 @@
 //                (graceMs = cuánto esperar al principal; 0 si ambos salen juntos al terminar de cargar)
 //   skipIfMissing  true = si el elemento no existe, el paso se salta
 //   missingBody  texto para cuando el elemento no existe (se muestra en una tarjeta centrada)
-//   type         "intro" | "outro": tarjetas centradas de inicio y de final
-
-export const CHAPTERS = ["Welcome", "Navigation", "Dashboard", "Clients", "Credit", "Products", "Reports", "Profile", "Contact", "Done"];
 
 export const TOUR_STEPS = [
-  // ------------------------------------------------------------------ Welcome
-  {
-    id: "welcome",
-    essential: true,
-    chapter: "Welcome",
-    type: "intro",
-    path: "/dashboard",
-    title: "Welcome to FIA'O 👋",
-    body:
-      "Let's see the essentials: **add a customer**, **write a fiado** (a sale the customer pays for later) and **register a payment**. It takes about two minutes and you can skip it whenever you like.",
-    tip: "The ? button in the top bar replays it, and also explains the page you're on in more detail.",
-    nativeTip: "From More (bottom right) you can replay it, or see the page you're on in more detail.",
-  },
-
   // --------------------------------------------------------------- Navigation
   {
     id: "nav-links",
-    essential: true,
     chapter: "Navigation",
     path: "/dashboard",
     target: "nav-links",
@@ -68,7 +49,6 @@ export const TOUR_STEPS = [
   // ---------------------------------------------------------------- Dashboard
   {
     id: "dash-stats",
-    essential: true,
     chapter: "Dashboard",
     path: "/dashboard",
     target: "dash-stats",
@@ -111,7 +91,6 @@ export const TOUR_STEPS = [
   // ------------------------------------------------------------------ Clients
   {
     id: "clients-new",
-    essential: true,
     chapter: "Clients",
     path: "/clients",
     target: "clients-new",
@@ -158,7 +137,6 @@ export const TOUR_STEPS = [
   },
   {
     id: "clients-reminder",
-    essential: true,
     chapter: "Clients",
     path: "/clients",
     target: "clients-reminder",
@@ -183,7 +161,6 @@ export const TOUR_STEPS = [
   // ------------------------------------------------------------------- Credit
   {
     id: "credit-customer",
-    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-customer",
@@ -202,7 +179,6 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-card",
-    essential: true, // abre la cuenta: sin él, los pasos siguientes no encuentran los formularios
     chapter: "Credit",
     path: "/credit",
     target: "credit-card",
@@ -215,7 +191,6 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-new",
-    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-new",
@@ -242,7 +217,6 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-payment",
-    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-payment",
@@ -255,7 +229,6 @@ export const TOUR_STEPS = [
   },
   {
     id: "credit-history",
-    essential: true,
     chapter: "Credit",
     path: "/credit",
     target: "credit-history",
@@ -424,7 +397,7 @@ export const TOUR_STEPS = [
     placement: "top",
     title: "Account and notifications",
     body:
-      "Turn the **notifications bell** on or off, replay this tour, and **log out** when you're done on a shared device.",
+      "Turn the **notifications bell** on or off, open the quick practice, and **log out** when you're done on a shared device.",
   },
 
   // ------------------------------------------------------------------ Contact
@@ -445,19 +418,5 @@ export const TOUR_STEPS = [
     placement: "left",
     title: "Talk to us",
     body: "Send a message with questions or ideas. Your **name** and **email** are filled in for you, and we reply by email.",
-  },
-
-  // --------------------------------------------------------------------- Done
-  {
-    id: "done",
-    essential: true,
-    chapter: "Done",
-    type: "outro",
-    path: "/dashboard",
-    title: "You're ready to go",
-    body:
-      "A simple routine:\n\n**1.** Add your customers.\n\n**2.** Register credits and payments as they happen.\n\n**3.** Check the dashboard every day to see who to collect.",
-    tip: "Replay the tour any time with the ? button in the top bar.",
-    nativeTip: "Replay the tour any time from More.",
   },
 ];

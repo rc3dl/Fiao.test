@@ -10,6 +10,7 @@ import SaleTab from "@/components/products/SaleTab";
 import { useSaleDraft } from "@/components/products/useSaleDraft";
 import Chip from "@/components/shared/Chip";
 import Note from "@/components/shared/Note";
+import FirstTip from "@/tour/FirstTip";
 import PageHeading from "@/components/shared/PageHeading";
 import QueryState from "@/components/shared/QueryState";
 import SearchField from "@/components/shared/SearchField";
@@ -64,6 +65,7 @@ export default function Products() {
               </button>
             )}
           </PageHeading>
+          <FirstTip id="products" className="mb-4" />
           <div data-tour="products-tabs" className="mb-4 flex flex-wrap gap-2">
             {Object.entries(TABS).map(([key, label]) => (
               <Chip key={key} onPage active={tab === key} onClick={() => setTab(key)} data-tour={`products-tab-${key.toLowerCase()}`}>

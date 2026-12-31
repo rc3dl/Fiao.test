@@ -52,22 +52,100 @@ test("fiado y abono: el saldo cambia y un doble clic no lo duplica", async ({ pa
   await expect(page.getByText("Anoté un pago de más")).toBeVisible();
 });
 
-test("el recorrido rápido llega hasta el final enseñando la cuenta de un cliente", async ({ page }) => {
+const practice = (page) => page.locator("[data-practice]");
+
+async function finishPractice(page) {
+  const box = practice(page);
+  await box.getByRole("button", { name: /^Pan/ }).click();
+  await box.getByRole("button", { name: /^Leche/ }).click();
+  await expect(box).toContainText("Quedará debiendo B/. 3.50");
+  await box.getByRole("button", { name: "Registrar fiado" }).click();
+  await expect(box).toContainText("Pan, Leche");
+  await box.getByRole("button", { name: "Registrar pago" }).click();
+  await expect(box).toContainText("B/. 2.50"); // lo que quedó debiendo sale en la lista
+  await box.getByRole("button", { name: /Vecina Demo/ }).click();
+  await expect(box.getByRole("status")).toContainText("todavía está a tiempo");
+  await box.getByRole("button", { name: /Don Prueba/ }).click();
+  await expect(box).toContainText("¿Te equivocaste al anotar?");
+}
+
+test("la práctica enseña anotar, cobrar y a quién, sin tocar los datos", async ({ page }) => {
   await signIn(page);
   await page.goto("/profile");
-  await page.getByRole("button", { name: "Iniciar recorrido" }).click();
+  const write = "(POST|PATCH|PUT|DELETE) /rest/v1/";
+  await page.waitForLoadState("networkidle");
+  const before = await calls(write);
+  await page.getByRole("button", { name: "Practicar" }).click();
+  await finishPractice(page);
+  await practice(page).getByRole("button", { name: "Listo" }).click();
+  await expect(practice(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Practicar" })).toBeFocused();
+  expect(await calls(write)).toBe(before);
+  await page.goto("/clients");
+  await expect(page.locator("[data-tour=clients-main]")).toContainText("Cliente Demo Uno");
+  await expect(page.locator("[data-tour=clients-main]")).not.toContainText("Doña Ejemplo");
+  await expect(page.locator("[data-first-tip]")).toHaveCount(0); // quien ya conocía la app no recibe consejos
+});
+
+test("cuenta nueva: la práctica sale una sola vez y los consejos, al usar cada pantalla", async ({ page }) => {
+  await signIn(page, "nuevo");
+  await page.locator("[name=full_name]").fill("Persona Nueva");
+  await page.locator("[name=store_name]").fill("Tienda Nueva");
+  await page.getByRole("button", { name: "Guardar y continuar" }).click();
+  await expect(practice(page)).toBeVisible({ timeout: 10_000 });
+  await finishPractice(page);
+  await practice(page).getByRole("button", { name: "Ir a mis clientes" }).click();
+  await page.waitForURL("**/clients");
+  const tip = page.locator("[data-first-tip=clients]");
+  await expect(tip).toContainText("Con el nombre basta");
+  await tip.getByRole("button", { name: "Entendido" }).click();
+  await expect(tip).toHaveCount(0);
+
+  await page.goto("/dashboard");
+  await expect(page.locator("[data-tour=dash-quick]")).toBeVisible();
+  await page.waitForTimeout(2000); // más que la espera del arranque automático
+  await expect(practice(page)).toHaveCount(0);
+  await page.goto("/clients");
+  await expect(page.locator("[data-tour=clients-main]")).toBeVisible();
+  await expect(tip).toHaveCount(0);
+
+  await page.locator("[data-tour=clients-new]").click();
+  await page.getByRole("dialog").locator("input").first().fill("Primer Cliente");
+  await page.getByRole("dialog").getByRole("button", { name: "Agregar cliente" }).click();
+  await openCustomer(page, "Primer Cliente");
+  await expect(page.locator("[data-first-tip=fix]")).toHaveCount(0); // sin nada anotado no hay qué corregir
+  await page.locator("#fiado-amount").fill("4");
+  await form(page).locator("button[type=submit]").click();
+  await expect(page.locator("[data-first-tip=fix]")).toContainText("Si te equivocas");
+});
+
+test("la práctica se puede saltar con el botón y con Esc", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/profile");
+  for (const leave of [() => practice(page).getByRole("button", { name: "Saltar" }).click(), () => page.keyboard.press("Escape")]) {
+    await page.getByRole("button", { name: "Practicar" }).click();
+    await expect(practice(page)).toBeVisible();
+    await leave();
+    await expect(practice(page)).toHaveCount(0);
+  }
+});
+
+test("el recorrido de Fiados llega hasta cómo corregir un error", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/credit");
+  await page.locator("[data-tour=tour-button] button").click();
+  await page.getByRole("menuitem", { name: /Recorrido de esta página/ }).click();
   const card = page.locator("[data-tour-overlay]");
   const seen = [];
-  for (let i = 0; i < 15 && (await card.count()); i += 1) {
+  for (let i = 0; i < 12; i += 1) {
     seen.push(await card.getByRole("heading").first().innerText());
     const last = card.getByRole("button", { name: "Finalizar" });
     if (await last.count()) { await last.click(); break; }
-    await card.getByRole("button", { name: /^(Siguiente|Iniciar recorrido)$/ }).click();
+    await card.getByRole("button", { name: "Siguiente" }).click();
     await expect(card.getByRole("heading").first()).not.toHaveText(seen.at(-1), { timeout: 15_000 });
   }
   expect(seen).toContain("Registrar un fiado");
-  expect(seen).toContain("Historial de deuda");
-  expect(seen.at(-1)).toContain("listo para comenzar");
+  expect(seen.at(-1)).toBe("Si te equivocaste al anotar");
   await expect(card).toHaveCount(0);
 });
 

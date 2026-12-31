@@ -268,3 +268,17 @@ test("Android: el inicio enseña a los atrasados en renglones, con el atraso en 
   expect([Math.round(bell.width), Math.round(bell.height)]).toEqual([40, 40]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("Android: «volver» cierra la práctica y el recorrido de la página, no la app", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/clients");
+  for (const name of ["Práctica rápida", "Recorrido de esta página"]) {
+    await page.locator("[data-tour=nav-menu]").getByRole("button", { name: "Más" }).click();
+    await page.getByRole("button", { name }).click();
+    const overlay = page.locator("[data-tour-overlay]");
+    await expect(overlay).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("fiao:back", { cancelable: true })));
+    await expect(overlay).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe("/clients");
+  }
+});

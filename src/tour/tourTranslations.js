@@ -1,33 +1,31 @@
-// Textos del recorrido en español. El contenido original de tourSteps.js se mantiene en inglés.
+// Textos del recorrido de cada página. El contenido original de tourSteps.js se mantiene en inglés.
 export const TOUR_UI = {
   en: {
-    guidedTour: "Guided tour",
+    guidedTour: "Learn FIA'O",
     pageTour: "Tour of this page",
     pageTourDescription: "The screen you're on, in detail",
-    fullTour: "Quick tour",
-    fullTourDescription: "The essentials, about two minutes",
-    startTour: "Start tour",
-    maybeLater: "Maybe later",
+    fullTour: "Quick practice",
+    fullTourDescription: "Three moments with a made-up customer",
     skipTour: "Skip tour",
     back: "Back",
     next: "Next",
     finish: "Finish",
+    practice: "Practice",
     closeTour: "Close tour",
     loading: "Loading…",
     stepOf: (index, total) => `Step ${index} of ${total}`,
   },
   es: {
-    guidedTour: "Recorrido guiado",
+    guidedTour: "Aprender a usar FIA'O",
     pageTour: "Recorrido de esta página",
     pageTourDescription: "Esta pantalla, con detalle",
-    fullTour: "Recorrido rápido",
-    fullTourDescription: "Lo esencial, unos dos minutos",
-    startTour: "Iniciar recorrido",
-    maybeLater: "Quizás después",
+    fullTour: "Práctica rápida",
+    fullTourDescription: "Tres momentos con un cliente inventado",
     skipTour: "Saltar recorrido",
     back: "Anterior",
     next: "Siguiente",
     finish: "Finalizar",
+    practice: "Practicar",
     closeTour: "Cerrar recorrido",
     loading: "Cargando…",
     stepOf: (index, total) => `Paso ${index} de ${total}`,
@@ -38,14 +36,13 @@ const TOUR_UI_ZH_HANS = {
   "guidedTour": "操作指南",
   "pageTour": "本页说明",
   "pageTourDescription": "详细了解当前页面",
-  "fullTour": "快速导览",
-  "fullTourDescription": "约两分钟，了解基本操作",
-  "startTour": "开始导览",
-  "maybeLater": "稍后再说",
+  "fullTour": "快速练习",
+  "fullTourDescription": "跟着虚构的客户，练习三个步骤",
   "skipTour": "跳过导览",
   "back": "上一步",
   "next": "下一步",
   "finish": "完成",
+  "practice": "开始练习",
   "closeTour": "关闭导览",
   "loading": "正在加载…",
   "stepOf": "第 {index} 步，共 {total} 步"
@@ -54,20 +51,18 @@ const TOUR_UI_ZH_HANT_TW = {
   "guidedTour": "操作指南",
   "pageTour": "本頁說明",
   "pageTourDescription": "詳細瞭解目前頁面",
-  "fullTour": "快速導覽",
-  "fullTourDescription": "約兩分鐘，瞭解基本操作",
-  "startTour": "開始導覽",
-  "maybeLater": "稍後再說",
+  "fullTour": "快速練習",
+  "fullTourDescription": "跟著虛構的客戶，練習三個步驟",
   "skipTour": "跳過導覽",
   "back": "上一步",
   "next": "下一步",
   "finish": "完成",
+  "practice": "開始練習",
   "closeTour": "關閉導覽",
   "loading": "正在載入…",
   "stepOf": "第 {index} 步，共 {total} 步"
 };
 const CHAPTERS_ZH_HANS = {
-  "Welcome": "欢迎",
   "Navigation": "导航",
   "Dashboard": "经营概览",
   "Clients": "客户",
@@ -76,10 +71,8 @@ const CHAPTERS_ZH_HANS = {
   "Reports": "报表",
   "Profile": "个人资料",
   "Contact": "联系我们",
-  "Done": "完成"
 };
 const CHAPTERS_ZH_HANT_TW = {
-  "Welcome": "歡迎",
   "Navigation": "導覽",
   "Dashboard": "營運總覽",
   "Clients": "客戶",
@@ -88,15 +81,8 @@ const CHAPTERS_ZH_HANT_TW = {
   "Reports": "報表",
   "Profile": "個人資料",
   "Contact": "聯絡我們",
-  "Done": "完成"
 };
 const STEPS_ZH_HANS = {
-  "welcome": {
-    "title": "欢迎使用 FIA'O！👋",
-    "body": "先了解最基本的操作：**添加客户**、**记一笔赊账**和**登记一笔收款**。大约两分钟，想跳过也可以。",
-    "tip": "点击顶部的“？”，可以随时重新看这个教程，或查看当前页面的详细说明。",
-    "nativeTip": "点击右下角的“更多”，可以重新看这个教程，或查看当前页面的详细说明。"
-  },
   "nav-links": {
     "title": "导航栏",
     "body": "在这里可以进入主要功能：**首页**（经营概览）、**赊账**、**商品**、**客户**、**报表**和**联系我们**。黄色标签是当前页面。",
@@ -245,7 +231,7 @@ const STEPS_ZH_HANS = {
   },
   "profile-account": {
     "title": "账号和通知",
-    "body": "可以开启或关闭**通知铃铛**，重新看这个教程。在共用的设备上使用完 FIA'O，记得**退出登录**。"
+    "body": "可以开启或关闭**通知铃铛**，或打开快速练习。在共用的设备上使用完 FIA'O，记得**退出登录**。"
   },
   "contact-faq": {
     "title": "常见问题",
@@ -255,20 +241,8 @@ const STEPS_ZH_HANS = {
     "title": "联系我们",
     "body": "在这里写下你的问题或建议。**姓名**和**电子邮箱**会自动填好，我们会通过邮件回复你。"
   },
-  "done": {
-    "title": "现在可以开始用了！",
-    "body": "建议按这个简单的流程来用：\n\n**1.** 添加客户。\n\n**2.** 每次发生赊账或收款，马上记下来。\n\n**3.** 每天看一下经营概览，知道今天该找谁收款。",
-    "tip": "点击顶部的“？”，可以随时再看一遍这个教程。",
-    "nativeTip": "随时可以从“更多”里再看一遍这个教程。"
-  }
 };
 const STEPS_ZH_HANT_TW = {
-  "welcome": {
-    "title": "歡迎使用 FIA'O！👋",
-    "body": "先認識最基本的操作：**新增客戶**、**記一筆賒帳**和**登記一筆收款**。大約兩分鐘，想跳過也可以。",
-    "tip": "點頂端的「？」，就能隨時重看這個教學，或查看目前頁面的詳細說明。",
-    "nativeTip": "點右下角的「更多」，就能重看這個教學，或查看目前頁面的詳細說明。"
-  },
   "nav-links": {
     "title": "導覽列",
     "body": "從這裡可以進入主要功能：**首頁**（營運總覽）、**賒帳**、**商品**、**客戶**、**報表**和**聯絡我們**。黃色標籤是目前頁面。",
@@ -417,7 +391,7 @@ const STEPS_ZH_HANT_TW = {
   },
   "profile-account": {
     "title": "帳號和通知",
-    "body": "可以開啟或關閉**通知鈴鐺**，重看這個教學。在共用的裝置上使用完 FIA'O，記得**登出**。"
+    "body": "可以開啟或關閉**通知鈴鐺**，或打開快速練習。在共用的裝置上使用完 FIA'O，記得**登出**。"
   },
   "contact-faq": {
     "title": "常見問題",
@@ -427,16 +401,9 @@ const STEPS_ZH_HANT_TW = {
     "title": "聯絡我們",
     "body": "在這裡寫下你的問題或建議。**姓名**和**電子郵件**會自動填好，我們會透過郵件回覆你。"
   },
-  "done": {
-    "title": "現在可以開始用了！",
-    "body": "建議依照這個簡單的流程來用：\n\n**1.** 新增客戶。\n\n**2.** 每次發生賒帳或收款，馬上記下來。\n\n**3.** 每天看一下營運總覽，知道今天該找誰收款。",
-    "tip": "點頂端的「？」，就能隨時再看一遍這個教學。",
-    "nativeTip": "隨時可以從「更多」裡再看一遍這個教學。"
-  }
 };
 
 const CHAPTERS_ES = {
-  Welcome: "Bienvenida",
   Navigation: "Navegación",
   Dashboard: "Panel principal",
   Clients: "Clientes",
@@ -445,16 +412,9 @@ const CHAPTERS_ES = {
   Reports: "Informes",
   Profile: "Perfil",
   Contact: "Contacto",
-  Done: "Final",
 };
 
 const STEPS_ES = {
-  welcome: {
-    title: "¡Te damos la bienvenida a FIA'O! 👋",
-    body: "Veamos lo esencial: **agregar un cliente**, **anotar un fiado** y **registrar un pago**. Toma unos dos minutos y puedes saltarlo cuando quieras.",
-    tip: "Con el botón ? de la barra superior lo repites, o ves con más detalle la página en la que estás.",
-    nativeTip: "Desde Más (abajo a la derecha) lo repites, o ves con más detalle la página en la que estás.",
-  },
   "nav-links": {
     title: "Barra de navegación",
     body: "Desde aquí puedes entrar a las secciones principales: **Inicio** (tu panel), **Fiados**, **Productos**, **Clientes**, **Informes** y **Contacto**. La pestaña amarilla indica dónde estás.",
@@ -603,7 +563,7 @@ const STEPS_ES = {
   },
   "profile-account": {
     title: "Cuenta y notificaciones",
-    body: "Activa o desactiva la **campana de notificaciones**, repite este recorrido y **cierra sesión** cuando termines de usar FIA'O en un dispositivo compartido.",
+    body: "Activa o desactiva la **campana de notificaciones**, abre la práctica rápida y **cierra sesión** cuando termines de usar FIA'O en un dispositivo compartido.",
   },
   "contact-faq": {
     title: "Respuestas rápidas",
@@ -612,12 +572,6 @@ const STEPS_ES = {
   "contact-form": {
     title: "Ponte en contacto",
     body: "Envía un mensaje con tus preguntas o ideas. Tu **nombre** y **correo electrónico** aparecen completados, y te responderemos por correo.",
-  },
-  done: {
-    title: "¡Ya estás listo para comenzar!",
-    body: "Una rutina sencilla:\n\n**1.** Agrega tus clientes.\n\n**2.** Registra los fiados y pagos a medida que ocurren.\n\n**3.** Revisa el panel principal todos los días para saber a quién cobrar.",
-    tip: "Puedes repetir el recorrido cuando quieras con el botón ? de la barra superior.",
-    nativeTip: "Puedes repetir el recorrido cuando quieras desde Más.",
   },
 };
 

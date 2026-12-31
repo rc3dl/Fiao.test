@@ -3,7 +3,6 @@
 export const TOUR_VERSION = 1; // sube este número si algún día quieres que el tutorial vuelva a salir para todos
 export const DESKTOP_MIN_WIDTH = 1024; // igual que el breakpoint "lg" de la barra de navegación
 export const DOCK_MAX_WIDTH = 640; // por debajo de este ancho la tarjeta se pega abajo, como una hoja
-export const NON_PAGE_CHAPTERS = ["Welcome", "Navigation", "Done"];
 
 // ----------------------------------------------------------- Cuándo mostrarlo
 export const storageKey = (userId) => `fiao:tour:v${TOUR_VERSION}:${userId}`;
@@ -47,23 +46,51 @@ export function clearTourSeen(userId, storage) {
   }
 }
 
+// --------------------------------------------------- Consejos de primer uso
+// Los que faltan por ver, solo en este dispositivo. Se activan cuando la práctica se abre sola en una cuenta nueva:
+// quien ya conocía la app no tiene esta clave y no recibe ninguno.
+export const TIPS = ["clients", "fix", "products", "reports", "profile"];
+const tipsKey = (userId) => `fiao:tips:v1:${userId}`;
+
+function pendingTips(userId, storage) {
+  const s = safeStorage(storage);
+  if (!s || !userId) return [];
+  try {
+    const list = JSON.parse(s.getItem(tipsKey(userId)) ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTips(userId, list, storage) {
+  const s = safeStorage(storage);
+  if (!s || !userId) return;
+  try {
+    s.setItem(tipsKey(userId), JSON.stringify(list));
+  } catch {
+    /* sin almacenamiento no hay consejos */
+  }
+}
+
+export const enableTips = (userId, storage) => saveTips(userId, TIPS, storage);
+export const hasTip = (userId, id, storage) => pendingTips(userId, storage).includes(id);
+export function removeTip(userId, id, storage) {
+  const list = pendingTips(userId, storage);
+  if (list.includes(id)) saveTips(userId, list.filter((other) => other !== id), storage);
+}
+
 // ------------------------------------------------------- Qué pasos se muestran
 export const isMobileWidth = (width) => width < DESKTOP_MIN_WIDTH;
 
-// scope "all"  = el recorrido rápido: solo los pasos marcados essential
-// scope "page" = solo los pasos de la página donde estás (si esa página no tiene pasos, se usa el rápido)
-export function buildTour(allSteps, { scope = "all", pathname = "/dashboard", mobile = false } = {}) {
-  const visible = allSteps.filter((s) => !(s.only === "desktop" && mobile) && !(s.only === "mobile" && !mobile));
-  if (scope === "page") {
-    const pageSteps = visible.filter((s) => s.path === pathname && !NON_PAGE_CHAPTERS.includes(s.chapter));
-    if (pageSteps.length > 0) return pageSteps;
-  }
-  return visible.filter((s) => s.essential);
+// Los pasos de la página donde estás. Sin pasos propios devuelve [] y se abre la práctica.
+export function buildTour(allSteps, { pathname = "/dashboard", mobile = false } = {}) {
+  return allSteps.filter((s) => s.path === pathname && !(s.only === "desktop" && mobile) && !(s.only === "mobile" && !mobile));
 }
 
 // ¿Esta página tiene un tutorial propio?
 export function pagesWithTour(allSteps) {
-  return new Set(allSteps.filter((s) => !NON_PAGE_CHAPTERS.includes(s.chapter)).map((s) => s.path));
+  return new Set(allSteps.map((s) => s.path));
 }
 
 // Contenido que realmente se muestra en este tamaño de pantalla

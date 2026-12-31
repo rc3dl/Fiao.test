@@ -11,7 +11,9 @@ import SaveNotebook from "@/components/shared/SaveNotebook";
 import QueryState from "@/components/shared/QueryState";
 import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
+import FirstTip from "@/tour/FirstTip";
 import { useTour } from "@/tour/TourProvider";
+import { getTourUi } from "@/tour/tourTranslations";
 import { authClient } from "@/api/authClient";
 import { fetchSettings, saveSettings, LEDGER_KEYS } from "@/api/creditApi";
 import { userToForm, validateProfile, settingsToForm, validateSettings, isDirty } from "@/lib/settings";
@@ -20,8 +22,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 
 export default function Profile() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tour = useTour();
+  const tourUi = getTourUi(language);
   const { user, logout, refreshUser } = useAuth();
   const queryClient = useQueryClient();
   const settingsQuery = useQuery({ queryKey: ["settings"], queryFn: fetchSettings });
@@ -102,6 +105,7 @@ export default function Profile() {
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
           <PageHeading title={infoSaved.store_name || t("Your store")} lead={infoSaved.full_name} />
+          <FirstTip id="profile" className="mb-5" />
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-5">
           {/* Business information */}
@@ -179,10 +183,10 @@ export default function Profile() {
               )}
               <div className="flex items-center justify-between gap-3 py-3">
                 <p className="min-w-0 text-sm">
-                  <span className="block font-semibold" style={{ color: "var(--text)" }}>{t("Guided tour")}</span>
-                  <span style={muted}>{t("The essentials in about two minutes.")}</span>
+                  <span className="block font-semibold" style={{ color: "var(--text)" }}>{tourUi.guidedTour}</span>
+                  <span style={muted}>{tourUi.fullTourDescription}</span>
                 </p>
-                <button type="button" onClick={() => tour.start("all")} className="min-h-11 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold" style={yellowButton}>{t("Start tour")}</button>
+                <button type="button" onClick={() => tour.start("all")} className="min-h-11 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold" style={yellowButton}>{tourUi.practice}</button>
               </div>
             </div>
             <button type="button" onClick={logout} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border text-sm font-bold" style={{ ...plainButton, color: "var(--bad-text)" }}>

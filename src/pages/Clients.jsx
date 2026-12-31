@@ -9,6 +9,7 @@ import Collections from "@/components/clients/Collections";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Chip from "@/components/shared/Chip";
+import FirstTip from "@/tour/FirstTip";
 import PageHeading from "@/components/shared/PageHeading";
 import QueryState from "@/components/shared/QueryState";
 import SearchField from "@/components/shared/SearchField";
@@ -50,6 +51,7 @@ export default function Clients() {
               <Plus className="w-4 h-4" strokeWidth={3} aria-hidden="true" /> {t("New client")}
             </button>
           </PageHeading>
+          <FirstTip id="clients" className="mb-4" />
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
             <div data-tour="clients-main" className="min-w-0 rounded-[28px] p-4 sm:p-6" style={cardStyle}>

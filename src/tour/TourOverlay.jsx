@@ -350,8 +350,8 @@ export default function TourOverlay({ step, index, total, pathname, language = "
         }
       }
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey); // en window: ahí manda Esc el botón «volver» de Android
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   // Foco: al abrir y en cada paso va al botón principal; al cerrar vuelve a donde estaba
@@ -364,8 +364,6 @@ export default function TourOverlay({ step, index, total, pathname, language = "
   }, [step.id, view.status]);
 
   // -------------------------------------------------------- qué se muestra
-  const isIntro = step.type === "intro";
-  const isOutro = step.type === "outro";
   const isLast = index === total - 1;
   const alt = view.fallback && displayStep.fallback ? displayStep.fallback : null;
   const missing = view.status === "missing";
@@ -509,15 +507,9 @@ export default function TourOverlay({ step, index, total, pathname, language = "
 
         {/* botones */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16 }}>
-          {isIntro ? (
-            <button type="button" onClick={onClose} className="fiao-tour-btn" style={{ background: "transparent", border: "none", color: "var(--text-muted, #6B6357)", fontSize: 13, fontWeight: 600, padding: "10px 4px" }}>
-              {ui.maybeLater}
-            </button>
-          ) : !isOutro ? (
-            <button type="button" onClick={onClose} className="fiao-tour-btn" style={{ background: "transparent", border: "none", color: "var(--text-muted, #6B6357)", fontSize: 13, fontWeight: 600, padding: "10px 4px" }}>
-              {ui.skipTour}
-            </button>
-          ) : null}
+          <button type="button" onClick={onClose} className="fiao-tour-btn" style={{ background: "transparent", border: "none", color: "var(--text-muted, #6B6357)", fontSize: 13, fontWeight: 600, padding: "10px 4px" }}>
+            {ui.skipTour}
+          </button>
 
           <span style={{ flex: 1 }} />
 
@@ -534,7 +526,7 @@ export default function TourOverlay({ step, index, total, pathname, language = "
             data-tour-primary=""
             style={{ ...btn, background: isLast ? "#F9D103" : "#B91C1C", color: isLast ? "#2D2926" : "#fff" }}
           >
-            {isIntro ? ui.startTour : isLast ? ui.finish : ui.next} {!isLast && <ArrowRight />}
+            {isLast ? ui.finish : ui.next} {!isLast && <ArrowRight />}
           </button>
         </div>
       </div>

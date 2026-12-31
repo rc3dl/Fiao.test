@@ -19,7 +19,7 @@ src/
   api/        acceso a Supabase (supabaseClient, authClient y un *Api.js por área)
   contexts/   sesión, idioma y tema
   lib/        reglas de negocio y utilidades (funciones puras); env.js lee las variables VITE_
-  tour/       tutorial guiado (pasos, overlay, provider, traducciones)
+  tour/       tutorial: práctica, consejos de primer uso y recorrido de cada página
   native/     SOLO Android: barra inferior, botón atrás, pantallas móviles, puente con Kotlin
   offline/    SOLO Android: copia local, cola de cambios y motor de sincronización
   components/ una carpeta por área; shared/ son las piezas comunes y ui/ el kit de shadcn
@@ -69,7 +69,7 @@ Se leen solo en `src/lib/env.js`. Local y Android: `.env.local` (copia `.env.exa
 5. No cambies el esquema de Supabase, las políticas RLS ni las RPC sin explicar el impacto.
 6. No expongas claves ni secretos: nada de `service_role` en el frontend ni en variables `VITE_`.
 7. Los textos visibles van en español, inglés, chino simplificado y chino tradicional de Taiwán (`src/lib/translations.js`, `src/lib/translations.zh.js`; en Android, `values*/strings.xml`).
-8. Si añades un paso o una pantalla al tutorial, actualiza `src/tour/tourSteps.js` y verifica que existan sus elementos `data-tour`.
+8. Si añades un paso o una pantalla al tutorial, actualiza `src/tour/tourSteps.js` y verifica que existan sus elementos `data-tour`. La práctica (`Practice.jsx`, `practiceLogic.js`) no puede importar nada de `src/api/`, `src/offline/` ni `src/native/`: `tests/tour.test.mjs` lo comprueba.
 9. Actualiza la documentación si cambia la arquitectura, la configuración o el comportamiento.
 
 ## Informe de cambios

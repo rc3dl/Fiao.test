@@ -5,7 +5,8 @@ import { authClient } from "@/api/authClient";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isProfileComplete } from "@/lib/settings";
 import { TOUR_STEPS } from "@/tour/tourSteps";
-import { buildTour, hasSeenTour, markTourSeen, pagesWithTour, isMobileWidth } from "@/tour/tour";
+import { buildTour, enableTips, hasSeenTour, markTourSeen, pagesWithTour, isMobileWidth } from "@/tour/tour";
+import Practice from "@/tour/Practice";
 import TourOverlay from "@/tour/TourOverlay";
 
 const TourContext = createContext(null);
@@ -17,6 +18,14 @@ function rememberSeen(userId) {
 }
 
 const AUTO_START_DELAY = 1200; // da tiempo a que cargue el Dashboard antes de abrir la bienvenida
+
+// La práctica se dibuja fuera del ErrorBoundary de la app: si falla, se cierra y la app sigue.
+class CloseOnError extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 // Lo que usan los demás componentes: el botón "?" y la fila de Profile.
 export function useTour() {
@@ -30,7 +39,7 @@ export default function TourProvider({ children }) {
   const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const [session, setSession] = useState(null); // { steps, index, scope, direction }
+  const [session, setSession] = useState(null); // recorrido: { steps, index, direction } · práctica: { practice: true, path, first }
   const settled = useRef(new Set()); // páginas que ya terminaron de cargar durante este tutorial
   const autoTriedUsers = useRef(new Set());
   const autoTimer = useRef(null);
@@ -41,10 +50,9 @@ export default function TourProvider({ children }) {
   const start = useCallback(
     (scope = "all") => {
       if (!canTour) return;
-      const steps = buildTour(TOUR_STEPS, { scope, pathname: location.pathname, mobile: isMobileWidth(window.innerWidth) });
-      if (steps.length === 0) return;
+      const steps = scope === "page" ? buildTour(TOUR_STEPS, { pathname: location.pathname, mobile: isMobileWidth(window.innerWidth) }) : [];
       settled.current = new Set();
-      setSession({ steps, index: 0, scope, direction: 1 });
+      setSession(steps.length > 0 ? { steps, index: 0, direction: 1 } : { practice: true, path: location.pathname, first: scope === "first" });
     },
     [canTour, location.pathname]
   );
@@ -78,6 +86,11 @@ export default function TourProvider({ children }) {
   // Cambiar de página cuando el paso lo pide
   useEffect(() => {
     if (!session) return;
+    // La práctica no cambia de página: si la app navega por debajo (el widget, un aviso), se cierra
+    if (session.practice) {
+      if (session.path !== location.pathname) setSession(null);
+      return;
+    }
     const step = session.steps[session.index];
     if (step.path !== location.pathname) navigate(step.path, { replace: true });
   }, [session, location.pathname, navigate]);
@@ -101,9 +114,11 @@ export default function TourProvider({ children }) {
     }
 
     autoTimer.current = setTimeout(() => {
+      if (document.querySelector("[role=alertdialog]")) return; // primero la actualización; saldrá la próxima vez
       autoTriedUsers.current.add(userId);
       rememberSeen(userId); // se recuerda al abrirse (no al terminar): así no vuelve a salir solo aunque se cierre la app
-      start("all");
+      enableTips(userId);
+      start("first");
     }, AUTO_START_DELAY);
     return () => clearTimeout(autoTimer.current);
   }, [isLoadingAuth, canTour, userId, user?.tour_seen, location.pathname, start]);
@@ -123,7 +138,12 @@ export default function TourProvider({ children }) {
   return (
     <TourContext.Provider value={value}>
       {children}
-      {session && (
+      {session?.practice && (
+        <CloseOnError onError={stop}>
+          <Practice onClose={stop} onClients={session.first ? () => { stop(); navigate("/clients"); } : undefined} />
+        </CloseOnError>
+      )}
+      {session?.steps && (
         <TourOverlay
           step={session.steps[session.index]}
           index={session.index}

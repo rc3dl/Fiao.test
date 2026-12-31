@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Chip from "@/components/shared/Chip";
+import FirstTip from "@/tour/FirstTip";
 import PageHeading from "@/components/shared/PageHeading";
 import SaveNotebook from "@/components/shared/SaveNotebook";
 import QueryState from "@/components/shared/QueryState";
@@ -134,6 +135,7 @@ export default function Reports() {
               </button>
             </div>
           </PageHeading>
+          <FirstTip id="reports" className="mb-4" />
 
           {exportError && (
             <p role="alert" className="text-sm rounded-xl px-4 py-3 mb-4" style={{ backgroundColor: "var(--bad-bg)", color: "var(--bad-text)" }}>{t(exportError)}</p>

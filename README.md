@@ -274,7 +274,7 @@ The web is not affected: everything below only runs when `IS_NATIVE` is true. Co
 
 The app checks for a new version when it opens and every few hours. An optional update shows the release notes with *Later*; a mandatory one blocks the app until it is installed. *Update* opens a native screen that downloads the APK with progress, resumes if the connection drops, checks the file and hands it to Android, which always asks the person to confirm. The first time, Android also asks for permission to install apps from FIA'O. The installation keeps all data, including changes not uploaded yet.
 
-**Tutorial.** It opens by itself only the first time an account signs in. That is remembered in the account (Supabase Auth user metadata, no table change) and on the device, so it does not come back on another phone or after reinstalling.
+**Tutorial.** A three-step practice with a made-up customer (`src/tour/Practice.jsx`); it only uses React state, so it never reads or saves data. It opens by itself only the first time an account signs in. That is remembered in the account (Supabase Auth user metadata, no table change) and on the device, so it does not come back on another phone or after reinstalling. When it opens by itself it also turns on five short first-use tips (`FirstTip.jsx`), shown once each on that device. The detailed tour of each page stays under the help menu.
 
 ## Deploying to Vercel
 
@@ -343,7 +343,7 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   │   ├── useDialog.js         # Focus, Esc and scroll of every modal window
 │   │   ├── translations.js      # Spanish / English texts (Chinese in translations.zh.js)
 │   │   └── query-client.js      # TanStack Query configuration
-│   ├── tour/                # The guided tutorial (steps, overlay, provider, translations)
+│   ├── tour/                # The tutorial (practice, first-use tips, page tours, translations)
 │   ├── offline/             # Android app only: local copy, queue of changes and sync engine
 │   ├── native/              # Android app only (Capacitor): bottom bar, back button, mobile screens, Kotlin bridge
 │   ├── pages/               # One file per screen
