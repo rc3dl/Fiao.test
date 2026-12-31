@@ -67,7 +67,7 @@ export default function AuthLayout({ title, subtitle, footer = null, children })
             </h2>
             <p className="auth-sidebar-copy mt-5 text-sm leading-relaxed text-white">
               {chinese
-                ? (language === "zh-Hans" ? "登录 FIA'O，在一个地方管理客户、赊账、收款和库存。" : "登入 FIA'O，在同一處管理客戶、賒帳、收款和庫存。")
+                ? (language === "zh-Hans" ? "登录 FIA'O，在同一个地方管理客户、赊账、收款和库存。" : "登入 FIA'O，在同一處管理客戶、賒帳、收款和庫存。")
                 : t("Sign in to FIA'O and manage customers, credit, payments, and inventory in one place.")}
             </p>
             <ul className="auth-sidebar-highlights mt-8 space-y-4">

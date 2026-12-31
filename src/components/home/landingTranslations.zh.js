@@ -3,7 +3,7 @@ const SIMPLIFIED = {
   "heroHighlight": "赊账、客户和库存",
   "heroSuffix": "尽在掌握。",
   "heroSubtitle": "店铺赊账账本，手机和电脑都能使用。",
-  "createAccount": "创建账户",
+  "createAccount": "创建账号",
   "seeFeatures": "看看能做什么",
   "phoneLabel": "FIA'O 应用界面示例：待收欠款总额为 {amount}，并显示欠款客户列表。",
   "featurePrefix": "熟悉的账本，",

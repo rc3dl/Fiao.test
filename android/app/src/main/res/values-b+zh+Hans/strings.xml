@@ -60,7 +60,7 @@
     <string name="err_paquete">此文件并非 FIA\'O 的应用程序，因此不会安装。</string>
     <string name="err_firma">此文件没有 FIA\'O 的签名，因此不会安装。</string>
     <string name="err_version">此文件的版本不比当前版本新。</string>
-    <string name="err_android">此版本需要更新版本的 Android 系统。</string>
+    <string name="err_android">此版本需要较新版本的 Android 系统。</string>
     <string name="err_instalar">Android 无法安装更新。请再试一次。</string>
     <string name="err_bloqueada">这部手机不允许安装此更新。</string>
 </resources>

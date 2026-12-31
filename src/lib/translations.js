@@ -582,6 +582,7 @@ Object.assign(translations.es.copy, {
   "Offline storage is not available on this phone, so changes cannot be saved offline. Connect to the internet to keep working.": "El almacenamiento sin conexión no está disponible en este teléfono, así que no se pueden guardar cambios sin internet. Conéctate para seguir trabajando.",
   "Sent": "Enviado",
   "Pending": "Pendiente",
+  "Pending sync": "Pendiente de sincronizar",
   "Review": "Revisar",
   "Nothing pending. Everything is saved in the cloud.": "Todo al día. Todo está guardado en la nube.",
   "You are offline. Changes are saved on this phone and sent when the connection returns.": "Estás sin conexión. Los cambios se guardan en este teléfono y se envían cuando vuelva internet.",

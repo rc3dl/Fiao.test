@@ -469,7 +469,7 @@ test("el panel lateral del acceso web muestra el texto chino regional correcto",
     {
       locale: "zh-Hans",
       heading: "账目清楚，经营有序。",
-      description: "登录 FIA'O，在一个地方管理客户、赊账、收款和库存。",
+      description: "登录 FIA'O，在同一个地方管理客户、赊账、收款和库存。",
       highlights: ["客户与赊账一目了然", "库存与销售尽在掌握", "经营报表清晰明了"],
     },
     {

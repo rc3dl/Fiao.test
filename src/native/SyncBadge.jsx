@@ -14,7 +14,7 @@ export default function SyncBadge({ status }) {
       style={{ backgroundColor: review ? "var(--bad-bg)" : "var(--warn-bg)", color: review ? "var(--bad-text)" : "var(--warn-text)" }}
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
-      {review ? t("Review") : t("Pending")}
+      {review ? t("Review") : t("Pending sync")}
     </span>
   );
 }
