@@ -8,7 +8,7 @@ set -o pipefail
 OUT_DIR="widget-preview-output"
 mkdir -p "$OUT_DIR/reports" "$OUT_DIR/muestras" "$OUT_DIR/webp"
 
-if bash ./gradlew connectedDebugAndroidTest --stacktrace; then
+if bash ./gradlew :app:connectedDebugAndroidTest --stacktrace; then
   test_status=0
 else
   test_status=$?
