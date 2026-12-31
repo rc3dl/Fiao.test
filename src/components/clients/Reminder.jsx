@@ -8,6 +8,7 @@ import Note from "@/components/shared/Note";
 import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getLanguageMetadata, LANGUAGE_OPTIONS } from "@/lib/languageMetadata";
 import { accountText, receiptText, reminderText, waLink } from "@/lib/credit";
 import { useLastReminders } from "@/lib/useLastReminders";
 import { useUnconfirmed } from "@/lib/useUnconfirmed";
@@ -94,17 +95,14 @@ export function ReminderMessage({ client }) {
   );
 }
 
-const MESSAGE_LOCALES = { es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" };
-
-function MessageLanguagePicker({ value, onChange, t }) {
+quitar locales duplicadosfunction MessageLanguagePicker({ value, onChange, t }) {
   return (
-    <label className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold" style={{ color: "var(--warn-text)" }}>
+    <label className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
       <span>{t("Message language")}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-10 rounded-xl border px-3 text-sm" style={{ backgroundColor: "var(--white)", color: "var(--text)", borderColor: "var(--field-border)" }}>
-        <option value="es">Español</option>
-        <option value="en">English</option>
-        <option value="zh-Hans">简体中文</option>
-        <option value="zh-Hant-TW">繁體中文（台灣）</option>
+        {LANGUAGE_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
       </select>
     </label>
   );
@@ -123,7 +121,7 @@ export function ReminderModal({ client, onClose }) {
 export function ReceiptModal({ client, entry, onClose }) {
   const { t, language, locale } = useLanguage();
   const [messageLanguage, setMessageLanguage] = useState(language);
-  const messageLocale = MESSAGE_LOCALES[messageLanguage] || locale;
+  const messageLocale = getLanguageMetadata(messageLanguage).locale || locale;
   const { user } = useAuth();
   const message = receiptText({ name: client.name, entry, balance: client.balance, store: user?.store_name, language: messageLanguage, locale: messageLocale });
   return (

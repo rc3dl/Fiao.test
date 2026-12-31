@@ -1,5 +1,6 @@
 // Textos legibles para el panel de sincronización. Los nombres y notas son datos del comerciante y no se traducen.
 import { lineCents } from "../lib/products.js";
+import { LANGUAGE_METADATA } from "../lib/languageMetadata.js";
 
 const TEXT = {
   es: {
@@ -125,7 +126,7 @@ export function conflictLines(op) {
 export function timeAgo(iso, language, now = Date.now()) {
   if (!iso) return null;
   const seconds = Math.round((Date.parse(iso) - now) / 1000);
-  const locale = { es: "es-PA", en: "en-GB", "zh-Hans": "zh-CN", "zh-Hant-TW": "zh-TW" }[language] || "en-GB";
+  const locale = LANGUAGE_METADATA[language]?.locale || LANGUAGE_METADATA.en.locale;
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const abs = Math.abs(seconds);
   if (abs < 60) return rtf.format(0, "second");
