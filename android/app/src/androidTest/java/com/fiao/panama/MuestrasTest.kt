@@ -105,7 +105,7 @@ class MuestrasTest {
                 typeface = fuenteParaCifra(context, etiqueta, R.font.poppins_negrita)
                 textLocales = LocaleList.forLanguageTags(tag)
             }
-            val faltantes = etiqueta.filterNot { pincel.hasGlyph(it.toString()) }.distinct()
+            val faltantes = etiqueta.filterNot { pincel.hasGlyph(it.toString()) }.toSet()
             assertTrue("$idioma: faltan glifos del sistema para $etiqueta: $faltantes", faltantes.isEmpty())
             assertTrue("$idioma: los importes siguen siendo legibles", pincel.hasGlyph("B/. 1,234.50"))
         }
