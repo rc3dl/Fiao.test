@@ -80,28 +80,7 @@ export function removeTip(userId, id, storage) {
   if (list.includes(id)) saveTips(userId, list.filter((other) => other !== id), storage);
 }
 
-// ------------------------------------------------------- Qué pasos se muestran
 export const isMobileWidth = (width) => width < DESKTOP_MIN_WIDTH;
-
-// Los pasos de la página donde estás. Sin pasos propios devuelve [] y se abre la práctica.
-export function buildTour(allSteps, { pathname = "/dashboard", mobile = false } = {}) {
-  return allSteps.filter((s) => s.path === pathname && !(s.only === "desktop" && mobile) && !(s.only === "mobile" && !mobile));
-}
-
-// ¿Esta página tiene un tutorial propio?
-export function pagesWithTour(allSteps) {
-  return new Set(allSteps.map((s) => s.path));
-}
-
-// Contenido que realmente se muestra en este tamaño de pantalla
-export function stepBody(step, mobile) {
-  return mobile && step.mobileBody ? step.mobileBody : step.body;
-}
-
-export function progressPercent(index, total) {
-  if (total <= 0) return 0;
-  return Math.round(((index + 1) / total) * 100);
-}
 
 // ------------------------------------------------------------ Texto con formato
 // "Usa **negrita** aquí"  ->  [{ text: "Usa ", bold: false }, { text: "negrita", bold: true }, ...]

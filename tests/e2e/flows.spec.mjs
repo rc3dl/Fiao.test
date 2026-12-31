@@ -5,6 +5,18 @@ import { calls, expect, fail, signIn, test } from "./helpers.mjs";
 const CREDIT = "/rest/v1/credit_entries";
 const history = (page) => page.locator("[data-tour=credit-history]");
 const form = (page) => page.locator("form[data-tour=credit-new]");
+const answer = (page) => page.locator("[data-help-answer]");
+const openHelp = async (page) => {
+  const button = page.locator("[data-tour=tour-button]");
+  await page.locator("[data-tour=tour-button]:visible, button[data-tour=nav-menu]:visible").first().waitFor();
+  if (await button.isVisible()) return button.click();
+  await page.locator("button[data-tour=nav-menu]").click();
+  await page.getByRole("button", { name: "Ayuda de esta página" }).click();
+};
+const accountOf = async (page, name) => {
+  await page.goto("/clients");
+  return page.locator("[data-tour=clients-table]").getByRole("link", { name }).getAttribute("href");
+};
 const cardDebt = (page) => page.locator("[data-tour=credit-card]");
 
 async function openCustomer(page, name) {
@@ -130,23 +142,56 @@ test("la práctica se puede saltar con el botón y con Esc", async ({ page }) =>
   }
 });
 
-test("el recorrido de Fiados llega hasta cómo corregir un error", async ({ page }) => {
+const HELP_PAGES = { "/dashboard": 5, "/clients": 4, "/credit?client=": 5, "/products": 3, "/reports": 4, "/profile": 3, "/contact": 2 };
+for (const [name, viewport] of Object.entries({ telefono: { width: 390, height: 780 }, escritorio: { width: 1366, height: 768 } })) {
+  test(`ayuda de cada página (${name}): cada duda señala algo de la pantalla y la respuesta se ve entera`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(viewport);
+    await signIn(page);
+    const account = await accountOf(page, "Cliente Demo Seis");
+    for (const [path, count] of Object.entries(HELP_PAGES)) {
+      await page.goto(path.endsWith("=") ? account : path);
+      await page.waitForLoadState("networkidle");
+      const total = count - (path === "/dashboard" && name === "escritorio" ? 1 : 0);
+      await openHelp(page);
+      await expect(page.locator("[data-help]")).toHaveCount(total);
+      for (let i = 0; i < total; i += 1) {
+        const question = page.locator("[data-help]").nth(i);
+        const id = await question.getAttribute("data-help");
+        await question.click();
+        await expect(answer(page), id).toHaveAttribute("data-status", "found");
+        await expect(page.locator("[data-tour-card]"), id).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("[data-tour-spot]"), id).toBeInViewport();
+        await page.locator("[data-tour-card]").getByRole("button", { name: "Otra duda" }).click();
+      }
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-page-help]")).toHaveCount(0);
+    }
+  });
+}
+
+test("la ayuda de Fiados no elige a nadie, y con un cliente abierto muestra cómo corregir un error", async ({ page }) => {
   await signIn(page);
   await page.goto("/credit");
-  await page.locator("[data-tour=tour-button] button").click();
-  await page.getByRole("menuitem", { name: /Recorrido de esta página/ }).click();
-  const card = page.locator("[data-tour-overlay]");
-  const seen = [];
-  for (let i = 0; i < 12; i += 1) {
-    seen.push(await card.getByRole("heading").first().innerText());
-    const last = card.getByRole("button", { name: "Finalizar" });
-    if (await last.count()) { await last.click(); break; }
-    await card.getByRole("button", { name: "Siguiente" }).click();
-    await expect(card.getByRole("heading").first()).not.toHaveText(seen.at(-1), { timeout: 15_000 });
-  }
-  expect(seen).toContain("Registrar un fiado");
-  expect(seen.at(-1)).toBe("Si te equivocaste al anotar");
-  await expect(card).toHaveCount(0);
+  await openHelp(page);
+  await page.locator("[data-help=credit-pago]").click();
+  await expect(answer(page)).toContainText("Primero elige de quién es la cuenta.");
+  await page.getByRole("button", { name: "Entendido" }).click();
+  await expect(answer(page)).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe("");
+
+  await page.goto(await accountOf(page, "Cliente Demo Dos"));
+  await openHelp(page);
+  await page.locator("[data-help=credit-fix]").click();
+  await expect(answer(page)).toContainText("¿Te equivocaste al anotar?");
+  await expect(page.locator("[data-tour=credit-fix]")).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape"); // vuelve a las dudas
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-tour=tour-button]")).toBeFocused();
+  await openHelp(page);
+  await page.locator("[data-help=credit-pago]").click();
+  await page.getByRole("button", { name: "Entendido" }).click();
+  await expect(page.locator("form[data-tour=credit-payment]")).toBeVisible();
 });
 
 test("guardar mi libreta: baja un Excel cuya deuda es la del panel", async ({ page }) => {

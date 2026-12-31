@@ -33,13 +33,12 @@ test("el aviso tradicional de privacidad no repite el sustantivo 資料", async 
 });
 
 test("los textos legales y recursos Android no mezclan caracteres exclusivos entre escrituras chinas", async () => {
-  const [terms, privacy, privacyCatalog, hansXml, hantXml, tour] = await Promise.all([
+  const [terms, privacy, privacyCatalog, hansXml, hantXml] = await Promise.all([
     readFile(new URL("../src/pages/Terms.jsx", import.meta.url), "utf8"),
     readFile(new URL("../src/pages/Privacy.jsx", import.meta.url), "utf8"),
     readFile(new URL("../src/lib/privacyTranslations.zh.js", import.meta.url), "utf8"),
     readFile(new URL("../android/app/src/main/res/values-b+zh+Hans/strings.xml", import.meta.url), "utf8"),
     readFile(new URL("../android/app/src/main/res/values-b+zh+Hant+TW/strings.xml", import.meta.url), "utf8"),
-    readFile(new URL("../src/tour/tourTranslations.js", import.meta.url), "utf8"),
   ]);
   const traditionalOnly = "後發業會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無網電門問寫車東買賣邊遠處聲聽觀萬專眾國經數線標備試雲傳設記論動區號圖頁給請現務邊沒學盡廣際簡轉張兒準養復園穩歡響隨團";
   const simplifiedOnly = "后发业会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无网电门问写车东买卖边远处声听观万专众国经数线标备试云传设记论动区号图页给请现务边没学尽广际简转张儿准养复园稳欢响随团";
@@ -55,18 +54,12 @@ test("los textos legales y recursos Android no mezclan caracteres exclusivos ent
   const hantPrivacyStart = privacyCatalog.indexOf("export const PRIVACY_ZH_HANT_TW");
   assert.ok(hantPrivacyStart >= 0);
   const hantPrivacy = privacyCatalog.slice(hantPrivacyStart);
-  const hantTour = [
-    tour.slice(tour.indexOf("const TOUR_UI_ZH_HANT_TW"), tour.indexOf("const CHAPTERS_ZH_HANS")),
-    tour.slice(tour.indexOf("const CHAPTERS_ZH_HANT_TW"), tour.indexOf("const STEPS_ZH_HANS")),
-    tour.slice(tour.indexOf("const STEPS_ZH_HANT_TW"), tour.indexOf("const CHAPTERS_ES")),
-  ].join("\\n");
 
   assert.equal(hasAny(hansTerms, traditionalOnly), false, "Términos simplificados");
   assert.equal(hasAny(hantTerms, simplifiedOnly), false, "Términos tradicionales");
   assert.equal(hasAny(hantPrivacy, simplifiedOnly), false, "Privacidad tradicional");
   assert.equal(hasAny(hantXml, simplifiedOnly), false, "Android tradicional");
   assert.equal(hasAny(hansXml, traditionalOnly), false, "Android simplificado");
-  assert.equal(hasAny(hantTour, simplifiedOnly), false, "Tutorial tradicional");
 
   const privacyIntroHant = privacy.split("zhHant ? \"")[1]?.split("\" : \"This page")[0] || "";
   assert.equal(hasAny(privacyIntroHant, simplifiedOnly), false, "Aviso de privacidad tradicional");

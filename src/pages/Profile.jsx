@@ -13,7 +13,7 @@ import Switch from "@/components/shared/Switch";
 import { useAuth } from "@/contexts/AuthContext";
 import FirstTip from "@/tour/FirstTip";
 import { useTour } from "@/tour/TourProvider";
-import { getTourUi } from "@/tour/tourTranslations";
+import { getHelpTexts } from "@/tour/helpTexts";
 import { authClient } from "@/api/authClient";
 import { fetchSettings, saveSettings, LEDGER_KEYS } from "@/api/creditApi";
 import { userToForm, validateProfile, settingsToForm, validateSettings, isDirty } from "@/lib/settings";
@@ -24,7 +24,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export default function Profile() {
   const { t, language } = useLanguage();
   const tour = useTour();
-  const tourUi = getTourUi(language);
+  const helpTexts = getHelpTexts(language);
   const { user, logout, refreshUser } = useAuth();
   const queryClient = useQueryClient();
   const settingsQuery = useQuery({ queryKey: ["settings"], queryFn: fetchSettings });
@@ -183,10 +183,10 @@ export default function Profile() {
               )}
               <div className="flex items-center justify-between gap-3 py-3">
                 <p className="min-w-0 text-sm">
-                  <span className="block font-semibold" style={{ color: "var(--text)" }}>{tourUi.guidedTour}</span>
-                  <span style={muted}>{tourUi.fullTourDescription}</span>
+                  <span className="block font-semibold" style={{ color: "var(--text)" }}>{helpTexts.learn}</span>
+                  <span style={muted}>{helpTexts.practiceAbout}</span>
                 </p>
-                <button type="button" onClick={() => tour.start("all")} className="min-h-11 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold" style={yellowButton}>{tourUi.practice}</button>
+                <button type="button" onClick={() => tour.start("all")} className="min-h-11 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold" style={yellowButton}>{helpTexts.practice}</button>
               </div>
             </div>
             <button type="button" onClick={logout} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border text-sm font-bold" style={{ ...plainButton, color: "var(--bad-text)" }}>

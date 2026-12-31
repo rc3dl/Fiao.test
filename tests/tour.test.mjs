@@ -1,21 +1,67 @@
-// La práctica enseña lo esencial haciéndolo; el detalle de cada pantalla queda en su propio recorrido.
+// La práctica enseña lo esencial haciéndolo; cada pantalla responde sus propias dudas.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { buildTour, enableTips, hasTip, removeTip, TIPS } from "../src/tour/tour.js";
+import { readdir, readFile } from "node:fs/promises";
+import { enableTips, hasTip, removeTip, TIPS } from "../src/tour/tour.js";
 import { debtOf, debtorsOf, ITEMS, PARTIAL_CENTS, practiceReducer, START, totalOf } from "../src/tour/practiceLogic.js";
 import { PRACTICE_TEXTS } from "../src/tour/practiceTexts.js";
-import { TOUR_STEPS } from "../src/tour/tourSteps.js";
-import { localizeTourStep, getTourUi } from "../src/tour/tourTranslations.js";
+import { helpFor, PAGE_HELP } from "../src/tour/helpItems.js";
+import { answerFor, PAGE_HELP_TEXTS } from "../src/tour/helpTexts.js";
+import { translations } from "../src/lib/translations.js";
 
-const ids = (options) => buildTour(TOUR_STEPS, options).map((s) => s.id);
+const HELP = Object.values(PAGE_HELP).flat();
+const HANT_ONLY = /[後發業會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無網電門問寫車東買賣邊遠處聲聽觀萬專眾國經數線標備試雲傳設記論動區號圖頁給請沒學盡廣際簡轉張兒準養復園穩歡響隨團麵練習儲範鄰謝額庫減選幾內歸類戶單鈴鉛賒]/;
+const HANS_ONLY = /[后发业会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无网电门问写车东买卖边远处声听观万专众国经数线标备试云传设记论动区号图页给请没学尽广际简转张儿准养复园稳欢响随团练习储范邻谢额库减选几内归类户单铃铅赊]/;
+const flat = (value, path = "") => (typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => flat(v, `${path}.${k}`)) : [[path, typeof value === "function" ? value(1, 3) : value]]);
 const play = (...actions) => actions.reduce(practiceReducer, START);
 
-test("cada página enseña solo lo suyo, y sin pasos propios no hay recorrido", () => {
-  const seen = new Set(TOUR_STEPS.flatMap(({ path }) => ids({ pathname: path })));
-  assert.deepEqual(TOUR_STEPS.filter((s) => !seen.has(s.id)).map((s) => s.id), []);
-  assert.ok(ids({ pathname: "/dashboard" }).includes("nav-links"));
-  assert.deepEqual(ids({ pathname: "/privacy" }), []);
+test("cada página ofrece pocas dudas, y las que no tienen ayuda abren la práctica", () => {
+  for (const [path, items] of Object.entries(PAGE_HELP)) assert.ok(items.length >= 2 && items.length <= 5, path);
+  assert.equal(new Set(HELP.map((item) => item.id)).size, HELP.length);
+  assert.ok(helpFor("/dashboard", true).some((item) => item.id === "nav-menu"));
+  assert.ok(!helpFor("/dashboard", false).some((item) => item.id === "nav-menu"));
+  assert.deepEqual(helpFor("/privacy"), []);
+});
+
+test("la ayuda solo pulsa pestañas: nunca elige a un cliente ni guarda", () => {
+  for (const { id, click } of HELP) if (click) assert.match(click, /^(credit|products)-tab-/, id);
+});
+
+test("todo lo que señala la ayuda existe en el código", async () => {
+  const files = (await readdir(new URL("../src/", import.meta.url), { recursive: true })).filter((name) => name.endsWith(".jsx"));
+  const code = (await Promise.all(files.map((name) => readFile(new URL(`../src/${name.replaceAll("\\", "/")}`, import.meta.url), "utf8")))).join("\n");
+  for (const item of HELP) {
+    for (const target of [item.target, ...(item.fallback ?? []).map((other) => other.target)]) assert.match(code, new RegExp(`data-tour=[^>\n]*"${target}"`), `${item.id}: ${target}`);
+    if (item.click) assert.ok(code.includes(`\`${item.click.replace(/-[a-z]+$/, "")}-\${key`), item.click);
+  }
+});
+
+test("ayuda: respuestas cortas, completas en los cuatro idiomas y con botones que existen", () => {
+  const base = flat(PAGE_HELP_TEXTS.en);
+  assert.deepEqual(Object.keys(PAGE_HELP_TEXTS.en.items).sort(), HELP.map((item) => item.id).sort());
+  for (const [language, texts] of Object.entries(PAGE_HELP_TEXTS)) {
+    const own = flat(texts);
+    assert.deepEqual(own.map(([k]) => k), base.map(([k]) => k), language);
+    own.forEach(([key, value], i) => {
+      if (language !== "en") assert.notEqual(value, base[i][1], `${language}${key}`);
+      for (const [, name] of value.matchAll(/\{([^}]+)\}/g)) assert.ok(translations.es.copy[name] && translations["zh-Hans"].copy[name] && translations["zh-Hant-TW"].copy[name], `${key}: ${name}`);
+      assert.equal(value.split("**").length % 2, 1, `${language}${key}: negrita sin cerrar`);
+      if (/^e[ns]$/.test(language)) assert.ok(value.split(/\s+/).length <= 36, `${language}${key} es largo`);
+    });
+  }
+  const all = (language) => flat(PAGE_HELP_TEXTS[language]).map(([, v]) => v).join("");
+  assert.doesNotMatch(all("zh-Hans"), HANT_ONLY);
+  assert.doesNotMatch(all("zh-Hant-TW"), HANS_ONLY);
+  assert.doesNotMatch(all("zh-Hant-TW"), /留白/);
+});
+
+test("ayuda: la respuesta cambia según lo que haya en la pantalla", () => {
+  const texts = PAGE_HELP_TEXTS.es;
+  const t = (key) => translations.es.copy[key] ?? key;
+  assert.match(answerFor({ texts, id: "credit-pago", t, found: { first: "pick" } }), /^\*\*Primero elige de quién es la cuenta\.\*\*\n\nElige si te paga/);
+  assert.match(answerFor({ texts, id: "credit-fiado", t, found: { first: "add" } }), /^Primero agrega un cliente con \*\*Nuevo cliente\*\*/);
+  assert.match(answerFor({ texts, id: "clients-reminder", t, found: {} }), /en su cuenta, \*\*Recordar por WhatsApp\*\*/);
+  assert.match(answerFor({ texts, id: "nav-menu", t, native: true }), /^Toca \*\*Más\*\*/);
 });
 
 test("práctica: el fiado suma, el pago resta y nunca supera la deuda", () => {
@@ -78,7 +124,6 @@ test("consejos: solo tras activarlos, una vez cada uno y por persona", () => {
 });
 
 test("práctica y consejos: los cuatro idiomas tienen los mismos textos y no mezclan escrituras", () => {
-  const flat = (value, path = "") => (typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => flat(v, `${path}.${k}`)) : [[path, typeof value === "function" ? value(1, 3) : value]]);
   const base = flat(PRACTICE_TEXTS.en);
   for (const [language, texts] of Object.entries(PRACTICE_TEXTS)) {
     const own = flat(texts);
@@ -86,66 +131,6 @@ test("práctica y consejos: los cuatro idiomas tienen los mismos textos y no mez
     if (language !== "en") own.forEach(([key, value], i) => key === ".comma" || assert.notEqual(value, base[i][1], `${language}${key}`));
   }
   const all = (language) => flat(PRACTICE_TEXTS[language]).map(([, v]) => v).join("");
-  assert.doesNotMatch(all("zh-Hans"), /[後會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無電門問買賣邊聽經數線試設記論動號圖頁給請沒學簡轉單麵練習儲範鄰謝額標庫減選幾內歸類]/);
-  assert.doesNotMatch(all("zh-Hant-TW"), /[后会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无电门问买卖边听经数线试设记论动号图页给请没学简转单练习储范邻谢额标库减选几内归类]/);
-});
-
-test("cada paso tiene español", () => {
-  for (const step of TOUR_STEPS) assert.notEqual(localizeTourStep(step, "es").body, step.body, step.id);
-});
-
-test("los dos idiomas chinos localizan todos los pasos y sus variantes", () => {
-  const optionalFields = ["mobileBody", "nativeBody", "tip", "nativeTip", "missingBody"];
-  for (const language of ["zh-Hans", "zh-Hant-TW"]) {
-    for (const step of TOUR_STEPS) {
-      const localized = localizeTourStep(step, language);
-      assert.notEqual(localized.title, step.title, `${language}: ${step.id} title`);
-      assert.notEqual(localized.chapter, step.chapter, `${language}: ${step.id} chapter`);
-      assert.notEqual(localized.body, step.body, `${language}: ${step.id} body`);
-      for (const field of optionalFields) {
-        if (step[field]) assert.notEqual(localized[field], step[field], `${language}: ${step.id} ${field}`);
-      }
-      if (step.fallback) {
-        assert.ok(localized.fallback, `${language}: ${step.id} fallback`);
-        for (const field of ["title", "body"]) {
-          if (step.fallback[field]) assert.notEqual(localized.fallback[field], step.fallback[field], `${language}: ${step.id} fallback.${field}`);
-        }
-      }
-    }
-
-    const baseUi = getTourUi("en");
-    const ui = getTourUi(language);
-    for (const key of ["guidedTour", "pageTour", "pageTourDescription", "fullTour", "fullTourDescription", "practice", "skipTour", "back", "next", "finish", "closeTour", "loading"]) {
-      assert.notEqual(ui[key], baseUi[key], `${language}: tour UI ${key}`);
-    }
-    assert.equal(ui.stepOf(2, 8), "第 2 步，共 8 步");
-  }
-});
-
-test("el tutorial chino no mezcla caracteres exclusivos del otro sistema de escritura", async () => {
-  const source = await readFile(new URL("../src/tour/tourTranslations.js", import.meta.url), "utf8");
-  const lines = source.split("\n");
-  const hansStart = lines.findIndex((line) => line.startsWith("const STEPS_ZH_HANS"));
-  const hantStart = lines.findIndex((line) => line.startsWith("const STEPS_ZH_HANT_TW"));
-  const spanishStart = lines.findIndex((line, index) => index > hantStart && line.startsWith("const CHAPTERS_ES"));
-  assert.ok(hansStart >= 0 && hantStart > hansStart && spanishStart > hantStart, "se encuentran ambos catálogos chinos");
-  const hans = lines.slice(hansStart, hantStart).join("\n");
-  const hant = lines.slice(hantStart, spanishStart).join("\n");
-  const traditionalOnly = "後發業會應對還這該過進書見開關長變現話個們裡體頭實點條時務帳財貨筆錄認讓為與從來無網電門問寫車東買賣邊遠處聲聽觀萬專眾國經數線標備試雲傳設記論動區號圖頁給請現務邊沒學盡廣際簡轉張兒準養復園穩歡響隨團";
-  const simplifiedOnly = "后发业会应对还这该过进书见开关长变现话个们里体头实点条时务账财货笔录认让为与从来无网电门问写车东买卖边远处声听观万专众国经数线标备试云传设记论动区号图页给请现务边没学尽广际简转张儿准养复园稳欢响随团";
-  assert.equal([...traditionalOnly].find((character) => hans.includes(character)), undefined);
-  assert.equal([...simplifiedOnly].find((character) => hant.includes(character)), undefined);
-});
-
-test("el tutorial tradicional usa 留空 para los campos que se dejan vacíos", () => {
-  for (const id of ["clients-new", "credit-new"]) {
-    const step = localizeTourStep(TOUR_STEPS.find((item) => item.id === id), "zh-Hant-TW");
-    assert.match(step.body, /留空/);
-    assert.doesNotMatch(step.body, /留白/);
-  }
-});
-
-test("el tutorial tradicional usa 紀錄 como sustantivo para el historial", () => {
-  const step = localizeTourStep(TOUR_STEPS.find((item) => item.id === "credit-fix"), "zh-Hant-TW");
-  assert.equal(step.title, "如果記錯了");
+  assert.doesNotMatch(all("zh-Hans"), HANT_ONLY);
+  assert.doesNotMatch(all("zh-Hant-TW"), HANS_ONLY);
 });

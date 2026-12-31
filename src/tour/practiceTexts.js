@@ -24,7 +24,7 @@ const EN = {
   goClients: "Go to my customers",
   close: "Done",
   gotIt: "Got it",
-  seePage: "Show me this page",
+  seePage: "More help",
   tips: {
     clients: "A name is enough to start. Add a phone number and you can send WhatsApp reminders.",
     fix: "What you write can't be edited or deleted. If you make a mistake, open this first and find your case.",
@@ -57,7 +57,7 @@ const ES = {
   goClients: "Ir a mis clientes",
   close: "Listo",
   gotIt: "Entendido",
-  seePage: "Ver esta página",
+  seePage: "Más ayuda",
   tips: {
     clients: "Con el nombre basta para empezar. Si agregas el teléfono, podrás recordarle por WhatsApp.",
     fix: "Lo anotado no se edita ni se borra. Si te equivocas, abre esto primero y busca tu caso.",
@@ -90,7 +90,7 @@ const ZH_HANS = {
   goClients: "去看我的客户",
   close: "完成",
   gotIt: "知道了",
-  seePage: "了解这个页面",
+  seePage: "更多帮助",
   tips: {
     clients: "只填姓名就可以开始。加上电话，还能用 WhatsApp 提醒客户付款。",
     fix: "记下的内容不能修改或删除。如果记错了，先打开这里，找到对应的情况。",
@@ -123,7 +123,7 @@ const ZH_HANT_TW = {
   goClients: "去看我的客戶",
   close: "完成",
   gotIt: "知道了",
-  seePage: "瞭解這個頁面",
+  seePage: "更多說明",
   tips: {
     clients: "只填姓名就可以開始。加上電話，還能用 WhatsApp 提醒客戶付款。",
     fix: "記下的內容不能修改或刪除。如果記錯了，先打開這裡，找到對應的情況。",

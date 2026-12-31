@@ -269,16 +269,25 @@ test("Android: el inicio enseña a los atrasados en renglones, con el atraso en 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("Android: «volver» cierra la práctica y el recorrido de la página, no la app", async ({ page }) => {
+test("Android: «volver» cierra la práctica y la ayuda de la página, no la app", async ({ page }) => {
   await signIn(page);
   await page.goto("/clients");
-  for (const name of ["Práctica rápida", "Recorrido de esta página"]) {
+  const back = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("fiao:back", { cancelable: true })));
+  const more = async (name) => {
     await page.locator("[data-tour=nav-menu]").getByRole("button", { name: "Más" }).click();
     await page.getByRole("button", { name }).click();
-    const overlay = page.locator("[data-tour-overlay]");
-    await expect(overlay).toBeVisible();
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("fiao:back", { cancelable: true })));
-    await expect(overlay).toHaveCount(0);
-    expect(new URL(page.url()).pathname).toBe("/clients");
-  }
+  };
+  await more("Práctica rápida");
+  await expect(page.locator("[data-practice]")).toBeVisible();
+  await back();
+  await expect(page.locator("[data-practice]")).toHaveCount(0);
+
+  await more("Ayuda de esta página");
+  await page.locator("[data-help=clients-reminder]").click();
+  await expect(page.locator("[data-help-answer]")).toContainText("Toca a quien te debe y, en su cuenta");
+  await back(); // de la respuesta a las dudas
+  await expect(page.locator("[data-page-help]")).toBeVisible();
+  await back();
+  await expect(page.locator("[data-page-help]")).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe("/clients");
 });

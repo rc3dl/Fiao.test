@@ -4,13 +4,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { authClient } from "@/api/authClient";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isProfileComplete } from "@/lib/settings";
-import { TOUR_STEPS } from "@/tour/tourSteps";
-import { buildTour, enableTips, hasSeenTour, markTourSeen, pagesWithTour, isMobileWidth } from "@/tour/tour";
+import { enableTips, hasSeenTour, markTourSeen, isMobileWidth } from "@/tour/tour";
+import { helpFor } from "@/tour/helpItems";
+import PageHelp from "@/tour/PageHelp";
 import Practice from "@/tour/Practice";
 import TourOverlay from "@/tour/TourOverlay";
 
 const TourContext = createContext(null);
-const PAGES_WITH_TOUR = pagesWithTour(TOUR_STEPS);
 // Recuerda que el tutorial ya se mostró: en este dispositivo y en la cuenta (así no sale en otro teléfono ni tras reinstalar)
 function rememberSeen(userId) {
   markTourSeen(userId);
@@ -19,7 +19,7 @@ function rememberSeen(userId) {
 
 const AUTO_START_DELAY = 1200; // da tiempo a que cargue el Dashboard antes de abrir la bienvenida
 
-// La práctica se dibuja fuera del ErrorBoundary de la app: si falla, se cierra y la app sigue.
+// La práctica y la ayuda se dibujan fuera del ErrorBoundary de la app: si fallan, se cierran y la app sigue.
 class CloseOnError extends React.Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -29,20 +29,19 @@ class CloseOnError extends React.Component {
 
 // Lo que usan los demás componentes: el botón "?" y la fila de Profile.
 export function useTour() {
-  return useContext(TourContext) ?? { active: false, canStart: false, pageTourAvailable: false, start() {}, stop() {} };
+  return useContext(TourContext) ?? { active: false, canStart: false, pageHelpAvailable: false, start() {}, stop() {} };
 }
 
-// El "director" del tutorial: sabe en qué paso va, cambia de página cuando hace falta
-// y abre solo la primera vez que alguien entra a la app.
+// El "director" del tutorial: abre la práctica (sola la primera vez) y la ayuda de cada página.
 export default function TourProvider({ children }) {
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const [session, setSession] = useState(null); // recorrido: { steps, index, direction } · práctica: { practice: true, path, first }
-  const settled = useRef(new Set()); // páginas que ya terminaron de cargar durante este tutorial
+  const [session, setSession] = useState(null); // práctica: { practice: true, path, first } · ayuda: { help: dudas de la página, path, item: la que se tocó }
   const autoTriedUsers = useRef(new Set());
   const autoTimer = useRef(null);
+  const opener = useRef(/** @type {Element | null} */ (null)); // quién abrió la ayuda: al cerrarla recupera el foco
 
   const userId = user?.id;
   const canTour = Boolean(isAuthenticated && isProfileComplete(user));
@@ -50,9 +49,9 @@ export default function TourProvider({ children }) {
   const start = useCallback(
     (scope = "all") => {
       if (!canTour) return;
-      const steps = scope === "page" ? buildTour(TOUR_STEPS, { pathname: location.pathname, mobile: isMobileWidth(window.innerWidth) }) : [];
-      settled.current = new Set();
-      setSession(steps.length > 0 ? { steps, index: 0, direction: 1 } : { practice: true, path: location.pathname, first: scope === "first" });
+      opener.current = document.activeElement;
+      const help = scope === "page" ? helpFor(location.pathname, isMobileWidth(window.innerWidth)) : [];
+      setSession(help.length > 0 ? { help, path: location.pathname, item: null } : { practice: true, path: location.pathname, first: scope === "first" });
     },
     [canTour, location.pathname]
   );
@@ -63,37 +62,16 @@ export default function TourProvider({ children }) {
     if (userId) rememberSeen(userId);
   }, [userId]);
 
-  const next = useCallback(() => {
-    if (!session) return;
-    if (session.index >= session.steps.length - 1) return stop();
-    setSession({ ...session, index: session.index + 1, direction: 1 });
-  }, [session, stop]);
+  // Mirar la ayuda no cuenta como haber visto el tutorial
+  const closeHelp = useCallback(() => {
+    setSession(null);
+    requestAnimationFrame(() => opener.current instanceof HTMLElement && opener.current.isConnected && opener.current.focus({ preventScroll: true }));
+  }, []);
 
-  const back = useCallback(() => {
-    if (!session || session.index === 0) return;
-    setSession({ ...session, index: session.index - 1, direction: -1 });
-  }, [session]);
-
-  // Un paso cuyo elemento no existe se salta, en la dirección en que iba la persona
-  const skip = useCallback(() => {
-    if (!session) return;
-    const target = session.index + session.direction;
-    if (target >= session.steps.length) return stop();
-    if (target < 0) return setSession({ ...session, index: 0, direction: 1 });
-    setSession({ ...session, index: target });
-  }, [session, stop]);
-
-  // Cambiar de página cuando el paso lo pide
+  // Ni la práctica ni la ayuda cambian de página: si la app navega por debajo (el widget, un aviso), se cierran
   useEffect(() => {
-    if (!session) return;
-    // La práctica no cambia de página: si la app navega por debajo (el widget, un aviso), se cierra
-    if (session.practice) {
-      if (session.path !== location.pathname) setSession(null);
-      return;
-    }
-    const step = session.steps[session.index];
-    if (step.path !== location.pathname) navigate(step.path, { replace: true });
-  }, [session, location.pathname, navigate]);
+    if (session && session.path !== location.pathname) setSession(null);
+  }, [session, location.pathname]);
 
   // Si se cierra la sesión mientras el tutorial está abierto, se cierra también
   useEffect(() => {
@@ -128,7 +106,7 @@ export default function TourProvider({ children }) {
     () => ({
       active: Boolean(session),
       canStart: canTour,
-      pageTourAvailable: canTour && PAGES_WITH_TOUR.has(location.pathname),
+      pageHelpAvailable: canTour && helpFor(location.pathname).length > 0,
       start,
       stop,
     }),
@@ -143,19 +121,15 @@ export default function TourProvider({ children }) {
           <Practice onClose={stop} onClients={session.first ? () => { stop(); navigate("/clients"); } : undefined} />
         </CloseOnError>
       )}
-      {session?.steps && (
-        <TourOverlay
-          step={session.steps[session.index]}
-          index={session.index}
-          total={session.steps.length}
-          pathname={location.pathname}
-          language={language}
-          settled={settled.current}
-          onNext={next}
-          onBack={back}
-          onClose={stop}
-          onSkip={skip}
-        />
+      {session?.help && (
+        <CloseOnError onError={closeHelp}>
+          {session.item ? (
+            <TourOverlay key={session.item.id} item={session.item} language={language} onAnother={() => setSession({ ...session, item: null })} onClose={closeHelp} />
+          ) : (
+            <PageHelp items={session.help} onClose={closeHelp} onPractice={() => start("all")}
+              onPick={(id) => setSession({ ...session, item: session.help.find((item) => item.id === id) })} />
+          )}
+        </CloseOnError>
       )}
     </TourContext.Provider>
   );

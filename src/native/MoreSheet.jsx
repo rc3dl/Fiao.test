@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Mail, UserCircle, Globe, Moon, Sun, Compass, ChevronRight, LayoutGrid, RefreshCw } from "lucide-react";
+import { BarChart3, Mail, UserCircle, Globe, Moon, Sun, CircleHelp, NotebookPen, ChevronRight, LayoutGrid, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LANGUAGE_OPTIONS } from "@/lib/languageMetadata";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTour } from "@/tour/TourProvider";
-import { getTourUi } from "@/tour/tourTranslations";
+import { getHelpTexts } from "@/tour/helpTexts";
 import { useDialog } from "@/lib/useDialog";
 import { addWidget } from "@/native/bridge";
 
@@ -19,8 +19,8 @@ const SECTIONS = [
 export default function MoreSheet({ open, onClose }) {
   const { t, language, setLanguage } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
-  const { canStart, pageTourAvailable, start } = useTour();
-  const ui = getTourUi(language);
+  const { canStart, pageHelpAvailable, start } = useTour();
+  const texts = getHelpTexts(language);
   const box = useDialog({ open, onClose });
 
   if (!open) return null;
@@ -83,17 +83,17 @@ export default function MoreSheet({ open, onClose }) {
             <span className="flex-1 text-left">{isDark ? t("nav.lightMode") : t("nav.darkMode")}</span>
             <ChevronRight className="w-4 h-4 opacity-50" />
           </button>
-          {canStart && pageTourAvailable && (
+          {canStart && pageHelpAvailable && (
             <button type="button" onClick={() => tour("page")} className={row}>
-              <Compass className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
-              <span className="flex-1 text-left">{ui.pageTour}</span>
+              <CircleHelp className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
+              <span className="flex-1 text-left">{texts.pageHelp}</span>
               <ChevronRight className="w-4 h-4 opacity-50" />
             </button>
           )}
           {canStart && (
             <button type="button" onClick={() => tour("all")} className={row}>
-              <Compass className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
-              <span className="flex-1 text-left">{ui.fullTour}</span>
+              <NotebookPen className="w-5 h-5" style={{ color: "var(--accent-text)" }} />
+              <span className="flex-1 text-left">{texts.practiceName}</span>
               <ChevronRight className="w-4 h-4 opacity-50" />
             </button>
           )}
