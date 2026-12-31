@@ -75,15 +75,22 @@ test("el acceso Android permite cambiar el idioma antes de iniciar sesión", asy
 
 test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas como artefacto", async () => {
   const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const script = await readFile(new URL("../scripts/ci-android-widget-previews.sh", import.meta.url), "utf8");
+  assert.match(script, /bash \.\/gradlew connectedDebugAndroidTest --stacktrace/);
+  assert.match(script, /connectedDebugAndroidTest exit:/);
+  assert.match(script, /adb logcat -d/);
+  assert.match(script, /muestras-widgets\.py/);
+  assert.match(script, /exit "\$test_status"/);
   assert.ok(workflow.includes("uses: reactivecircus/android-emulator-runner@v2.38.0"));
   assert.match(workflow, /connectedDebugAndroidTest/);
-  assert.ok(workflow.includes("bash ./gradlew connectedDebugAndroidTest"));
-  assert.ok(workflow.includes("connectedDebugAndroidTest --stacktrace"));
-  assert.ok(workflow.includes("app/build/reports/androidTests/connected/debug"));
-  assert.ok(workflow.includes("app/build/outputs/androidTest-results/connected/debug"));
+  assert.ok(workflow.includes("script: bash ../scripts/ci-android-widget-previews.sh"));
+  assert.ok(workflow.includes("path: android/widget-preview-output/"));
+
+
+
   assert.ok(workflow.includes("if: always() && github.event_name == 'pull_request'"));
   assert.ok(workflow.includes("path: android/widget-preview-output/"));
-  assert.ok(workflow.includes("test -f widget-preview-output/run-status.txt"));
+
   assert.ok(workflow.includes("$ANDROID_HOME/cmdline-tools/latest/bin"));
   assert.ok(workflow.includes("$HOME/.android/avd"));
   assert.ok(workflow.includes("pre-emulator-launch-script:"));
