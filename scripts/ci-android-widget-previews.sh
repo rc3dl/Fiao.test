@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the instrumented Android widget tests, then preserve diagnostics and every preview we managed to produce.
 # Called as one shell process by android-emulator-runner so exit status and variables survive between commands.
-set -uo pipefail
+set +euo pipefail
 
 OUT_DIR="widget-preview-output"
 mkdir -p "$OUT_DIR/reports" "$OUT_DIR/muestras" "$OUT_DIR/webp"
@@ -23,22 +23,9 @@ fi
 
 adb logcat -d > "$OUT_DIR/emulator-logcat.txt" 2>&1 || true
 adb shell pm list packages | grep -Ei 'fiao|panama' > "$OUT_DIR/installed-fiao-packages.txt" || true
-target_package=$(sed -nE 's/.*TARGET_PACKAGE=([A-Za-z0-9._]+).*/\1/p' "$OUT_DIR/emulator-logcat.txt" | tail -n 1)
-if [ -z "$target_package" ]; then
-  target_package=$(sed -nE 's/^package:([A-Za-z0-9._]+)$/\1/p' "$OUT_DIR/installed-fiao-packages.txt" | grep -v '\.test
-  for tema in dia noche; do
-    for widget in resumen anotar cobrar dia; do
-      nombre="muestra_"$widget"-"$idioma"-"$tema".png"
-      destino="$OUT_DIR/muestras/$nombre"
-      if adb exec-out run-as "$target_package" cat "files/muestras/$nombre" > "$destino" 2>>"$OUT_DIR/adb-extract-error.txt" && [ -s "$destino" ]; then
-        printf "copied %s (%s bytes)\n" "$nombre" "$(wc -c < "$destino")" >> "$OUT_DIR/adb-extract-error.txt"
-      else
-        rm -f "$destino"
-        printf "missing or empty: %s\n" "$nombre" >> "$OUT_DIR/adb-extract-error.txt"
-      fi
-    done
-  done
-done
+adb shell ls -la /sdcard/Download/fiao-widget-previews > "$OUT_DIR/android-muestras-list.txt" 2>&1 || true
+: > "$OUT_DIR/adb-extract-error.txt"
+adb pull /sdcard/Download/fiao-widget-previews/. "$OUT_DIR/muestras/" >> "$OUT_DIR/adb-extract-error.txt" 2>&1 || true
 png_count=$(find "$OUT_DIR/muestras" -maxdepth 1 -type f -name "*.png" | wc -l)
 printf "PNG files extracted: %s / 32\n" "$png_count" >> "$OUT_DIR/run-status.txt"
 if [ "$png_count" -eq 32 ]; then
