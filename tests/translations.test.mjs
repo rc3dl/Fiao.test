@@ -198,7 +198,7 @@ test("las etiquetas breves del diccionario chino conservan su significado y cont
   const expected = {
   "zh-Hans": {
     "They owe you today": "当前待收欠款",
-    "Remind by WhatsApp": "通过 WhatsApp 提醒",
+    "Remind by WhatsApp": "用 WhatsApp 提醒",
     "credit": "赊账",
     "or": "或",
     "of": "的",
@@ -254,12 +254,12 @@ test("las etiquetas breves del diccionario chino conservan su significado y cont
     "Welcome back": "欢迎回来",
     "Verification code": "验证码",
     "and {count} more": "还有 {count} 个",
-    "running low:": "库存偏低：",
-    "running low or out of stock:": "库存偏低或已售罄："
+    "running low:": "库存不多：",
+    "running low or out of stock:": "库存不多或已售完："
   },
   "zh-Hant-TW": {
     "They owe you today": "目前待收欠款",
-    "Remind by WhatsApp": "透過 WhatsApp 提醒",
+    "Remind by WhatsApp": "用 WhatsApp 提醒",
     "credit": "賒帳",
     "or": "或",
     "of": "的",
@@ -315,8 +315,8 @@ test("las etiquetas breves del diccionario chino conservan su significado y cont
     "Welcome back": "歡迎回來",
     "Verification code": "驗證碼",
     "and {count} more": "還有 {count} 個",
-    "running low:": "庫存偏低：",
-    "running low or out of stock:": "庫存偏低或已售罄："
+    "running low:": "庫存不多：",
+    "running low or out of stock:": "庫存不多或已售完："
   }
 };
   for (const [language, entries] of Object.entries(expected)) {
@@ -413,14 +413,14 @@ test("los diccionarios no mezclan caracteres exclusivos del otro sistema de escr
 });
 
 test("las etiquetas chinas de cobro y archivo describen correctamente la acción", () => {
-  assert.equal(translations["zh-Hans"].copy["Pending since today"], "今日登记，待收款");
-  assert.equal(translations["zh-Hant-TW"].copy["Pending since today"], "今日登記，待收款");
+  assert.equal(translations["zh-Hans"].copy["Pending since today"], "今天登记，待收款");
+  assert.equal(translations["zh-Hant-TW"].copy["Pending since today"], "今天登記，待收款");
   assert.equal(translations["zh-Hans"].copy["Archive this client"], "归档此客户");
   assert.equal(translations["zh-Hans"].copy["Archiving..."], "正在归档…");
   assert.equal(translations["zh-Hant-TW"].copy["Archive this client"], "封存此客戶");
   assert.equal(translations["zh-Hant-TW"].copy["Archiving..."], "正在封存…");
-  assert.match(translations["zh-Hans"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /让客户赊账/);
-  assert.match(translations["zh-Hant-TW"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /讓客戶賒帳/);
+  assert.match(translations["zh-Hans"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /每次赊账/);
+  assert.match(translations["zh-Hant-TW"].copy["When you give credit, write it down and FIA'O will tell you when to collect it."], /每次賒帳/);
 });
 
 test("el error del campo Province contempla también las comarcas panameñas", () => {
