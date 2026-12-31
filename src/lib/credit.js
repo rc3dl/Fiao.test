@@ -127,8 +127,8 @@ export function waLink(phone, text) {
 export function reminderText({ name, balance, store, language = "es" }) {
   const first = (name || "").trim().split(/\s+/)[0] || "";
   const shop = store || (language === "zh-Hans" || language === "zh-Hant-TW" ? "本店" : language === "en" ? "our store" : "nuestro negocio");
-  if (language === "zh-Hans") return "您好，提醒您：您在 " + shop + " 还有欠款，金额为 " + money(balance) + "。谢谢您！";
-  if (language === "zh-Hant-TW") return "您好，提醒您：您在 " + shop + " 還有欠款，金額為 " + money(balance) + "。謝謝您！";
+  if (language === "zh-Hans") return "您好，提醒您在 " + shop + " 还有 " + money(balance) + " 欠款，方便时请结清，谢谢！";
+  if (language === "zh-Hant-TW") return "您好，提醒您在 " + shop + " 還有 " + money(balance) + " 欠款，方便時請結清，謝謝！";
   if (language === "en") return "Hi " + first + ", this is a friendly reminder that you have an outstanding balance of " + money(balance) + " at " + shop + ". Thank you, and we hope to see you soon!";
   return "Hola " + first + ", te recordamos que tienes " + money(balance) + " pendiente en " + shop + ". ¡Gracias y te esperamos!";
 }
@@ -178,10 +178,10 @@ export function accountText({ name, balance, entries, store, language = "es", lo
   };
 
   if (chinese) {
-    const heading = zhHans ? "您好，以下是您在 " + shop + " 的账目：" : "您好，以下是您在 " + shop + " 的帳目：";
-    const previous = zhHans ? "此前尚欠：" : "先前尚欠：";
-    const total = zhHans ? "尚欠金额：" : "尚欠金額：";
-    const thanks = zhHans ? "谢谢您！" : "謝謝您！";
+    const heading = zhHans ? "您好，这是您在 " + shop + " 的账目：" : "您好，這是您在 " + shop + " 的帳目：";
+    const previous = "之前欠：";
+    const total = zhHans ? "现在欠：" : "現在欠：";
+    const thanks = zhHans ? "谢谢！" : "謝謝！";
     return [
       heading,
       "",
@@ -210,13 +210,13 @@ export function receiptText({ name, entry, balance, store, language = "es", loca
   const first = firstName(name);
   if (language === "zh-Hans") {
     const shop = store || "本店";
-    const remaining = balance > 0 ? "尚欠金额：" + money(balance) : "目前无欠款";
-    return "您好，您于 " + day + " 在 " + shop + " 支付的款项 " + paid + " 已收到。" + remaining + "。谢谢您！";
+    const remaining = balance > 0 ? "现在还欠 " + money(balance) : "目前没有欠款";
+    return "您好，已收到您 " + day + " 在 " + shop + " 付的 " + paid + "。" + remaining + "。谢谢！";
   }
   if (language === "zh-Hant-TW") {
     const shop = store || "本店";
-    const remaining = balance > 0 ? "尚欠金額：" + money(balance) : "目前無欠款";
-    return "您好，您於 " + day + " 在 " + shop + " 支付的款項 " + paid + " 已收到。" + remaining + "。謝謝您！";
+    const remaining = balance > 0 ? "現在還欠 " + money(balance) : "目前沒有欠款";
+    return "您好，已收到您 " + day + " 在 " + shop + " 付的 " + paid + "。" + remaining + "。謝謝！";
   }
   if (language === "en") {
     return "Hi " + first + ", we received your payment of " + paid + " on " + day + " at " + (store || "our store") + ". " + (balance > 0 ? "You still owe " + money(balance) : "You owe nothing now") + ". Thank you!";

@@ -42,7 +42,7 @@ const SIMPLIFIED = {
       "text": "留意逾期欠款和库存不足的商品。"
     }
   ],
-  "androidOnly": "此功能仅适用于 Android 应用。网页版需要连接互联网。",
+  "androidOnly": "这个功能只在 Android 应用里提供。网页版需要联网。",
   "androidTitle": "FIA'O Android 应用",
   "checkingVersion": "正在检查可用版本…",
   "version": "版本",
@@ -64,7 +64,7 @@ const SIMPLIFIED = {
   "playProtect": "请只从此页面下载。无需关闭 Google Play Protect。",
   "releaseError": "目前无法查询下载链接。",
   "noRelease": "目前还没有已发布的版本。发布后，下载入口和安装步骤会显示在这里。",
-  "askAvailability": "询问是否可用",
+  "askAvailability": "问问是否可以下载",
   "faqTitle": "常见问题",
   "faqs": [
     {
@@ -88,8 +88,8 @@ const SIMPLIFIED = {
       "a": "可以。你可以设置统一额度，也可以为每位客户单独设置额度。开启“超额赊账拦截”后，FIA'O 会阻止超过适用额度的新赊账。"
     }
   ],
-  "finalHeadline": "让每一笔账目都清清楚楚",
-  "finalAction": "创建账户"
+  "finalHeadline": "每一笔账，都清清楚楚",
+  "finalAction": "创建账号"
 };
 
 const TRADITIONAL = {
@@ -136,7 +136,7 @@ const TRADITIONAL = {
       "text": "留意逾期欠款和庫存不足的商品。"
     }
   ],
-  "androidOnly": "此功能僅適用於 Android 應用程式。網頁版需要連線至網際網路。",
+  "androidOnly": "這個功能只在 Android 應用程式裡提供。網頁版需要連網。",
   "androidTitle": "FIA'O Android 應用程式",
   "checkingVersion": "正在檢查可用版本…",
   "version": "版本",
@@ -158,7 +158,7 @@ const TRADITIONAL = {
   "playProtect": "請只從此頁面下載，不需要關閉 Google Play Protect。",
   "releaseError": "目前無法查詢下載連結。",
   "noRelease": "目前還沒有已發布的版本。發布後，下載入口和安裝步驟會顯示在這裡。",
-  "askAvailability": "詢問是否提供下載",
+  "askAvailability": "詢問是否可以下載",
   "faqTitle": "常見問題",
   "faqs": [
     {
@@ -182,7 +182,7 @@ const TRADITIONAL = {
       "a": "可以。你可以設定統一額度，也可以為每位客戶個別設定額度。啟用「超額賒帳攔截」後，FIA'O 會阻止超過適用額度的新賒帳。"
     }
   ],
-  "finalHeadline": "讓每一筆帳目都清清楚楚",
+  "finalHeadline": "每一筆帳，都清清楚楚",
   "finalAction": "建立帳戶"
 };
 

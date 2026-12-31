@@ -20,16 +20,16 @@ const TEXTS = {
     stock: (n) => `${n} ${n === 1 ? "product" : "products"} to restock`,
   },
   "zh-Hans": {
-    title: "FIA'O：有事项需要处理",
-    channel: "账款与商品提醒",
+    title: "FIA'O：有事情要处理",
+    channel: "欠款与库存提醒",
     overdue: (n) => n + " 位客户的欠款已逾期",
-    stock: (n) => n + " 项商品需要补货",
+    stock: (n) => n + " 件商品该补货了",
   },
   "zh-Hant-TW": {
-    title: "FIA'O：有事項需要處理",
-    channel: "帳款與商品提醒",
+    title: "FIA'O：有事情要處理",
+    channel: "欠款與庫存提醒",
     overdue: (n) => n + " 位客戶的欠款已逾期",
-    stock: (n) => n + " 項商品需要補貨",
+    stock: (n) => n + " 件商品該補貨了",
   },
 };
 

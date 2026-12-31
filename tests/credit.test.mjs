@@ -201,8 +201,8 @@ test("widgets: totales y recuentos del día al que pertenecen los datos, y ning�
 test("recordatorio WhatsApp en chino simplificado y tradicional", () => {
   const simplified = reminderText({ name: "Li Wen", balance: 12.5, store: "Minisúper Sol", language: "zh-Hans" });
   const traditional = reminderText({ name: "Li Wen", balance: 12.5, store: "Minisúper Sol", language: "zh-Hant-TW" });
-  assert.equal(simplified, "您好，提醒您：您在 Minisúper Sol 还有欠款，金额为 B/. 12.50。谢谢您！");
-  assert.equal(traditional, "您好，提醒您：您在 Minisúper Sol 還有欠款，金額為 B/. 12.50。謝謝您！");
+  assert.equal(simplified, "您好，提醒您在 Minisúper Sol 还有 B/. 12.50 欠款，方便时请结清，谢谢！");
+  assert.equal(traditional, "您好，提醒您在 Minisúper Sol 還有 B/. 12.50 欠款，方便時請結清，謝謝！");
 });
 
 test("el estado de cuenta chino conserva las descripciones del comerciante y localiza los movimientos de FIA'O", () => {
@@ -213,15 +213,15 @@ test("el estado de cuenta chino conserva las descripciones del comerciante y loc
   const result = accountText({ name: "Li Wen", balance: 7, entries, store: "Minisúper Sol", language: "zh-Hans", locale: "zh-CN" });
   assert.ok(result.includes("Rice 5 lb"));
   assert.ok(result.includes("收款"));
-  assert.ok(result.includes("尚欠金额：B/. 7.00"));
+  assert.ok(result.includes("现在欠：B/. 7.00"));
 });
 
 test("la constancia de pago está localizada en ambos chinos", () => {
   const entry = { id: "pay", kind: "pago", amount: 5, created_at: "2026-11-15T04:30:00Z" };
   const hans = receiptText({ name: "Li Wen", entry, balance: 2, store: "Minisúper Sol", language: "zh-Hans", locale: "zh-CN" });
   const hant = receiptText({ name: "Li Wen", entry, balance: 0, store: "Minisúper Sol", language: "zh-Hant-TW", locale: "zh-TW" });
-  assert.ok(hans.includes("支付的款项 B/. 5.00 已收到。尚欠金额：B/. 2.00"));
-  assert.ok(hant.includes("支付的款項 B/. 5.00 已收到。目前無欠款"));
+  assert.ok(hans.includes("付的 B/. 5.00。现在还欠 B/. 2.00"));
+  assert.ok(hant.includes("付的 B/. 5.00。目前沒有欠款"));
 });
 
 
