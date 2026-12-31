@@ -88,7 +88,7 @@ export default function Navbar() {
               </div>
 
               <div className="hidden items-center gap-2 lg:flex">
-                <LanguageButton className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
+                <LanguageButton pill className="h-11 min-w-11 max-w-[11rem] shrink-0 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
                 <NotificationBell />
                 <TourButton />
                 <button data-tour="theme-toggle" type="button" onClick={toggleTheme} className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/10" aria-label={t("nav.toggleTheme")}>
@@ -100,7 +100,7 @@ export default function Navbar() {
               </div>
 
               <div className="flex items-center gap-1 lg:hidden">
-                <LanguageButton compact className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
+                <LanguageButton pill compact className="h-11 min-w-11 max-w-[11rem] shrink-0 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
                 <NotificationBell />
                 <button data-tour="nav-menu" type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-white" onClick={() => setOpen(!open)} aria-label={t("nav.toggleMenu")} aria-expanded={open}>
                   {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -122,7 +122,7 @@ export default function Navbar() {
               </div>
 
               <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
-                <LanguageButton compact className="flex h-11 min-w-11 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
+                <LanguageButton pill compact className="h-11 min-w-11 max-w-[11rem] shrink-0 items-center justify-center rounded-full border border-white/30 px-2 text-xs font-bold text-white transition hover:bg-white/10" />
                 <Link to="/login" className="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10 sm:inline-flex">
                   {t("Sign in")}
                 </Link>
