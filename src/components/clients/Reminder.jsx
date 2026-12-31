@@ -95,7 +95,7 @@ export function ReminderMessage({ client }) {
   );
 }
 
-quitar locales duplicadosfunction MessageLanguagePicker({ value, onChange, t }) {
+function MessageLanguagePicker({ value, onChange, t }) {
   return (
     <label className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold" style={{ color: "var(--warn-text)" }}>
       <span>{t("Message language")}</span>
