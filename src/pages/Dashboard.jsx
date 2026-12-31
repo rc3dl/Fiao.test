@@ -67,7 +67,7 @@ export default function Dashboard() {
           <PageHeading title={name || t("Your store")} lead={longToday(locale)}>
             <div data-tour="dash-quick" className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-shrink-0">
               <Link to="/credit?new=fiado" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-bold sm:px-6" style={yellowButton}>
-                <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> {t("Add a fiado")}
+                <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> {t("Add credit sale")}
               </Link>
               <Link to="/credit?new=pago" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-white/70 px-3 text-sm font-bold text-white hover:bg-white/10 sm:px-6">
                 <Banknote className="h-4 w-4" aria-hidden="true" /> {t("Register Payment")}

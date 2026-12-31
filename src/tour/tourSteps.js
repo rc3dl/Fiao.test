@@ -105,7 +105,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "What you do most",
     body:
-      "**Add a fiado** and **Register Payment** take you straight to the notebook: choose the customer, write the amount and save.",
+      "**Add credit sale** and **Register Payment** take you straight to the notebook: choose the customer, write the amount and save.",
   },
 
   // ------------------------------------------------------------------ Clients
@@ -222,7 +222,7 @@ export const TOUR_STEPS = [
     before: { click: "credit-tab-fiado" },
     skipIfMissing: true,
     placement: "auto",
-    title: "Register a credit (fiado)",
+    title: "Register a credit sale",
     body:
       "Enter the **amount** and, if you like, **what the customer took**. Before saving you see how much they **will owe**. Leave the due date empty to use your default days to pay.",
     tip: "You can also sell on credit straight from your inventory in **Products**.",
@@ -289,7 +289,7 @@ export const TOUR_STEPS = [
     placement: "bottom",
     title: "Two tabs",
     body:
-      "**Inventory** is where you manage your products. **Register Fiado Sale** lets you sell on credit straight from the inventory.",
+      "**Inventory** is where you manage your products. **Register credit sale** lets you sell on credit straight from the inventory.",
   },
   {
     id: "products-search",

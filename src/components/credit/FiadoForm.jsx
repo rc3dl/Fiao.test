@@ -55,7 +55,7 @@ export default function FiadoForm({ client, entries, limit, settings, onSettled 
 
   return (
     <form data-tour="credit-new" onSubmit={submit}>
-      <h2 className="sr-only">{t("New Credit (Fiado)")}</h2>
+      <h2 className="sr-only">{t("New credit sale")}</h2>
       <AmountField id="fiado-amount" kind="fiado" label={t("Amount")} value={amountText} onChange={setAmountText} balance={client.balance} />
       <label htmlFor="fiado-desc" className={labelClass} style={muted}>{t("What did they take? (optional)")}</label>
       <input id="fiado-desc" value={description} onChange={(e) => setDescription(e.target.value)} autoComplete="off" enterKeyHint="done" placeholder={t("Rice 5 lb, milk 2")}

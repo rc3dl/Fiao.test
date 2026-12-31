@@ -37,7 +37,7 @@ export default function SaveNotebook({ className = "" }) {
   return (
     <section className={`min-w-0 rounded-[28px] p-5 sm:p-7 ${className}`} style={cardStyle}>
       <h2 className="mb-1 text-lg font-bold" style={{ color: "var(--text)" }}>{t("Save my notebook")}</h2>
-      <p className="max-w-prose text-sm" style={{ color: "var(--text)" }}>{t("An Excel file with your customers, what each one owes, every fiado and payment, and your products.")}</p>
+      <p className="max-w-prose text-sm" style={{ color: "var(--text)" }}>{t("An Excel file with your customers, what each one owes, every credit and payment, and your products.")}</p>
       <p className="mt-2 max-w-prose text-sm" style={muted}>{t("It contains names and debts: keep it where only you can see it. It's for reading and keeping, not for loading the account again. If another phone has unsent changes, sync it first: they won't be in the file.")}</p>
       <div className="mt-4 flex max-w-prose items-center justify-between gap-3 border-t pt-4" style={{ borderColor: "var(--border-cream)" }}>
         <p className="min-w-0 text-sm">

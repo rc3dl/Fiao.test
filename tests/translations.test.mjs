@@ -149,7 +149,7 @@ test("Perfil: todas las etiquetas, ayudas y errores de exportación están en co
     "Start tour",
     "Log out",
     "Save my notebook",
-    "An Excel file with your customers, what each one owes, every fiado and payment, and your products.",
+    "An Excel file with your customers, what each one owes, every credit and payment, and your products.",
     "It contains names and debts: keep it where only you can see it. It's for reading and keeping, not for loading the account again. If another phone has unsent changes, sync it first: they won't be in the file.",
     "Include phone numbers",
     "Whoever gets the file will see your customers' numbers.",
@@ -463,8 +463,8 @@ test("las claves que llegan a t() desde arreglos y funciones están en ambos loc
   // Estas etiquetas no aparecen como literales en t(...): llegan desde constantes, opciones o funciones.
   const keys = [
     "Features", "How it works", "Android app", "FAQ",
-    "Partial Payment", "Full Payment", "Inventory", "Register Fiado Sale",
-    "Add a fiado", "Register Payment",
+    "Partial Payment", "Full Payment", "Inventory", "Register credit sale",
+    "Add credit sale", "Register Payment",
     "Pantry", "Bakery", "Beverages", "Dairy", "Snacks", "Cleaning", "Other",
     "unit", "units", "lb", "kg", "bottle", "bottles", "pack", "packs",
     "box", "boxes", "bag", "bags", "liter", "liters",

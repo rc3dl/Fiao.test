@@ -18,7 +18,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_CATEGORIES } from "@/lib/products";
 import { confirmAction } from "@/native/confirm";
 
-const TABS = { Inventory: "Inventory", Fiado: "Register Fiado Sale" };
+const TABS = { Inventory: "Inventory", Fiado: "Register credit sale" };
 
 export default function Products() {
   const { t } = useLanguage();

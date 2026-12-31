@@ -18,7 +18,7 @@ import { confirmHaptic } from "@/native/bridge";
 
 const input = "w-full rounded-xl px-4 py-2.5 text-base sm:text-sm border";
 
-// Pestaña "Register Fiado Sale": elegir cliente y productos, y registrar todo en un solo paso.
+// Pestaña "Register credit sale": elegir cliente y productos, y registrar todo en un solo paso.
 // products = todo el inventario | visible = los que coinciden con la búsqueda
 export default function SaleTab({ products, visible, draft, searchField }) {
   const query = useQuery({ queryKey: ["credit"], queryFn: fetchLedger });
@@ -210,7 +210,7 @@ function SaleForm({ products, visible, draft, searchField, clients, names, setti
         <input id="sale-note" value={note} onChange={(e) => draft.update({ note: e.target.value })} autoComplete="off" placeholder={t("Picked up by his son")} className={`${input} mb-4`} style={fieldStyle} />
 
         <button type="submit" disabled={sale.isPending} className="min-h-12 w-full rounded-full text-[0.9375rem] font-bold disabled:opacity-60" style={redButton}>
-          {sale.isPending ? t("Saving...") : t("Register Fiado Sale")}
+          {sale.isPending ? t("Saving...") : t("Register credit sale")}
         </button>
         <Note note={message} />
       </form>

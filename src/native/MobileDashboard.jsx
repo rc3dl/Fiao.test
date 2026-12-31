@@ -55,7 +55,7 @@ export default function MobileDashboard({ headingLevel: Heading = "h1", name, qu
       {/* Lo más frecuente, sin buscarlo en el menú */}
       <div data-tour="dash-quick" className="mt-4 grid grid-cols-2 gap-2.5">
         <Link to="/credit?new=fiado" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-bold" style={yellowButton}>
-          <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> {t("Add a fiado")}
+          <Plus className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> {t("Add credit sale")}
         </Link>
         <Link to="/credit?new=pago" className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-white/70 px-3 text-[15px] font-bold text-white">
           <Banknote className="h-4 w-4" aria-hidden="true" /> {t("Register Payment")}
