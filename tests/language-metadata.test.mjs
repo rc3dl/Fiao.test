@@ -1,18 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getLanguageMetadata } from "../src/lib/languageMetadata.js";
+import { getLanguageMetadata, LANGUAGE_OPTIONS, SUPPORTED_LANGUAGES } from "../src/lib/languageMetadata.js";
 
 test("los cuatro idiomas tienen metadatos completos y localizados", () => {
-  for (const language of ["es", "en", "zh-Hans", "zh-Hant-TW"]) {
+  for (const language of SUPPORTED_LANGUAGES) {
     const meta = getLanguageMetadata(language);
-    for (const key of ["title", "description", "ogTitle", "ogDescription", "ogLocale"]) {
+    for (const key of ["label", "locale", "title", "description", "ogTitle", "ogDescription", "ogLocale"]) {
       assert.equal(typeof meta[key], "string");
       assert.ok(meta[key].length > 0, language + "." + key);
     }
   }
   assert.match(getLanguageMetadata("zh-Hans").title, /轻松管理/);
   assert.match(getLanguageMetadata("zh-Hant-TW").title, /輕鬆管理/);
+});
+
+test("los selectores comparten el mismo catálogo de idiomas", () => {
+  assert.deepEqual(LANGUAGE_OPTIONS.map(({ value }) => value), SUPPORTED_LANGUAGES);
+  assert.equal(LANGUAGE_OPTIONS.find(({ value }) => value === "zh-Hant-TW").label, "繁體中文（台灣）");
+  assert.equal(LANGUAGE_OPTIONS.find(({ value }) => value === "zh-Hant-TW").compactLabel, "繁體中文");
+  assert.equal(getLanguageMetadata("zh-Hans").locale, "zh-CN");
+  assert.equal(getLanguageMetadata("zh-Hant-TW").locale, "zh-TW");
 });
 
 test("un locale desconocido vuelve a los metadatos españoles", () => {

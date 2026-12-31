@@ -1,11 +1,9 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { translations } from '@/lib/translations';
-import { getLanguageMetadata } from '@/lib/languageMetadata';
+import { getLanguageMetadata, SUPPORTED_LANGUAGES } from '@/lib/languageMetadata';
 
 const LanguageContext = createContext(null);
 const STORAGE_KEY = 'fiao-language';
-const SUPPORTED_LANGUAGES = ['es', 'en', 'zh-Hans', 'zh-Hant-TW'];
-const LOCALES = { es: 'es-PA', en: 'en-GB', 'zh-Hans': 'zh-CN', 'zh-Hant-TW': 'zh-TW' };
 
 function getInitialLanguage() {
   try {
@@ -72,7 +70,7 @@ export function LanguageProvider({ children }) {
   }, [language]);
 
   // locale: formato de fechas del idioma elegido
-  const locale = LOCALES[language] || LOCALES.es;
+  const locale = getLanguageMetadata(language).locale;
   const value = useMemo(() => ({ language, locale, setLanguage, t }), [language, locale, setLanguage, t]);
 
   React.useEffect(() => {

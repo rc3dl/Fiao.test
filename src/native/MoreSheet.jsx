@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, Mail, UserCircle, Globe, Moon, Sun, Compass, ChevronRight, LayoutGrid, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { LANGUAGE_OPTIONS } from "@/lib/languageMetadata";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTour } from "@/tour/TourProvider";
 import { getTourUi } from "@/tour/tourTranslations";
@@ -72,10 +73,9 @@ export default function MoreSheet({ open, onClose }) {
             <Globe className="w-5 h-5 flex-shrink-0" style={{ color: "var(--accent-text)" }} />
             <span className="flex-1 text-left">{t("nav.language")}</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-10 max-w-[10rem] rounded-xl border px-2 text-sm" style={{ backgroundColor: "var(--white)", color: "var(--text)", borderColor: "var(--field-border)" }}>
-              <option value="es">Español</option>
-              <option value="en">English</option>
-              <option value="zh-Hans">简体中文</option>
-              <option value="zh-Hant-TW">繁體中文（台灣）</option>
+              {LANGUAGE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
             </select>
           </label>
           <button type="button" onClick={toggleTheme} className={row}>
