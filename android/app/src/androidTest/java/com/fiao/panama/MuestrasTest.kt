@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
 import android.os.LocaleList
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
@@ -47,6 +48,11 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MuestrasTest {
+    private fun shell(comando: String): String {
+        val descriptor = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(comando)
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().use { it.readText() }
+    }
+
     private val app: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val carpeta = File(app.filesDir, "muestras").apply { mkdirs() }
     private val ahora = System.currentTimeMillis()
@@ -92,6 +98,18 @@ class MuestrasTest {
         assertEquals("deben guardarse los 4 widgets × 4 locales × 2 temas", 32, pngs.size)
         assertTrue("todas las muestras deben tener contenido", pngs.all { it.length() > 0 })
         Log.i("MuestrasTest", "Muestras guardadas en ${carpeta.absolutePath}: ${pngs.size} PNG")
+        // Copia a Download mediante shell mientras el APK de destino sigue instalado.
+        // Gradle puede desinstalar el paquete al terminar connectedDebugAndroidTest.
+        val compartidas = "/sdcard/Download/fiao-widget-previews"
+        shell("rm -rf '$compartidas' && mkdir -p '$compartidas'")
+        for (png in pngs) {
+            val destino = "$compartidas/${png.name}"
+            val salida = shell("run-as '${app.packageName}' cat '${png.absolutePath}' > '$destino' 2>&1; echo __EXIT__:\\$?")
+            assertTrue("No se pudo exportar ${png.name}: $salida", salida.contains("__EXIT__:0"))
+        }
+        val copiadas = shell("find '$compartidas' -maxdepth 1 -type f -name 'muestra_*.png' | wc -l").trim().toInt()
+        assertEquals("Android debe dejar 32 PNG accesibles a CI", 32, copiadas)
+        Log.i("MuestrasTest", "PNG exportados a Download: $copiadas")
     }
 
     @Test fun lasEtiquetasChinasSeDibujanConGlifosDelSistema() {
@@ -108,8 +126,9 @@ class MuestrasTest {
             }
             val faltantes = etiqueta.filterNot { pincel.hasGlyph(it.toString()) }.toSet()
             assertTrue("$idioma: faltan glifos del sistema para $etiqueta: $faltantes", faltantes.isEmpty())
-            val numeros = Paint().apply { typeface = fuenteParaCifra(context, "B/. 1,234.50", R.font.poppins_negrita) }
-            assertTrue("$idioma: Poppins conserva los glifos numéricos", numeros.hasGlyph("B/. 1,234.50"))
+            val numeros = Paint().apply { typeface = fuenteParaCifra(context, "0123456789", R.font.poppins_negrita) }
+            val faltantesNumeros = "0123456789".filterNot { numeros.hasGlyph(it.toString()) }.toSet()
+            assertTrue("$idioma: Poppins conserva todos los dígitos: $faltantesNumeros", faltantesNumeros.isEmpty())
         }
     }
 
