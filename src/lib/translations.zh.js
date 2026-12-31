@@ -1,4 +1,4 @@
-// Chinese locale dictionaries from FIAO-catalogo-localizacion-chino(4).md (Library v5).
+// Diccionarios de chino de FIA'O: zh-Hans (Simplificado) y zh-Hant-TW (Tradicional).
 export const zhHans = {
   "nav": {
     "home": "首页",

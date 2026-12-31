@@ -217,10 +217,6 @@ internal fun Ojo(idioma: String, ocultas: Boolean, ancho: Boolean) {
     }
 }
 
-/**
- * La cifra con la letra de FIA'O. Glance solo sabe usar la del sistema, así que se dibuja y el lanzador le pone el color.
- * Crece con el tamaño de letra del teléfono y, si no cabe, encoge antes que cortarse. TalkBack lee el texto.
- */
 /** Poppins se empaqueta en subconjunto latino; los textos CJK usan la familia del sistema y su fallback completo. */
 internal fun fuenteParaCifra(context: Context, texto: String, letra: Int): Typeface {
     if (texto.any { it.code > 0x024F }) {
@@ -231,6 +227,10 @@ internal fun fuenteParaCifra(context: Context, texto: String, letra: Int): Typef
     return ResourcesCompat.getFont(context, letra) ?: Typeface.DEFAULT
 }
 
+/**
+ * La cifra con la letra de FIA'O. Glance solo sabe usar la del sistema, así que se dibuja y el lanzador le pone el color.
+ * Crece con el tamaño de letra del teléfono y, si no cabe, encoge antes que cortarse. TalkBack lee el texto.
+ */
 @Composable
 internal fun Cifra(texto: String, cuerpo: Float, sitio: Dp, tinta: Int = R.color.fiao_texto, tope: Float = Float.MAX_VALUE, letra: Int = R.font.poppins_negrita, nombre: String = texto, idioma: String? = null) {
     val context = LocalContext.current
