@@ -6,7 +6,7 @@ FIA'O is a web app for small shops in Panama that sell on credit (*fiado*). It r
 
 It is a student project, built to be free to run: the whole stack below works on free plans.
 
-> The interface is available in Spanish (default) and English. Amounts are shown in balboas (`B/.`) and dates use the Panama time zone.
+> The interface is available in Spanish (default), English, Simplified Chinese and Traditional Chinese (Taiwan). Amounts are shown in balboas (`B/.`) and dates use the Panama time zone.
 
 ---
 
@@ -341,7 +341,7 @@ Every push to the main branch redeploys automatically. After changing environmen
 │   │   ├── supabaseFetch.js     # Timeouts and expired sessions for every request
 │   │   ├── apiError.js          # Technical errors turned into messages people understand
 │   │   ├── useDialog.js         # Focus, Esc and scroll of every modal window
-│   │   ├── translations.js      # Spanish / English texts
+│   │   ├── translations.js      # Spanish / English texts (Chinese in translations.zh.js)
 │   │   └── query-client.js      # TanStack Query configuration
 │   ├── tour/                # The guided tutorial (steps, overlay, provider, translations)
 │   ├── offline/             # Android app only: local copy, queue of changes and sync engine

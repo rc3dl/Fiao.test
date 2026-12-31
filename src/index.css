@@ -631,7 +631,22 @@ html.is-native .fiao-auth-panel a { padding-block: 0.35rem; display: inline-bloc
 
 @media (max-height: 760px) and (max-width: 1023px) {
   .auth-page { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+  .auth-main { padding-top: 13px; padding-bottom: 13px; }
   .auth-mobile-logo { display: none; }
+  .auth-topbar { margin-bottom: 10px; }
+  .auth-title-block { margin-bottom: 10px; }
+  .auth-title-block h1 { font-size: 1.55rem; }
+  .auth-content > section { margin-bottom: 9px; }
+  .auth-content > section > p:first-child { margin-bottom: 6px; }
+  .auth-content > section > p:last-child { margin-top: 4px; font-size: 10px; line-height: 1.25; }
+  .auth-content .oauth-provider-button { min-height: 44px; padding-top: 7px; padding-bottom: 7px; }
+  .auth-content > div.relative.mb-6 { margin-bottom: 9px; }
+  .auth-content form.space-y-4 > * + * { margin-top: 8px; }
+  .auth-content form .space-y-2 > * + * { margin-top: 4px; }
+  .auth-content form input { height: 42px; }
+  .auth-content form button[type="submit"] { height: 44px; }
+  .auth-footer { margin-top: 9px; }
+  .auth-legal { margin-top: 9px; padding-top: 7px; }
 }
 
 

@@ -68,7 +68,7 @@ Se leen solo en `src/lib/env.js`. Local y Android: `.env.local` (copia `.env.exa
 4. Usa los módulos de `src/api/`; no dupliques consultas ni lógica de negocio.
 5. No cambies el esquema de Supabase, las políticas RLS ni las RPC sin explicar el impacto.
 6. No expongas claves ni secretos: nada de `service_role` en el frontend ni en variables `VITE_`.
-7. Los textos visibles van en español e inglés (`src/lib/translations.js`).
+7. Los textos visibles van en español, inglés, chino simplificado y chino tradicional de Taiwán (`src/lib/translations.js`, `src/lib/translations.zh.js`; en Android, `values*/strings.xml`).
 8. Si añades un paso o una pantalla al tutorial, actualiza `src/tour/tourSteps.js` y verifica que existan sus elementos `data-tour`.
 9. Actualiza la documentación si cambia la arquitectura, la configuración o el comportamiento.
 

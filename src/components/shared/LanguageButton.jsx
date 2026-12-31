@@ -34,7 +34,7 @@ export default function LanguageButton({ className = "", compact = false, pill =
 
   if (!pill) return select;
   return (
-    <span className={`relative inline-flex max-w-full shrink-0 items-center gap-1.5 ${className}`}>
+    <span className={`relative inline-flex max-w-full shrink-0 items-center gap-1.5 [&:has(:focus-visible)]:outline [&:has(:focus-visible)]:outline-2 [&:has(:focus-visible)]:outline-offset-2 [&:has(:focus-visible)]:outline-[var(--focus)] [&:has(:focus-visible)]:ring-2 [&:has(:focus-visible)]:ring-[var(--focus-halo)] ${className}`}>
       {!compact && <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />}
       <span className="truncate">{current.compactLabel}</span>
       <ChevronDown className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />

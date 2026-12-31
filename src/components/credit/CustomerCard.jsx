@@ -15,6 +15,7 @@ export default function CustomerCard({ client, settled, limit, locked, onChange,
   const [owedBefore, setOwedBefore] = useState(false);
   if (client.balance > 0 && !owedBefore) setOwedBefore(true);
   const room = Math.max(0, limit - client.balance);
+  const [roomBefore, roomAfter] = t("Room left: {room} of {limit}", { room: "|", limit: money(limit) }).split("|"); // el importe va en negrita
   return (
     <section data-tour="credit-card" className="fiao-stitch min-w-0 rounded-[28px] px-6 py-5 sm:px-9 sm:py-8" style={{ ...cardStyle, gridArea: "account" }}>
       <div className="relative z-10 flex items-center gap-3">
@@ -44,7 +45,7 @@ export default function CustomerCard({ client, settled, limit, locked, onChange,
         <div className="h-full rounded-full transition-[width] duration-300 ease-out" style={{ width: `${used}%`, backgroundColor: "var(--accent-text)" }} />
       </div>
       <p className="fiao-num mt-2 text-sm" style={muted}>
-        {t("Room left: {room} of {limit}", { room: money(room), limit: money(limit) })}
+        {roomBefore}<b style={{ color: "var(--text)" }}>{money(room)}</b>{roomAfter}
       </p>
 
       <div className="relative z-10 mt-5 flex flex-wrap gap-2">

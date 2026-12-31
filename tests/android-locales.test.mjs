@@ -77,7 +77,7 @@ test("CI ejecuta los widgets chinos en emulador y conserva las vistas previas co
   const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   const script = await readFile(new URL("../scripts/ci-android-widget-previews.sh", import.meta.url), "utf8");
   const instrumented = await readFile(new URL("../android/app/src/androidTest/java/com/fiao/panama/MuestrasTest.kt", import.meta.url), "utf8");
-  assert.match(script, /bash \.\/gradlew connectedDebugAndroidTest --stacktrace/);
+  assert.match(script, /bash \.\/gradlew :app:connectedDebugAndroidTest --stacktrace/);
   assert.match(script, /connectedDebugAndroidTest exit:/);
   assert.match(script, /adb logcat -d/);
   assert.match(script, /muestras-widgets\.py/);

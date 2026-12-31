@@ -22,8 +22,8 @@ const NAV_ITEMS = [
 const PUBLIC_ITEMS = [
   { target: "#funciones", key: "Features" },
   { target: "#como-funciona", key: "How it works" },
-  { target: "#android", key: "Android app" },
-  { target: "#preguntas", key: "FAQ" },
+  { target: "#android", key: "Android app", es: "App Android" },
+  { target: "#preguntas", key: "FAQ", es: "Preguntas" },
 ];
 
 function skipToContent() {
@@ -47,7 +47,7 @@ export default function Navbar() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const homePath = isAuthenticated ? "/dashboard" : "/";
 
   const publicTarget = (target) => {
@@ -116,7 +116,7 @@ export default function Navbar() {
                     to={publicTarget(item.target)}
                     className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white hover:bg-white/10"
                   >
-                    {t(item.key)}
+                    {(language === "es" && item.es) || t(item.key)}
                   </Link>
                 ))}
               </div>
@@ -174,7 +174,7 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className="rounded-full px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                {t(item.key)}
+                {(language === "es" && item.es) || t(item.key)}
               </Link>
             ))}
             <div className="mt-1 grid grid-cols-2 gap-2 border-t border-white/15 pt-3">

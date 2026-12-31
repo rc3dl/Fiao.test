@@ -108,7 +108,7 @@ export const translations = {
       "CLIENT": "CLIENTE",
       "Status": "Estado",
       "Room left": "Disponible",
-      "Room left: {room} of {limit}": "Crédito disponible: {room} de {limit}",
+      "Room left: {room} of {limit}": "Disponible {room} de {limit}",
       "New customers: {count} of {total}": "Clientes nuevos: {count} de {total}",
       "Showing {from}–{to} of {total}": "Mostrando {from}–{to} de {total}",
       "Start date": "Fecha inicial",

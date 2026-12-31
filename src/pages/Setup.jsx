@@ -94,7 +94,7 @@ export default function Setup() {
             {t("Your store")}
           </h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder={getDemoStoreName(language)} hint={t("Your customers will see it in the reminders you send them.")} />
+            <IconField icon={Store} label={t("Store name *")} name="store_name" value={info.store_name} onChange={onInfo} placeholder={language.startsWith("zh") ? getDemoStoreName(language) : "Minisúper Doña Chela"} hint={t("Your customers will see it in the reminders you send them.")} />
             <IconField icon={IdCard} label={t("RUC / ID")} name="ruc" value={info.ruc} onChange={onInfo} placeholder={t("Optional")} />
             <LocationFields form={info} onChange={onInfo} placeholder={t("Optional")} />
           </div>
