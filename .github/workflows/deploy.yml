@@ -131,7 +131,7 @@ jobs:
           working-directory: android
           script: |
             set -euo pipefail
-            ./gradlew connectedDebugAndroidTest
+            bash ./gradlew connectedDebugAndroidTest
             mkdir -p ../widget-preview-output
             adb exec-out run-as com.fiao.panama tar c -C files muestras | tar x -C ../widget-preview-output
             python ../scripts/muestras-widgets.py ../widget-preview-output/muestras
