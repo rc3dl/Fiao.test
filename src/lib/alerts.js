@@ -1,16 +1,7 @@
 // Avisos de la campana: qué cuentas están vencidas, cuáles vencen hoy y qué productos se están acabando.
 import { money } from "@/lib/credit";
 import { formatQty, stockLabel } from "@/lib/products";
-
-const SPANISH_UNIT_LABELS = {
-  unit: "unidad", units: "unidades",
-  bottle: "botella", bottles: "botellas",
-  pack: "paquete", packs: "paquetes",
-  box: "caja", boxes: "cajas",
-  bag: "bolsa", bags: "bolsas",
-  liter: "litro", liters: "litros",
-};
-const spanishUnitLabel = (unit) => SPANISH_UNIT_LABELS[unit] ?? unit;
+import { translations } from "@/lib/translations";
 
 export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
   const zhHans = language === "zh-Hans";
@@ -78,7 +69,7 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
         }
       } else {
         const stockText = es
-          ? stockLabel(product, spanishUnitLabel)
+          ? stockLabel(product, (unit) => translations.es.copy[unit] ?? unit)
           : stockLabel(product);
         title = es
           ? (out ? product.name + " está agotado" : product.name + " tiene pocas existencias")
