@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
+import android.os.LocaleList
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.ui.unit.DpSize
@@ -85,16 +87,30 @@ class MuestrasTest {
             dibujar(CobrarWidget(), 164, 164, idioma, oscuro, "muestra_cobrar-$sufijo")
             dibujar(DiaWidget(), 320, 150, idioma, oscuro, "muestra_dia-$sufijo")
         }
+        val pngs = carpeta.listFiles()?.filter { it.isFile && it.extension == "png" }.orEmpty()
+        assertEquals("deben guardarse los 4 widgets × 4 locales × 2 temas", 32, pngs.size)
+        assertTrue("todas las muestras deben tener contenido", pngs.all { it.length() > 0 })
+        Log.i("MuestrasTest", "Muestras guardadas en ${carpeta.absolutePath}: ${pngs.size} PNG")
     }
 
     @Test fun lasEtiquetasChinasSeDibujanConGlifosDelSistema() {
-        for (idioma in listOf("zh-Hans", "zh-Hant-TW")) {
+        val casos = listOf(
+            "zh-Hans" to ("zh-CN" to "客户账户"),
+            "zh-Hant-TW" to ("zh-TW" to "客戶帳戶"),
+        )
+        for ((idioma, caso) in casos) {
+            val (tag, etiqueta) = caso
             val context = app.contextoEn(idioma)
-            val pincel = Paint().apply { typeface = fuenteParaCifra(context, "待收欠款", R.font.poppins_negrita) }
-            assertTrue("$idioma: la fuente del sistema debe contener glifos chinos", pincel.hasGlyph("待收欠款"))
+            val pincel = Paint().apply {
+                typeface = fuenteParaCifra(context, etiqueta, R.font.poppins_negrita)
+                textLocales = LocaleList.forLanguageTags(tag)
+            }
+            val faltantes = etiqueta.filterNot { pincel.hasGlyph(it.toString()) }.distinct()
+            assertTrue("$idioma: faltan glifos del sistema para $etiqueta: $faltantes", faltantes.isEmpty())
             assertTrue("$idioma: los importes siguen siendo legibles", pincel.hasGlyph("B/. 1,234.50"))
         }
     }
+
     @Test fun losWidgetsUsanElPluralChinoSinFormasLatinas() {
         val casos = listOf(
             Triple("zh-Hans", "1 位逾期客户", "2 位逾期客户"),
