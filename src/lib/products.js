@@ -5,7 +5,7 @@ export const UNITS = ["unit", "lb", "kg", "bottle", "pack", "box", "bag", "liter
 export const DEFAULT_CATEGORIES = ["Pantry", "Bakery", "Beverages", "Dairy", "Snacks", "Cleaning", "Other"];
 
 // Solo peso y volumen admiten fracciones; el resto (unidad, botella, paquete, caja, bolsa) se vende por piezas enteras.
-export const FRACTIONAL_UNITS = ["lb", "kg", "liter"];
+const FRACTIONAL_UNITS = ["lb", "kg", "liter"];
 export const allowsFraction = (unit) => FRACTIONAL_UNITS.includes(unit);
 
 const toCents = (n) => Math.round(Number(n || 0) * 100);
@@ -18,7 +18,7 @@ export function formatQty(n) {
 
 // Nombre de la unidad según la cantidad (texto para t()): 1 "bottle", 3 "bottles"; lb y kg no cambian.
 const PLURALS = { unit: "units", bottle: "bottles", pack: "packs", box: "boxes", bag: "bags", liter: "liters" };
-export const unitName = (qty, unit) => (Number(qty) === 1 ? unit : PLURALS[unit] ?? unit);
+const unitName = (qty, unit) => (Number(qty) === 1 ? unit : PLURALS[unit] ?? unit);
 
 // "25 lb", "12 units"
 export function stockLabel(product, t = (/** @type {string} */ text) => text) {

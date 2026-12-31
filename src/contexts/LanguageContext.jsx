@@ -26,11 +26,6 @@ export function LanguageProvider({ children }) {
     document.documentElement.lang = next;
   }, []);
 
-  const toggleLanguage = useCallback(() => {
-    const index = SUPPORTED_LANGUAGES.indexOf(language);
-    setLanguage(SUPPORTED_LANGUAGES[(index + 1) % SUPPORTED_LANGUAGES.length]);
-  }, [language, setLanguage]);
-
   // Admite claves jerárquicas, textos literales y plantillas con valores variables.
   const t = useCallback((key, vars = {}) => {
     if (typeof key !== 'string') return key;
@@ -78,7 +73,7 @@ export function LanguageProvider({ children }) {
 
   // locale: formato de fechas del idioma elegido
   const locale = LOCALES[language] || LOCALES.es;
-  const value = useMemo(() => ({ language, locale, setLanguage, toggleLanguage, t }), [language, locale, setLanguage, toggleLanguage, t]);
+  const value = useMemo(() => ({ language, locale, setLanguage, t }), [language, locale, setLanguage, t]);
 
   React.useEffect(() => {
     document.documentElement.lang = language;

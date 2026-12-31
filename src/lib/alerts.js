@@ -1,6 +1,16 @@
 // Avisos de la campana: qué cuentas están vencidas, cuáles vencen hoy y qué productos se están acabando.
 import { money } from "@/lib/credit";
-import { formatQty } from "@/lib/products";
+import { formatQty, stockLabel } from "@/lib/products";
+
+const SPANISH_UNIT_LABELS = {
+  unit: "unidad", units: "unidades",
+  bottle: "botella", bottles: "botellas",
+  pack: "paquete", packs: "paquetes",
+  box: "caja", boxes: "cajas",
+  bag: "bolsa", bags: "bolsas",
+  liter: "litro", liters: "litros",
+};
+const spanishUnitLabel = (unit) => SPANISH_UNIT_LABELS[unit] ?? unit;
 
 export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
   const zhHans = language === "zh-Hans";
@@ -51,7 +61,6 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
     .sort((a, b) => Number(a.stock) - Number(b.stock))
     .map((product) => {
       const out = Number(product.stock) <= 0;
-      const quantity = Number(product.stock);
       let title;
       let detail;
       if (chinese) {
@@ -68,22 +77,15 @@ export function buildAlerts({ clients = [], lowStock = [] }, language = "en") {
             : "剩餘 " + formatQty(product.stock) + " " + unit + "（提醒門檻：" + formatQty(product.min_stock) + "）";
         }
       } else {
-        const spanishUnit = {
-          unit: quantity === 1 ? "unidad" : "unidades",
-          lb: "lb",
-          kg: "kg",
-          bottle: quantity === 1 ? "botella" : "botellas",
-          pack: quantity === 1 ? "paquete" : "paquetes",
-          box: quantity === 1 ? "caja" : "cajas",
-          bag: quantity === 1 ? "bolsa" : "bolsas",
-          liter: quantity === 1 ? "litro" : "litros",
-        }[product.unit] || product.unit;
+        const stockText = es
+          ? stockLabel(product, spanishUnitLabel)
+          : stockLabel(product);
         title = es
           ? (out ? product.name + " está agotado" : product.name + " tiene pocas existencias")
           : (out ? product.name + " is out of stock" : product.name + " is running low");
         detail = es
-          ? (out ? "Repón existencias para seguir vendiendo." : formatQty(product.stock) + " " + spanishUnit + " disponibles (alerta en " + formatQty(product.min_stock) + ")")
-          : (out ? "Restock it to keep selling." : formatQty(product.stock) + " " + (product.unit === "unit" ? "units" : product.unit) + " left (alert at " + formatQty(product.min_stock) + ")");
+          ? (out ? "Repón existencias para seguir vendiendo." : `${stockText} ${Number(product.stock) === 1 ? "disponible" : "disponibles"} (alerta en ${formatQty(product.min_stock)})`)
+          : (out ? "Restock it to keep selling." : `${stockText} left (alert at ${formatQty(product.min_stock)})`);
       }
       return { id: "stock-" + product.id, type: "stock", title, detail, to: "/products" };
     });

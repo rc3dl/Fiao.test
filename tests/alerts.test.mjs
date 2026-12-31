@@ -38,6 +38,42 @@ test("las alertas localizan deudas y existencias sin traducir nombres propios", 
 });
 
 
+test("las alertas de existencias reutilizan los plurales en inglés y español", () => {
+  const lowStock = [
+    { id: "unit-one", name: "Unit", unit: "unit", stock: 1, min_stock: 5 },
+    { id: "unit-many", name: "Units", unit: "unit", stock: 2, min_stock: 5 },
+    { id: "bottle-one", name: "Bottle", unit: "bottle", stock: 1, min_stock: 5 },
+    { id: "bottle-many", name: "Bottles", unit: "bottle", stock: 2, min_stock: 5 },
+    { id: "pack-many", name: "Packs", unit: "pack", stock: 2, min_stock: 5 },
+    { id: "box-many", name: "Boxes", unit: "box", stock: 2, min_stock: 5 },
+    { id: "bag-many", name: "Bags", unit: "bag", stock: 2, min_stock: 5 },
+    { id: "liter-many", name: "Liters", unit: "liter", stock: 2, min_stock: 5 },
+    { id: "lb-many", name: "Pounds", unit: "lb", stock: 2, min_stock: 5 },
+  ];
+  const details = (language) => Object.fromEntries(
+    alerts.buildAlerts({ clients: [], lowStock }, language).map(({ id, detail }) => [id, detail])
+  );
+
+  const english = details("en");
+  assert.equal(english["stock-unit-one"], "1 unit left (alert at 5)");
+  assert.equal(english["stock-unit-many"], "2 units left (alert at 5)");
+  assert.equal(english["stock-bottle-one"], "1 bottle left (alert at 5)");
+  assert.equal(english["stock-bottle-many"], "2 bottles left (alert at 5)");
+  assert.equal(english["stock-box-many"], "2 boxes left (alert at 5)");
+  assert.equal(english["stock-lb-many"], "2 lb left (alert at 5)");
+
+  const spanish = details("es");
+  assert.equal(spanish["stock-unit-one"], "1 unidad disponible (alerta en 5)");
+  assert.equal(spanish["stock-unit-many"], "2 unidades disponibles (alerta en 5)");
+  assert.equal(spanish["stock-bottle-one"], "1 botella disponible (alerta en 5)");
+  assert.equal(spanish["stock-bottle-many"], "2 botellas disponibles (alerta en 5)");
+  assert.equal(spanish["stock-pack-many"], "2 paquetes disponibles (alerta en 5)");
+  assert.equal(spanish["stock-box-many"], "2 cajas disponibles (alerta en 5)");
+  assert.equal(spanish["stock-bag-many"], "2 bolsas disponibles (alerta en 5)");
+  assert.equal(spanish["stock-liter-many"], "2 litros disponibles (alerta en 5)");
+  assert.equal(spanish["stock-lb-many"], "2 lb disponibles (alerta en 5)");
+});
+
 test("las alertas chinas localizan también las libras y las unidades por pieza", () => {
   const data = {
     clients: [],
